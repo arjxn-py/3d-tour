@@ -147,6 +147,7 @@ export class LineOfSight {
           this.stand();
         }, TURN_INTERVAL);
       },
+      removeNote: id => void this.connection.send({ type: 'remove', id }),
       look: looking => {
         this.panel.looking = looking;
         this.tour.looking = looking;

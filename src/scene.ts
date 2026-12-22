@@ -80,6 +80,7 @@ export interface SceneEvents {
   open(place: Place, name: string): void;
   drag(place: Place): void;
   turn(): void;
+  removeNote(id: string): void;
   look(looking: boolean): void;
 }
 
@@ -253,6 +254,13 @@ export class Scene {
       node.append(element('flag'));
       const card = element('card', note.text);
       card.append(element('by', note.name));
+      if (note.mine) {
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = 'Remove';
+        remove.onclick = () => this.events.removeNote(note.id);
+        card.append(remove);
+      }
       node.append(card);
       node.tabIndex = 0;
       node.role = 'button';

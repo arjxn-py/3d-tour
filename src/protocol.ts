@@ -12,6 +12,7 @@ export interface Note extends Place {
   id: string;
   name: string;
   text: string;
+  mine: boolean;
   at: number;
   roof: number;
 }
@@ -26,7 +27,8 @@ export interface Sight {
 export type FromClient =
   | { type: 'stand'; lng: number; lat: number; bearing: number; lift: number }
   | { type: 'say'; text: string }
-  | { type: 'leave'; text: string };
+  | { type: 'leave'; text: string }
+  | { type: 'remove'; id: string };
 
 export type FromServer =
   | { type: 'sight'; id: string; sight: Sight }

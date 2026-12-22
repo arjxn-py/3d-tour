@@ -70,6 +70,17 @@ class Notes:
         ground = replace(person.place, lift=EYE)
         note = Note(uuid.uuid4().hex, person.name, ground, text, time.time())
         self._by_document.setdefault(document, []).append(note)
+        self._save()
+
+    def remove(self, document, person, identity):
+        self._by_document[document] = [
+            note
+            for note in self.of(document)
+            if note.id != identity or note.name != person.name
+        ]
+        self._save()
+
+    def _save(self):
         content = {
             name: [note.to_json() for note in notes]
             for name, notes in self._by_document.items()
@@ -118,8 +129,11 @@ class World:
             await self._refresh()
         elif person and message["type"] == "say":
             await self._say(client, person, message["text"])
-        elif person:
+        elif person and message["type"] == "leave":
             self._notes.add(self._document, person, message["text"])
+            await self._refresh()
+        elif person:
+            self._notes.remove(self._document, person, message["id"])
             await self._refresh()
 
     async def _say(self, client, speaker, text):
@@ -138,13 +152,15 @@ class World:
         if self._refreshing:
             return
         self._refreshing = True
-        while self._stale:
-            self._stale = False
-            await asyncio.gather(*(self._show(client) for client in list(self._people)))
-        self._refreshing = False
+        try:
+            while self._stale:
+                self._stale = False
+                people = list(self._people.items())
+                await asyncio.gather(*(self._show(*entry) for entry in people))
+        finally:
+            self._refreshing = False
 
-    async def _show(self, client):
-        person = self._people[client]
+    async def _show(self, client, person):
         try:
             others = [p for p in self._people.values() if p is not person]
             people, hidden_people = await self._split(person, others)
@@ -156,7 +172,7 @@ class World:
             return
         sight = {
             "people": people,
-            "notes": notes,
+            "notes": [{**note, "mine": note["name"] == person.name} for note in notes],
             "hiddenPeople": hidden_people,
             "hiddenNotes": hidden_notes,
         }
@@ -209,6 +225,8 @@ def _parse(data):
         text = message.get("text")
         if isinstance(text, str) and text.strip():
             return {"type": kind, "text": text.strip()[:MAX_TEXT]}
+    elif kind == "remove" and isinstance(message.get("id"), str):
+        return {"type": kind, "id": message["id"]}
     return None
 
 

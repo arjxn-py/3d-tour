@@ -68,7 +68,7 @@ const TEMPLATE = `
         <input class="jp-LineOfSight-slider" type="range" min="${EYE}" max="${MAX_LIFT}" step="10" value="${EYE}" />
       </label>
     </section>
-    <details class="jp-LineOfSight-company">
+    <details class="jp-LineOfSight-company" hidden>
       <summary>People and notes</summary>
       <ul class="jp-LineOfSight-people"></ul>
       <p class="jp-LineOfSight-hidden">Nobody else is on this map. Share it to explore together.</p>
@@ -162,6 +162,7 @@ export class Panel {
   }
 
   set online(online: boolean) {
+    this.find('company').hidden = false;
     this.element.classList.toggle('jp-mod-offline', !online);
   }
 

@@ -546,3 +546,14 @@
   margin-top: 6px;
   font-weight: 600;
 }
+
+.jp-LineOfSight-card button {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

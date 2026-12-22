@@ -4,6 +4,7 @@ import type { ServerConnection } from '@jupyterlab/services';
 import type { FromClient, FromServer } from './protocol';
 
 const RETRY = 1500;
+const SLOWEST_RETRY = 60_000;
 
 export class Connection {
   private readonly url: string;
@@ -13,6 +14,8 @@ export class Connection {
   private socket: WebSocket;
   private standing: FromClient | null = null;
   private closed = false;
+  private retry = RETRY;
+  private wasOnline = false;
 
   constructor(
     settings: ServerConnection.ISettings,
@@ -49,6 +52,8 @@ export class Connection {
     this.socket = new this.settings.WebSocket(this.url);
     this.socket.onmessage = ({ data }) => this.receive(JSON.parse(data));
     this.socket.onopen = () => {
+      this.wasOnline = true;
+      this.retry = RETRY;
       this.status(true);
       if (this.standing) {
         this.send(this.standing);
@@ -56,8 +61,11 @@ export class Connection {
     };
     this.socket.onclose = () => {
       if (!this.closed) {
-        this.status(false);
-        setTimeout(() => this.closed || this.open(), RETRY);
+        if (this.wasOnline) {
+          this.status(false);
+        }
+        setTimeout(() => this.closed || this.open(), this.retry);
+        this.retry = Math.min(SLOWEST_RETRY, this.retry * 2);
       }
     };
   }
