@@ -170,9 +170,12 @@ export class Panel {
     this.check('satellite').checked = shown;
   }
 
-  showPlace(name: string | null, height: number, roof: number): void {
-    this.find('place').textContent = name ?? (roof ? 'A rooftop' : 'Open ground');
-    this.find('height').textContent = `${Math.round(height + roof).toLocaleString('en')} m above the sea`;
+  showPlace(name: string): void {
+    this.find('place').textContent = name;
+  }
+
+  showHeight(height: number): void {
+    this.find('height').textContent = `${Math.round(height).toLocaleString('en')} m above the sea`;
   }
 
   showHighlights(highlights: ListedStop[], tooFar: boolean): void {

@@ -26,6 +26,7 @@ const NEAREST = 3000;
 const FARTHEST = 100_000;
 const MANY = 40;
 const SAME_SPOT = 150;
+const NEARBY = 3000;
 const FACE_FROM = 300;
 const FACE_WITHIN = 12_000;
 const WORLD_ZOOM = 2;
@@ -281,6 +282,7 @@ export class LineOfSight {
     if (this.area.centre === centre) {
       this.highlights = found.slice(0, MANY);
       this.listHighlights();
+      this.showPlace();
       if (!this.asked) {
         this.light({ place: this.place, name: this.placeName, cell: SHARP });
       }
@@ -342,10 +344,18 @@ export class LineOfSight {
     }
   }
 
+  private showPlace(): void {
+    const distance = (highlight: Highlight) => groundDistance(this.place, highlight);
+    const [nearest] = [...this.highlights].sort((a, b) => distance(a) - distance(b));
+    const near = nearest && distance(nearest) < NEARBY ? `Near ${nearest.name}` : 'Open ground';
+    this.panel.showPlace(this.placeName ?? near);
+  }
+
   private standOn(footing: Footing): void {
     this.place = footing.place;
     this.placeName = this.answering.name;
-    this.panel.showPlace(this.placeName, footing.height, footing.roof);
+    this.showPlace();
+    this.panel.showHeight(footing.height + footing.roof);
     this.stand();
     this.showPeople();
   }
