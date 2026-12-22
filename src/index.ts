@@ -100,13 +100,13 @@ const plugin: JupyterFrontEndPlugin<void> = {
     const current = () => tracker.currentWidget?.model;
     const isMapLibre = (model: IJupyterGISModel) => model.getOptions().mapAdapter === 'maplibre';
     const loadedSettings = settings?.load(PLUGIN).catch(error => {
-      console.error('The Line of Sight settings did not load.', error);
+      console.error('The 3D Tour settings did not load.', error);
     });
 
     const switchRenderer = async (model: IJupyterGISModel): Promise<boolean> => {
       const { button } = await showDialog({
         title: 'Switch this map to 3D?',
-        body: 'Line of Sight needs the MapLibre renderer. You can switch back from the bottom bar of the map.',
+        body: 'The 3D Tour needs the MapLibre renderer. You can switch back from the bottom bar of the map.',
         buttons: [Dialog.cancelButton(), Dialog.okButton({ label: 'Switch' })]
       });
       if (button.accept) {
@@ -123,7 +123,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
         loadedSettings
       ]);
       if (!map) {
-        Notification.warning('The map did not load, so Line of Sight could not start. Try again.');
+        Notification.warning('The map did not load, so the 3D Tour could not start. Try again.');
         return;
       }
       const started = new LineOfSight({
@@ -173,9 +173,9 @@ const plugin: JupyterFrontEndPlugin<void> = {
     };
 
     commands.addCommand(TOGGLE, {
-      label: 'Line of Sight',
+      label: '3D Tour',
       icon,
-      caption: 'Line of Sight: tour this place in 3D',
+      caption: 'Tour this place in 3D',
       isEnabled: () => !!current(),
       isToggleable: true,
       isToggled: () => !!current() && running.has(current()!),

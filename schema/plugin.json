@@ -1,5 +1,5 @@
 {
-  "title": "Line of Sight",
+  "title": "3D Tour",
   "description": "Settings for 3D tours in JupyterGIS.",
   "jupyter.lab.setting-icon": "jupytergis-line-of-sight:icon",
   "type": "object",

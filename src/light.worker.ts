@@ -1,6 +1,6 @@
 import { BUILT_RANGE, Buildings, FINE } from './buildings';
 import type { Climb } from './highlights';
-import { MONUMENTS, type Monument } from './monuments';
+import { MONUMENTS } from './monuments';
 import type { Light } from './scenery';
 import {
   RANGE,

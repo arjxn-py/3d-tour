@@ -68,7 +68,7 @@ function isInside({ geometry }: MapGeoJSONFeature, { lng, lat }: Place): boolean
   return covers(rings, lng, lat);
 }
 
-export type Lit = Extract<LightResult, Lights>;
+type Lit = Extract<LightResult, Lights>;
 
 function metresPerPixelAt(lat: number, zoom: number): number {
   return metresPerPixel(lat) * 2 ** (ZOOM - zoom);
