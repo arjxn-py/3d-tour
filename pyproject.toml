@@ -8,6 +8,9 @@ dynamic = ["version", "description", "keywords"]
 requires-python = ">=3.12"
 dependencies = ["jupytergis>=0.19.0", "jupyter_server>=2", "mapbox-vector-tile>=2", "numpy", "pillow"]
 
+[project.optional-dependencies]
+test = ["pytest"]
+
 [tool.hatch.version]
 source = "nodejs"
 

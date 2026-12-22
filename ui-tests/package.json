@@ -1,0 +1,11 @@
+{
+  "name": "jupytergis-line-of-sight-ui-tests",
+  "private": true,
+  "scripts": {
+    "start": "jupyter lab --config jupyter_server_test_config.py",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "~1.61.1"
+  }
+}

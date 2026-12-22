@@ -6,3 +6,6 @@ jupytergis_line_of_sight/labextension/
 __pycache__/
 .ipynb_checkpoints/
 .jupyter_ystore.db
+ui-tests/node_modules/
+ui-tests/test-results/
+.pytest_cache/
