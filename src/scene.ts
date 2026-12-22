@@ -375,7 +375,12 @@ export class Scene {
     }
     const flight = ++this.flight;
     map.setCenterClampedToGround(true);
-    const camera = { center: stop, zoom: zoomFor(stop), pitch: OVERVIEW.pitch };
+    const camera = {
+      center: stop,
+      zoom: zoomFor(stop),
+      pitch: OVERVIEW.pitch,
+      bearing: stop.bearing ?? map.getBearing()
+    };
     const orbit = () => {
       if (flight === this.flight) {
         const bearing = map.getBearing() + ORBIT.degrees;

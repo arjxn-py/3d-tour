@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "0.6.0",
+  "layers": {},
+  "sources": {},
+  "stories": {},
+  "viewState": {},
+  "layerTree": [],
+  "metadata": {
+    "lineOfSightPlaces": "[{\"name\": \"Taj Mahal\", \"kind\": \"Tomb\", \"title\": \"Taj Mahal\", \"text\": \"The emperor Shah Jahan had it built for his wife Mumtaz Mahal, who died in 1631.\", \"lng\": 78.04194, \"lat\": 27.175}, {\"name\": \"Mehtab Bagh\", \"kind\": \"Garden\", \"title\": \"Mehtab Bagh\", \"text\": \"A garden across the river, laid out in line with the Taj. Look straight back at it from here.\", \"bearing\": 180, \"lng\": 78.04194, \"lat\": 27.17972}, {\"name\": \"Agra Fort\", \"kind\": \"Castle\", \"title\": \"Agra Fort\", \"text\": \"In 1658 Shah Jahan was locked up here by his own son. He stayed until he died in 1666, with the Taj in plain sight, 2 km away.\", \"bearing\": 104, \"lng\": 78.0227, \"lat\": 27.1795}]"
+  },
+  "options": {
+    "mapAdapter": "maplibre",
+    "latitude": 27.1765,
+    "longitude": 78.034,
+    "zoom": 14.2,
+    "bearing": 20,
+    "pitch": 58,
+    "extent": null,
+    "projection": "EPSG:3857"
+  }
+}

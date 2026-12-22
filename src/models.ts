@@ -48,8 +48,10 @@ async function load(url: URL): Promise<Model> {
   });
   const sun = new DirectionalLight('#ffffff', 2);
   sun.position.set(-1, 1.6, 1.2);
+  const sky = new DirectionalLight('#cfe0ff', 1.6);
+  sky.position.set(1, 0.6, -0.5);
   const scene = new Scene();
-  scene.add(group, sun, new AmbientLight('#ffffff', 1.8));
+  scene.add(group, sun, sky, new AmbientLight('#ffffff', 1.1));
   return { scene, materials, onScreen: new Matrix4() };
 }
 
