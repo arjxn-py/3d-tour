@@ -1,0 +1,166 @@
+import { BUILT_RANGE, Buildings } from './buildings';
+import { MONUMENTS, type Monument } from './monuments';
+import type { Light } from './scenery';
+import {
+  RANGE,
+  TILE,
+  TILE_TIMEOUT,
+  TILE_URL,
+  Terrain,
+  ZOOM,
+  decodeTerrarium,
+  metresPerPixel,
+  project,
+  tileUrl,
+  unproject,
+  type Place,
+  type Point,
+  type TileWindow
+} from './terrain';
+import { lookFrom, type Sight, type Viewshed } from './viewshed';
+
+export type LightRequest = { place: Place; lift: number; snap: number; cell: number };
+
+export type LightResult =
+  | {
+      place: Place;
+      height: number;
+      roof: number;
+      hiddenMonuments: string[];
+      near: Light;
+      far: Light;
+    }
+  | { missing: 'terrain' | 'buildings' };
+
+const canvas = new OffscreenCanvas(TILE, TILE);
+const context = canvas.getContext('2d', { willReadFrequently: true })!;
+
+const terrain = new Terrain(async (x, y) => {
+  const response = await fetch(tileUrl(TILE_URL, ZOOM, x, y), { signal: AbortSignal.timeout(TILE_TIMEOUT) });
+  if (response.status === 404) {
+    return new Float32Array(TILE * TILE);
+  }
+  if (!response.ok) {
+    throw new Error(`Elevation tile ${x}/${y} failed with ${response.status}`);
+  }
+  const bitmap = await createImageBitmap(await response.blob(), {
+    colorSpaceConversion: 'none',
+    premultiplyAlpha: 'none'
+  });
+  context.drawImage(bitmap, 0, 0);
+  return decodeTerrarium(context.getImageData(0, 0, TILE, TILE).data);
+});
+
+const buildings = new Buildings();
+
+const SHADOW = [14, 20, 44];
+const DARKNESS = 175;
+const FADE = 0.85;
+const AHEAD = 10_000;
+
+function shade(distance: number): number {
+  return Math.min(1, Math.max(0, (1 - distance) / (1 - FADE)));
+}
+
+function paint({ size, cell, visible }: Viewshed, inner?: Viewshed): ImageData {
+  const image = new ImageData(size, size);
+  const radius = (size - 1) / 2;
+  const hole = inner ? (inner.size * inner.cell) / size / cell : 0;
+  for (let row = 1; row < size - 1; row++) {
+    for (let column = 1; column < size - 1; column++) {
+      const distance = Math.hypot(row - radius, column - radius) / radius;
+      if (distance >= 1) {
+        continue;
+      }
+      const i = row * size + column;
+      const lit =
+        visible[i] * 4 + visible[i - 1] + visible[i + 1] + visible[i - size] + visible[i + size];
+      const dark = ((1 - lit / 8) * DARKNESS * shade(distance)) / 255;
+      const covered = hole ? dark * shade(distance / hole) : 0;
+      image.data.set(SHADOW, i * 4);
+      image.data[i * 4 + 3] = ((dark - covered) / (1 - covered)) * 255;
+    }
+  }
+  return image;
+}
+
+async function light(shed: Viewshed, inner?: Viewshed): Promise<Light> {
+  const { size, left, top, cell } = shed;
+  const corner = (dx: number, dy: number): [number, number] => {
+    const { lng, lat } = unproject({ x: left + dx * cell, y: top + dy * cell });
+    return [lng, lat];
+  };
+  return {
+    image: await createImageBitmap(paint(shed, inner)),
+    coordinates: [corner(0, 0), corner(size, 0), corner(size, size), corner(0, size)]
+  };
+}
+
+function sees({ size, cell, left, top, visible }: Viewshed, { x, y }: Point): boolean {
+  const column = Math.floor((x - left) / cell);
+  const row = Math.floor((y - top) / cell);
+  const isInside = Math.min(column, row) >= 0 && Math.max(column, row) < size;
+  return !isInside || visible[row * size + column] === 1;
+}
+
+function isHidden({ far }: Sight, monument: Monument): boolean {
+  const { x, y } = project(monument);
+  const scale = metresPerPixel(monument.lat);
+  return ![[0, 0], ...monument.footprint].some(([east, north]) =>
+    sees(far, { x: x + east / scale, y: y - north / scale })
+  );
+}
+
+async function show(place: Place, lift: number, cell: number, ground: TileWindow, roofs?: TileWindow) {
+  const sight = lookFrom(place, lift, cell, ground, roofs);
+  const near = await light(sight.near);
+  const far = await light(sight.far, sight.near);
+  const { height, roof } = sight;
+  const hiddenMonuments = MONUMENTS.filter(monument => isHidden(sight, monument)).map(
+    ({ name }) => name
+  );
+  const result: LightResult = { place, height, roof, hiddenMonuments, near, far };
+  self.postMessage(result, { transfer: [near.image, far.image] });
+}
+
+function fail(missing: 'terrain' | 'buildings', error: unknown): void {
+  console.error(error);
+  self.postMessage({ missing } satisfies LightResult);
+}
+
+let latest = 0;
+
+self.onmessage = async ({ data: { place: asked, lift, snap, cell } }: MessageEvent<LightRequest>) => {
+  const request = ++latest;
+  let place: Place;
+  let ground: TileWindow;
+  try {
+    place = snap ? await terrain.summitNear(asked, snap) : asked;
+    ground = await terrain.around(place, RANGE);
+  } catch (error) {
+    fail('terrain', error);
+    return;
+  }
+  if (cell > 1) {
+    terrain.around(place, RANGE + AHEAD).catch(() => {});
+  }
+  const loading = buildings.around(place, BUILT_RANGE);
+  const loaded = loading.catch(() => undefined);
+  const now = new Promise<undefined>(resolve => setTimeout(resolve));
+  const roofs = await Promise.race([loaded, now]);
+  if (request === latest) {
+    await show(place, lift, cell, ground, roofs);
+  }
+  if (!roofs) {
+    try {
+      const late = await loading;
+      if (request === latest) {
+        await show(place, lift, cell, ground, late);
+      }
+    } catch (error) {
+      if (request === latest) {
+        fail('buildings', error);
+      }
+    }
+  }
+};

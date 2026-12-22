@@ -1,0 +1,19 @@
+{
+  "layerTree": [],
+  "layers": {},
+  "metadata": {},
+  "options": {
+    "bearing": 0,
+    "extent": null,
+    "latitude": 0,
+    "longitude": 0,
+    "mapAdapter": "maplibre",
+    "pitch": 0,
+    "projection": "EPSG:3857",
+    "zoom": 1
+  },
+  "schemaVersion": "0.6.0",
+  "sources": {},
+  "stories": {},
+  "viewState": {}
+}

@@ -1,0 +1,49 @@
+{
+  "name": "jupytergis-line-of-sight",
+  "version": "0.1.0",
+  "description": "Meet the people you can see across the terrain in JupyterGIS",
+  "keywords": ["jupyter", "jupyterlab", "jupyterlab-extension", "jupytergis"],
+  "license": "BSD-3-Clause",
+  "private": true,
+  "files": ["lib/**/*.{d.ts,js,js.map}", "models/*.glb", "style/*.css"],
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "style": "style/index.css",
+  "scripts": {
+    "build": "pnpm run build:lib && pnpm run build:labextension:dev",
+    "build:prod": "pnpm run clean && pnpm run build:lib && pnpm run build:labextension",
+    "build:lib": "tsc --sourceMap",
+    "build:labextension": "jupyter-builder build .",
+    "build:labextension:dev": "jupyter-builder build --development True .",
+    "clean": "rimraf lib tsconfig.tsbuildinfo jupytergis_line_of_sight/labextension"
+  },
+  "dependencies": {
+    "@jupytergis/schema": "^0.19.0",
+    "@jupyterlab/application": "^4.6",
+    "@jupyterlab/apputils": "^4.7",
+    "@jupyterlab/coreutils": "^6.6",
+    "@jupyterlab/services": "^7.6",
+    "@jupyterlab/ui-components": "^4.6",
+    "@lumino/coreutils": "^2.2",
+    "@lumino/widgets": "^2.7",
+    "@mapbox/vector-tile": "^3.0.0",
+    "@maplibre/vt-pbf": "^4.3.5",
+    "pbf": "^5.2.1",
+    "three": "~0.187.0"
+  },
+  "devDependencies": {
+    "@jupyter/builder": "^1.3.0",
+    "@jupytergis/base": "^0.19.0",
+    "@types/three": "~0.187.0",
+    "maplibre-gl": "^6.19.0",
+    "rimraf": "6.1.4",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  },
+  "jupyterlab": {
+    "extension": true,
+    "outputDir": "jupytergis_line_of_sight/labextension",
+    "sharedPackages": {
+      "@jupytergis/schema": { "bundled": false, "singleton": true, "requiredVersion": "^0.19.0" }
+    }
+  }
+}
