@@ -6,7 +6,7 @@ requires = ["hatchling>=1.5.0", "jupyterlab>=4.6", "hatch-nodejs-version>=0.3.2"
 name = "jupytergis-line-of-sight"
 dynamic = ["version", "description", "keywords"]
 requires-python = ">=3.12"
-dependencies = ["jupytergis_core>=0.19.0", "jupyter_server>=2", "mapbox-vector-tile>=2", "numpy", "pillow"]
+dependencies = ["jupytergis>=0.19.0", "jupyter_server>=2", "mapbox-vector-tile>=2", "numpy", "pillow"]
 
 [tool.hatch.version]
 source = "nodejs"

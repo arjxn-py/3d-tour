@@ -94,7 +94,7 @@ def ask(endpoint, query):
     request = urllib.request.Request(
         endpoint,
         urllib.parse.urlencode({"query": PREFIXES + query}).encode(),
-        {"Accept": "text/csv", "User-Agent": "jupytergis-line-of-sight highlights builder"},
+        {"Accept": "text/csv", "User-Agent": "places-builder/1.0"},
     )
     with urllib.request.urlopen(request, timeout=300) as response:
         return list(csv.DictReader(io.StringIO(response.read().decode())))
