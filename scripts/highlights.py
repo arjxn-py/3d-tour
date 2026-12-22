@@ -5,16 +5,20 @@ import io
 import json
 import math
 import shutil
+import time
 import urllib.parse
 import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 
 WIKIDATA = "https://query.wikidata.org/sparql"
-QLEVER = "https://qlever.dev/api/wikidata"
 FOLDER = Path(__file__).parent.parent / "highlights"
-FAME = 5
 ZOOM = 5
+
+# The number of Wikipedia languages, in slices small enough for the time limit of the service.
+FAME = [range(100, 400), range(60, 100), range(45, 60), range(40, 45)]
+FAME += [range(35, 40), range(30, 35)]
+FAME += [[fame] for fame in range(29, 4, -1)]
 
 # The first kind that fits is the one shown.
 KINDS = {
@@ -50,6 +54,7 @@ KINDS = {
     "Square": "Q174782",
     "Street": "Q79007",
     "Stadium": "Q483110",
+    "Sports venue": "Q1076486",
     "Dam": "Q12323",
     "Lake": "Q23397",
     "Viewpoint": "Q6017969",
@@ -57,10 +62,13 @@ KINDS = {
 }
 
 # Towns, stations, airports, schools and hospitals are well known without being sights.
-DULL = "Q486972 Q55488 Q55485 Q1248784 Q3918 Q16917 Q3914 Q159719 Q34442 Q728937 Q15324"
+DULL = "Q486972 Q55488 Q55485 Q1248784 Q3918 Q16917 Q3914 Q159719 Q34442 Q728937 Q15324 Q62447"
+
+# Athens is also tagged as an ancient city, but it is not one sight.
+TOWNS = "Q15284 Q1549591"
 
 # Football fans write about their stadium in every language.
-OVERRATED = {"Stadium": 0.4}
+OVERRATED = {"Stadium": 0.4, "Sports venue": 0.4}
 
 PREFIXES = """
 PREFIX wd: <http://www.wikidata.org/entity/>
@@ -73,54 +81,58 @@ CLASSES = """SELECT DISTINCT ?class WHERE {{
   VALUES ?top {{ {tops} }} ?class wdt:P279* ?top
 }}"""
 
-PLACES = f"""SELECT ?item ?place ?fame ?class WHERE {{
-  ?item wdt:P625 ?place ; wikibase:sitelinks ?fame ; wdt:P31 ?class .
-  FILTER(?fame >= {FAME})
-}}"""
-
-TITLES = f"""SELECT ?item ?title WHERE {{
-  ?item wdt:P625 ?place ; wikibase:sitelinks ?fame .
-  FILTER(?fame >= {FAME})
+PLACES = """SELECT ?item ?place ?fame ?class ?title ?gone WHERE {{
+  VALUES ?fame {{ {fame} }}
+  ?item wikibase:sitelinks ?fame ; wdt:P625 ?place ; wdt:P31 ?class .
   ?article schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?title .
-}}"""
-
-GONE = f"""SELECT DISTINCT ?item WHERE {{
-  ?item wdt:P576 ?gone ; wdt:P625 ?place ; wikibase:sitelinks ?fame .
-  FILTER(?fame >= {FAME})
+  OPTIONAL {{ ?item wdt:P576 ?gone }}
 }}"""
 
 
-def ask(endpoint, query):
+def ask(query):
+    start = time.monotonic()
     request = urllib.request.Request(
-        endpoint,
+        WIKIDATA,
         urllib.parse.urlencode({"query": PREFIXES + query}).encode(),
         {"Accept": "text/csv", "User-Agent": "places-builder/1.0"},
     )
     with urllib.request.urlopen(request, timeout=300) as response:
-        return list(csv.DictReader(io.StringIO(response.read().decode())))
+        rows = list(csv.DictReader(io.StringIO(response.read().decode())))
+    # A query that runs out of time still answers 200, and ends with an error in place of rows.
+    if rows and None in rows[-1].values():
+        raise TimeoutError("The answer was cut off, so ask for less at once")
+    time.sleep(1 + time.monotonic() - start)
+    return rows
 
 
 def subclasses(tops):
     query = CLASSES.format(tops=" ".join(f"wd:{top}" for top in tops.split()))
-    return {row["class"] for row in ask(WIKIDATA, query)}
+    return {row["class"] for row in ask(query)}
 
 
-def choose(rows, titles, gone, kinds, dull):
+def places_of(fame):
+    return ask(PLACES.format(fame=" ".join(map(str, fame))))
+
+
+def choose(rows, kinds, dull, towns):
     classes = defaultdict(set)
     found = {}
     for row in rows:
         classes[row["item"]].add(row["class"])
         found[row["item"]] = row
     for item, row in found.items():
-        if item in gone or item not in titles:
+        if classes[item] & towns or not row["place"].startswith("Point("):
             continue
         kind = next((kind for kind, group in kinds.items() if classes[item] & group), None)
         if kind is None or (kind == "Landmark" and classes[item] & dull):
             continue
+        # An older end date is about the abbey or the city, whose walls often still stand.
+        if "1900" <= row["gone"] < "3000":
+            continue
         lng, lat = map(float, row["place"][6:-1].split())
         fame = round(int(row["fame"]) * OVERRATED.get(kind, 1))
         if abs(lat) < 85:
-            yield [titles[item], kind, round(lng, 5), round(lat, 5), fame]
+            yield [row["title"], kind, round(lng, 5), round(lat, 5), fame]
 
 
 def tile(lng, lat):
@@ -142,11 +154,9 @@ def save(places):
 
 def main():
     kinds = {kind: subclasses(tops) for kind, tops in KINDS.items()}
-    dull = subclasses(DULL)
-    rows = ask(QLEVER, PLACES)
-    titles = {row["item"]: row["title"] for row in ask(QLEVER, TITLES)}
-    gone = {row["item"] for row in ask(QLEVER, GONE)}
-    places = list(choose(rows, titles, gone, kinds, dull))
+    dull, towns = subclasses(DULL), subclasses(TOWNS)
+    rows = [row for fame in FAME for row in places_of(fame)]
+    places = list(choose(rows, kinds, dull, towns))
     save(places)
     print(f"{len(places)} places", Counter(place[1] for place in places))
 

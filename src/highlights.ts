@@ -23,7 +23,7 @@ const CLOSE = 16.4;
 const ZOOMS: Record<string, number> = {
   Peak: 13.2, Glacier: 13, Canyon: 12.6, Fjord: 12.4, Lake: 13.4, 'National park': 12,
   Cliff: 14.5, Waterfall: 15.5, Beach: 14.8, Viewpoint: 14.5,
-  Tower: 15.6, Bridge: 15.6, Dam: 15.2, Stadium: 16, Park: 15.2, Garden: 15.8, Zoo: 15.5,
+  Tower: 15.6, Bridge: 15.6, Dam: 15.2, Stadium: 16, 'Sports venue': 16, Park: 15.2, Garden: 15.8, Zoo: 15.5,
   'Theme park': 15.4, Street: 15.8, Castle: 16
 };
 const PEAKS = ['Peak', 'Cliff'];

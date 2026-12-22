@@ -25,7 +25,7 @@ const SEARCH = 'jupytergis:togglePlaceSearch';
 const PATIENCE = 20_000;
 
 const IMAGERY: Imagery = {
-  url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false',
   attribution: 'Powered by Esri. Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community',
   maxZoom: 19
 };
