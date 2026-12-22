@@ -27,7 +27,7 @@ export class Sidebar extends Widget {
     this.id = 'jp-line-of-sight';
     this.addClass('jp-LineOfSight-sidebar');
     this.title.icon = icon;
-    this.title.caption = 'Line of sight';
+    this.title.caption = '3D Tour';
     tracker.currentChanged.connect(this.showCurrent, this);
   }
 

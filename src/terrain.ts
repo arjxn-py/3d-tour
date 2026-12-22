@@ -14,6 +14,7 @@ export const ZOOM = 11;
 export const TILE = 512;
 export const TILE_TIMEOUT = 20_000;
 export const RANGE = 30_000;
+const LOWEST_LAND = -500;
 export const EYE = 10;
 export const MAX_LIFT = 3000;
 export const MAX_LATITUDE = 72;
@@ -52,7 +53,7 @@ export function decodeTerrarium(rgba: ArrayLike<number>): Float32Array {
   const heights = new Float32Array(TILE * TILE);
   for (let i = 0; i < heights.length; i++) {
     const metres = rgba[i * 4] * 256 + rgba[i * 4 + 1] + rgba[i * 4 + 2] / 256 - 32768;
-    heights[i] = Math.max(0, metres);
+    heights[i] = metres < LOWEST_LAND ? 0 : metres;
   }
   return heights;
 }

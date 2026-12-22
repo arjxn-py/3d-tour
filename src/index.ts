@@ -5,7 +5,7 @@ import {
   type IJupyterGISTracker,
   type IJupyterGISWidget
 } from '@jupytergis/schema';
-import type { JupyterFrontEnd, JupyterFrontEndPlugin } from '@jupyterlab/application';
+import { ILabShell, type JupyterFrontEnd, type JupyterFrontEndPlugin } from '@jupyterlab/application';
 import { Dialog, ICommandPalette, Notification, showDialog } from '@jupyterlab/apputils';
 import { ILauncher } from '@jupyterlab/launcher';
 import { ISettingRegistry } from '@jupyterlab/settingregistry';
@@ -23,10 +23,11 @@ const CREATE = 'jupytergis-line-of-sight:create';
 const PANELS = 'jupytergis:togglePanel';
 const SEARCH = 'jupytergis:togglePlaceSearch';
 const PATIENCE = 20_000;
+const NARROW = 760;
 
 const IMAGERY: Imagery = {
   url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false',
-  attribution: 'Powered by Esri. Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+  attribution: 'Powered by Esri. Sources: Esri, Vantor, Earthstar Geographics, and the GIS User Community',
   maxZoom: 19
 };
 
@@ -80,13 +81,14 @@ const plugin: JupyterFrontEndPlugin<void> = {
   description: 'Tour famous places in 3D, and meet the people you can see across the terrain.',
   autoStart: true,
   requires: [IJupyterGISDocTracker],
-  optional: [ILauncher, ICommandPalette, ISettingRegistry],
+  optional: [ILauncher, ICommandPalette, ISettingRegistry, ILabShell],
   activate: (
     app: JupyterFrontEnd,
     tracker: IJupyterGISTracker,
     launcher: ILauncher | null,
     palette: ICommandPalette | null,
-    settings: ISettingRegistry | null
+    settings: ISettingRegistry | null,
+    labShell: ILabShell | null
   ): void => {
     // JupyterGIS only lists its maps here when this object exists.
     window.jupytergisMaps ??= {};
@@ -134,6 +136,11 @@ const plugin: JupyterFrontEndPlugin<void> = {
         imagery: { ...IMAGERY, ...(custom?.get('imagery').composite as Partial<Imagery>) },
         resume,
         search: () => void commands.execute(SEARCH),
+        touring: () => {
+          if (window.innerWidth < NARROW) {
+            labShell?.collapseLeft();
+          }
+        },
         stopped: () => {
           running.delete(model);
           sidebar.remove(model);

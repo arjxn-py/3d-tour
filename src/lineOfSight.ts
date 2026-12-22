@@ -45,6 +45,7 @@ export interface LineOfSightOptions {
   imagery: Imagery;
   resume: boolean;
   search(): void;
+  touring(): void;
   stopped(): void;
 }
 
@@ -82,7 +83,7 @@ export class LineOfSight {
   private turning = 0;
 
   constructor(options: LineOfSightOptions) {
-    const { map, model, path, serverSettings, imagery, resume, search, stopped } = options;
+    const { map, model, path, serverSettings, imagery, resume, search, touring, stopped } = options;
     this.map = map;
     this.model = model;
     this.camera = {
@@ -116,7 +117,7 @@ export class LineOfSight {
       goTo: destination => {
         this.tour.close();
         this.scene.travel(destination, destination.zoom);
-        void this.standAt(destination, destination.name);
+        void this.standAt(destination, destination.name, 'roof');
       },
       search,
       tour: stops => this.tour.open(stops),
@@ -157,7 +158,10 @@ export class LineOfSight {
       }
     });
     this.tour = new Tour(map.getContainer(), {
-      opened: () => (this.panel.touring = true),
+      opened: () => {
+        this.panel.touring = true;
+        touring();
+      },
       visit: stop => this.scene.visit(stop),
       look: stop => this.lookFrom(stop),
       closed: () => {
@@ -176,7 +180,7 @@ export class LineOfSight {
     );
     this.worker.onmessage = ({ data }: MessageEvent<LightResult>) => this.lit(data);
     this.scene.travel(start, start.zoom);
-    void this.standAt(start, start.name);
+    void this.standAt(start, start.name, resume ? undefined : 'roof');
   }
 
   stop(): void {
@@ -224,7 +228,7 @@ export class LineOfSight {
       this.scene.leaveLook();
     } else if (this.scene.isAway) {
       this.lookNext = true;
-      void this.standAt(this.map.getCenter().wrap(), null);
+      void this.standAt(this.map.getCenter().wrap(), null, 'roof');
     } else {
       this.scene.look(this.bestView());
     }

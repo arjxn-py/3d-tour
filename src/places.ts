@@ -45,9 +45,19 @@ export function isSame(a: Stop, b: Stop): boolean {
   return a.name === b.name && a.lng === b.lng;
 }
 
+function isStop(value: unknown): value is Stop {
+  const { name, kind, lng, lat } = (value ?? {}) as Stop;
+  return typeof name === 'string' && typeof kind === 'string' && Number.isFinite(lng) && Number.isFinite(lat);
+}
+
 export function savedPlaces({ sharedModel }: IJupyterGISModel): Stop[] {
-  const saved = sharedModel.metadata[KEY];
-  return saved ? JSON.parse(saved) : [];
+  try {
+    const saved: unknown = JSON.parse(sharedModel.metadata[KEY] || '[]');
+    return Array.isArray(saved) ? saved.filter(isStop) : [];
+  } catch (error) {
+    console.error('The saved places in this map are damaged.', error);
+    return [];
+  }
 }
 
 export function isTour({ sharedModel }: IJupyterGISModel): boolean {

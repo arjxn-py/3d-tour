@@ -22,6 +22,7 @@ MAX_TILES = 120
 
 RANGE = 30_000
 EYE = 10
+LOWEST_LAND = -500
 MAX_LIFT = 3000
 MAX_LATITUDE = 72
 EARTH_RADIUS = 6_378_137
@@ -70,7 +71,8 @@ def _decode(body):
     red, green, blue = np.moveaxis(
         np.asarray(Image.open(io.BytesIO(body)).convert("RGB"), dtype=np.float32), 2, 0
     )
-    return np.maximum(0, red * 256 + green + blue / 256 - 32768)
+    metres = red * 256 + green + blue / 256 - 32768
+    return np.where(metres < LOWEST_LAND, 0, metres)
 
 
 async def fetch_buildings(x, y):

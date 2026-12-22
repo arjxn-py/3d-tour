@@ -175,7 +175,9 @@ export class Panel {
   }
 
   showHeight(height: number): void {
-    this.find('height').textContent = `${Math.round(height).toLocaleString('en')} m above the sea`;
+    const metres = Math.round(height);
+    this.find('height').textContent =
+      `${Math.abs(metres).toLocaleString('en')} m ${metres < 0 ? 'below' : 'above'} the sea`;
   }
 
   showHighlights(highlights: ListedStop[], tooFar: boolean): void {

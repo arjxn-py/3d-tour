@@ -604,3 +604,13 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+@media (width < 760px) {
+  .jp-LineOfSight-inset {
+    display: none;
+  }
+
+  .jp-LineOfSight-looking .jp-LineOfSight-visitCard {
+    width: calc(100% - 20px);
+  }
+}
