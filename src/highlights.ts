@@ -5,6 +5,7 @@ export interface Stop extends Place {
   kind: string;
   title?: string;
   text?: string;
+  bearing?: number;
 }
 
 export interface Highlight extends Stop {

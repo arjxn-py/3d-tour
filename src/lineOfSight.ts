@@ -13,7 +13,7 @@ import { hidePosition } from './privacy';
 import type { FromServer, Person } from './protocol';
 import { Scene } from './scene';
 import { hasImagery, type Imagery } from './scenery';
-import { EYE, MAX_LATITUDE, bearing, groundDistance, metresPerPixel, ZOOM, type Place } from './terrain';
+import { EYE, MAX_LATITUDE, bearing, groundDistance, metresPerPixel, moved, ZOOM, type Place } from './terrain';
 import { Tour } from './tour';
 
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -73,6 +73,7 @@ export class LineOfSight {
   private inSight: boolean[] = [];
   private area?: { centre: Place; radius: number };
   private lookNext = false;
+  private facing?: number;
   private settling = 0;
   private lift = EYE;
   private working = false;
@@ -218,6 +219,7 @@ export class LineOfSight {
   }
 
   private look(): void {
+    this.facing = undefined;
     if (this.scene.isLooking) {
       this.scene.leaveLook();
     } else if (this.scene.isAway) {
@@ -234,10 +236,14 @@ export class LineOfSight {
       return;
     }
     this.lookNext = true;
+    this.facing = stop.bearing;
     void this.standAt(stop, stop.name, climbFor(stop));
   }
 
   private bestView(): Place | undefined {
+    if (this.facing !== undefined) {
+      return moved(this.place, this.facing, FACE_WITHIN);
+    }
     return this.highlights.find(highlight => {
       const distance = groundDistance(this.place, highlight);
       return distance > FACE_FROM && distance < FACE_WITHIN;
@@ -310,7 +316,8 @@ export class LineOfSight {
 
   private async editPlace(stop?: Stop): Promise<void> {
     const { lng, lat } = this.place;
-    const spot = stop ?? { name: this.placeName ?? '', kind: 'My place', lng, lat };
+    const bearing = this.scene.isLooking ? Math.round(this.scene.bearing) : undefined;
+    const spot = stop ?? { name: this.placeName ?? '', kind: 'My place', lng, lat, bearing };
     const before = savedPlaces(this.model);
     const edited = await edit(
       stop ? 'Edit this stop' : 'Add this spot to your tour',
