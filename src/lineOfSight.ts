@@ -1,13 +1,14 @@
 import type { IJupyterGISModel } from '@jupytergis/schema';
-import { InputDialog, Notification } from '@jupyterlab/apputils';
+import { Notification } from '@jupyterlab/apputils';
 import type { ServerConnection } from '@jupyterlab/services';
 import type { CameraOptions, Map as MapLibre } from 'maplibre-gl';
 
 import { Connection } from './connection';
+import { edit } from './editor';
 import { climbFor, highlightsAround, type Climb, type Highlight, type Stop } from './highlights';
 import type { Footing, LightRequest, LightResult } from './light.worker';
 import { Panel } from './panel';
-import { PARIS, nearestDestination, savePlaces, savedPlaces, type Destination } from './places';
+import { PARIS, isSame, nearestDestination, savePlaces, savedPlaces, type Destination } from './places';
 import { hidePosition } from './privacy';
 import type { FromServer, Person } from './protocol';
 import { Scene } from './scene';
@@ -118,7 +119,7 @@ export class LineOfSight {
       search,
       tour: stops => this.tour.open(stops),
       save: stop => this.toggleSaved(stop),
-      addPlace: () => void this.addPlace(),
+      editPlace: stop => void this.editPlace(stop),
       raise: (lift, moving) => {
         this.lift = lift;
         this.scene.raise(lift);
@@ -300,23 +301,25 @@ export class LineOfSight {
 
   private toggleSaved({ name, kind, title, lng, lat }: Stop): void {
     const places = savedPlaces(this.model);
-    const others = places.filter(place => place.name !== name || place.lng !== lng);
     const stop = { name, kind, title, lng, lat };
+    const others = places.filter(place => !isSame(place, stop));
     savePlaces(this.model, others.length < places.length ? others : [...places, stop]);
   }
 
-  private async addPlace(): Promise<void> {
-    const { value } = await InputDialog.getText({
-      title: 'Name this place',
-      text: this.placeName ?? '',
-      okLabel: 'Add'
-    });
-    if (value?.trim()) {
-      const { lng, lat } = this.place;
-      savePlaces(this.model, [
-        ...savedPlaces(this.model),
-        { name: value.trim(), kind: 'My place', lng, lat }
-      ]);
+  private async editPlace(stop?: Stop): Promise<void> {
+    const { lng, lat } = this.place;
+    const spot = stop ?? { name: this.placeName ?? '', kind: 'My place', lng, lat };
+    const before = savedPlaces(this.model);
+    const edited = await edit(
+      stop ? 'Edit this stop' : 'Add this spot to your tour',
+      spot,
+      stop ? before.findIndex(place => isSame(place, stop)) : before.length,
+      stop ? before.length : before.length + 1
+    );
+    if (edited) {
+      const { position, ...changes } = edited;
+      const others = savedPlaces(this.model).filter(place => !isSame(place, spot));
+      savePlaces(this.model, others.toSpliced(position, 0, { ...spot, ...changes }));
     }
   }
 

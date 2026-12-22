@@ -52,9 +52,10 @@ export class Card {
     this.find('step').textContent = `${index + 1} of ${count}`;
     this.find('steps').hidden = count < 2;
     this.fill();
+    this.find('cardText').textContent = stop.text ?? '';
     void read([stop.title])[0].then(article => {
       if (this.stop === stop && article) {
-        this.fill(article);
+        this.fill({ ...article, text: stop.text ?? article.text });
       }
     });
   }

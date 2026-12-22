@@ -41,6 +41,10 @@ export function nearestDestination(place: Place): Destination {
 // A map with this key is a tour, and starts as one.
 export const KEY = 'lineOfSightPlaces';
 
+export function isSame(a: Stop, b: Stop): boolean {
+  return a.name === b.name && a.lng === b.lng;
+}
+
 export function savedPlaces({ sharedModel }: IJupyterGISModel): Stop[] {
   const saved = sharedModel.metadata[KEY];
   return saved ? JSON.parse(saved) : [];

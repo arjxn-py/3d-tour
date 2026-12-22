@@ -1,5 +1,5 @@
 import type { Stop } from './highlights';
-import { DESTINATIONS, type Destination } from './places';
+import { DESTINATIONS, isSame, type Destination } from './places';
 import { EYE, MAX_LIFT } from './terrain';
 import { read, type Article } from './wikipedia';
 
@@ -11,7 +11,7 @@ export interface PanelEvents {
   search(): void;
   tour(stops: Stop[]): void;
   save(stop: Stop): void;
-  addPlace(): void;
+  editPlace(stop?: Stop): void;
   raise(lift: number, moving: boolean): void;
   showSatellite(shown: boolean): void;
   showSight(shown: boolean): void;
@@ -100,7 +100,7 @@ export class Panel {
     this.find('look').onclick = () => events.look();
     this.find('tour').onclick = () => events.tour(this.highlights.slice(0, this.visible));
     this.find('myTour').onclick = () => events.tour(this.mine);
-    this.find('add').onclick = () => events.addPlace();
+    this.find('add').onclick = () => events.editPlace();
     this.find('search').onclick = () => events.search();
     this.find('more').onclick = () => {
       this.expanded = !this.expanded;
@@ -189,9 +189,18 @@ export class Panel {
     this.mine = places;
     this.find('noPlaces').hidden = places.length > 0;
     this.find('myTour').hidden = places.length < 2;
-    this.find('mine').replaceChildren(
-      ...this.rows(places.map(place => ({ ...place, inSight: false })))
-    );
+    const rows = this.rows(places.map(place => ({ ...place, inSight: false })));
+    rows.forEach((row, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'jp-LineOfSight-edit';
+      button.textContent = '✎';
+      button.title = 'Edit this stop';
+      button.ariaLabel = `${button.title}: ${places[i].name}`;
+      button.onclick = () => this.events.editPlace(places[i]);
+      row.querySelector('.jp-LineOfSight-star')!.before(button);
+    });
+    this.find('mine').replaceChildren(...rows);
     this.listHighlights();
   }
 
@@ -230,7 +239,7 @@ export class Panel {
       photo.style.backgroundImage = found?.photo ? `url("${found.photo.url}")` : '';
     });
 
-    const saved = this.mine.some(place => place.name === stop.name && place.lng === stop.lng);
+    const saved = this.mine.some(place => isSame(place, stop));
     const star = document.createElement('button');
     star.type = 'button';
     star.className = 'jp-LineOfSight-star';

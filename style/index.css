@@ -168,12 +168,27 @@
   background: var(--jp-layout-color3) center / cover;
 }
 
-.jp-LineOfSight-panel .jp-LineOfSight-star {
-  padding: 4px 8px;
+.jp-LineOfSight-panel :is(.jp-LineOfSight-star, .jp-LineOfSight-edit) {
+  padding: 4px 6px;
   border: 0;
   background: none;
   color: var(--jp-ui-font-color2);
   font-size: 16px;
+}
+
+.jp-LineOfSight-editor {
+  width: 340px;
+}
+
+.jp-LineOfSight-editor label {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.jp-LineOfSight-editor :is(input, textarea) {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
 }
 
 .jp-LineOfSight-panel :is(.jp-LineOfSight-more, .jp-LineOfSight-add) {

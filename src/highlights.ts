@@ -4,6 +4,7 @@ export interface Stop extends Place {
   name: string;
   kind: string;
   title?: string;
+  text?: string;
 }
 
 export interface Highlight extends Stop {
