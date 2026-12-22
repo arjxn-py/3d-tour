@@ -1,6 +1,6 @@
 import type { Stop } from './highlights';
 import { element } from './pin';
-import { read } from './wikipedia';
+import { read, type Article } from './wikipedia';
 
 export interface CardEvents {
   previous(): void;
@@ -11,12 +11,12 @@ export interface CardEvents {
 }
 
 const TEMPLATE = `
-  <div class="jp-LineOfSight-cardPhoto"></div>
+  <a class="jp-LineOfSight-cardPhoto" target="_blank" rel="noopener" title="Who took this photo?" aria-label="Who took this photo?"></a>
   <div class="jp-LineOfSight-cardBody">
     <h2></h2>
     <small></small>
     <p class="jp-LineOfSight-cardText"></p>
-    <a target="_blank" rel="noopener">Read more on Wikipedia</a>
+    <a class="jp-LineOfSight-article" target="_blank" rel="noopener">Read more on Wikipedia</a>
     <div class="jp-LineOfSight-cardActions">
       <button type="button" class="jp-LineOfSight-cardLook jp-mod-main">See the view from here</button>
       <span class="jp-LineOfSight-steps">
@@ -51,10 +51,10 @@ export class Card {
     this.node.querySelector('small')!.textContent = stop.kind;
     this.find('step').textContent = `${index + 1} of ${count}`;
     this.find('steps').hidden = count < 2;
-    this.fill('', '', '');
+    this.fill();
     void read([stop.title])[0].then(article => {
       if (this.stop === stop && article) {
-        this.fill(article.text, article.url, article.photo ?? '');
+        this.fill(article);
       }
     });
   }
@@ -76,13 +76,15 @@ export class Card {
     this.find('cardLook').textContent = looking ? 'Back to the map' : 'See the view from here';
   }
 
-  private fill(text: string, url: string, photo: string): void {
-    const link = this.node.querySelector('a')!;
-    this.find('cardText').textContent = text;
-    link.href = url;
-    link.hidden = !url;
-    this.find('cardPhoto').hidden = !photo;
-    this.find('cardPhoto').style.backgroundImage = photo && `url("${photo}")`;
+  private fill(article?: Article): void {
+    const photo = this.find('cardPhoto') as HTMLAnchorElement;
+    const link = this.find('article') as HTMLAnchorElement;
+    this.find('cardText').textContent = article?.text ?? '';
+    link.href = article?.url ?? '';
+    link.hidden = !article;
+    photo.href = article?.photo?.credit ?? '';
+    photo.hidden = !article?.photo;
+    photo.style.backgroundImage = article?.photo ? `url("${article.photo.url}")` : '';
   }
 
   private find(name: string): HTMLElement {

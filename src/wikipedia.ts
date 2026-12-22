@@ -1,7 +1,7 @@
 export interface Article {
   text: string;
   url: string;
-  photo?: string;
+  photo?: { url: string; credit: string };
 }
 
 interface Page {
@@ -9,6 +9,7 @@ interface Page {
   extract?: string;
   fullurl: string;
   thumbnail?: { source: string };
+  pageimage?: string;
 }
 
 const BATCH = 20;
@@ -30,14 +31,22 @@ async function fetchArticles(titles: string[]): Promise<Map<string, Article>> {
     exlimit: `${BATCH}`,
     pilimit: `${BATCH}`,
     pithumbsize: '330',
+    piprop: 'thumbnail|name',
     titles: titles.join('|')
   });
   const response = await fetch(API + query);
   const { query: found }: { query: { pages: Page[] } } = await response.json();
   return new Map(
-    found.pages.map(({ title, extract, fullurl, thumbnail }) => [
+    found.pages.map(({ title, extract, fullurl, thumbnail, pageimage }) => [
       title,
-      { text: (extract ?? '').replace(PRONUNCIATION, ''), url: fullurl, photo: thumbnail?.source }
+      {
+        text: (extract ?? '').replace(PRONUNCIATION, ''),
+        url: fullurl,
+        photo: thumbnail && {
+          url: thumbnail.source,
+          credit: `https://en.wikipedia.org/wiki/File:${encodeURIComponent(pageimage!)}`
+        }
+      }
     ])
   );
 }

@@ -227,7 +227,7 @@ export class Panel {
     visit.append(photo, text);
     visit.onclick = () => this.events.visit(stop);
     void article.then(found => {
-      photo.style.backgroundImage = found?.photo ? `url("${found.photo}")` : '';
+      photo.style.backgroundImage = found?.photo ? `url("${found.photo.url}")` : '';
     });
 
     const saved = this.mine.some(place => place.name === stop.name && place.lng === stop.lng);
