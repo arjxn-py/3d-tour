@@ -4,6 +4,7 @@ import type { Stop } from './highlights';
 const PAUSE = 12_000;
 
 export interface TourEvents {
+  opened(): void;
   visit(stop: Stop): void;
   look(stop: Stop): void;
   closed(): void;
@@ -42,10 +43,14 @@ export class Tour {
     this.play(false);
     this.stops = stops;
     this.index = index;
+    this.events.opened();
     this.visit();
   }
 
   close(): void {
+    if (!this.isOpen) {
+      return;
+    }
     this.play(false);
     this.stops = [];
     this.card.hide();

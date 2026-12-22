@@ -11,7 +11,7 @@ export const DESTINATIONS: Record<string, Destination[]> = {
     { name: 'Rome', lng: 12.4853, lat: 41.8955, zoom: 14 },
     { name: 'London', lng: -0.1121, lat: 51.5045, zoom: 13.8 },
     { name: 'Istanbul', lng: 28.9784, lat: 41.0128, zoom: 14 },
-    { name: 'Delhi', lng: 77.2295, lat: 28.6129, zoom: 13 },
+    { name: 'Delhi', lng: 77.2167, lat: 28.5833, zoom: 11.6 },
     { name: 'Jaipur', lng: 75.8267, lat: 26.9239, zoom: 14 },
     { name: 'Agra', lng: 78.0322, lat: 27.1768, zoom: 14 },
     { name: 'New York', lng: -73.9855, lat: 40.7484, zoom: 13.8 },
@@ -36,11 +36,16 @@ export function nearestDestination(place: Place): Destination {
     );
 }
 
-const KEY = 'lineOfSightPlaces';
+// A map with this key is a tour, and starts as one.
+export const KEY = 'lineOfSightPlaces';
 
 export function savedPlaces({ sharedModel }: IJupyterGISModel): Stop[] {
   const saved = sharedModel.metadata[KEY];
   return saved ? JSON.parse(saved) : [];
+}
+
+export function isTour({ sharedModel }: IJupyterGISModel): boolean {
+  return KEY in sharedModel.metadata;
 }
 
 export function savePlaces({ sharedModel }: IJupyterGISModel, places: Stop[]): void {

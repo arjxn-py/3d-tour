@@ -67,7 +67,7 @@ const SHADOW = [14, 20, 44];
 const DARKNESS = 175;
 const FADE = 0.85;
 const AHEAD = 10_000;
-const PEAK_REACH = 150;
+const REACH = { peak: 150, rim: 2500 };
 const ROOF_REACH = 70;
 const AROUND = [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40]];
 
@@ -123,14 +123,14 @@ function isSeen({ far }: Sight, place: Place, spots: number[][]): boolean {
 }
 
 async function stand(place: Place, climb?: Climb): Promise<Place> {
-  if (climb === 'peak') {
-    return terrain.summitNear(place, PEAK_REACH);
+  if (!climb) {
+    return place;
   }
-  if (climb === 'roof') {
-    const roofs = await buildings.around(place, ROOF_REACH).catch(() => undefined);
-    return roofs ? highest(place, ROOF_REACH, FINE, roofs) : place;
+  if (climb !== 'roof') {
+    return terrain.summitNear(place, REACH[climb]);
   }
-  return place;
+  const roofs = await buildings.around(place, ROOF_REACH).catch(() => undefined);
+  return roofs ? highest(place, ROOF_REACH, FINE, roofs) : place;
 }
 
 async function show(

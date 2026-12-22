@@ -21,16 +21,15 @@ const OSM = `${PREFIX}osm`;
 const NEAR = `${PREFIX}near`;
 const FAR = `${PREFIX}far`;
 export const BUILDINGS = `${PREFIX}buildings`;
-const SIGHTS = `${PREFIX}sights`;
 export const LANDMARKS = `${PREFIX}landmarks`;
 const SATELLITE = `${PREFIX}satellite`;
 export const PEAKS = `${PREFIX}peaks`;
-export const NAMES = [LANDMARKS, PEAKS, SIGHTS];
+export const NAMES = [LANDMARKS, PEAKS];
 
 const TOWNS = `${PREFIX}towns`;
 const MODELS = `${PREFIX}models`;
 
-const TOP = [FAR, NEAR, SHADE, BUILDINGS, MODELS, TOWNS, SIGHTS, PEAKS, LANDMARKS];
+const TOP = [FAR, NEAR, SHADE, BUILDINGS, MODELS, TOWNS, PEAKS, LANDMARKS];
 
 export interface Light {
   image: ImageBitmap;
@@ -127,10 +126,10 @@ const LAYERS: LayerSpecification[] = [
     minzoom: 13,
     filter: ['!', ['to-boolean', ['get', 'hide_3d']]],
     paint: {
-      'fill-extrusion-color': '#ddd6c9',
+      'fill-extrusion-color': ['to-color', ['get', 'colour'], '#ddd6c9'],
       'fill-extrusion-opacity': SEE_THROUGH,
-      'fill-extrusion-height': ['get', 'render_height'],
-      'fill-extrusion-base': ['get', 'render_min_height']
+      'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 0],
+      'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0]
     }
   },
   {
@@ -145,26 +144,6 @@ const LAYERS: LayerSpecification[] = [
       'text-size': 12
     },
     paint: { ...label, 'text-opacity': 0.75 }
-  },
-  {
-    id: SIGHTS,
-    type: 'symbol',
-    source: OSM,
-    'source-layer': 'poi',
-    minzoom: 15.5,
-    filter: [
-      'all',
-      ['has', 'name'],
-      ['in', ['get', 'subclass'], ['literal', ['attraction', 'monument', 'castle']]]
-    ],
-    layout: {
-      'text-field': NAME,
-      'text-font': ['Noto Sans Regular'],
-      'text-size': 13,
-      'text-max-width': 8,
-      'symbol-sort-key': ['get', 'rank']
-    },
-    paint: label
   },
   {
     id: PEAKS,

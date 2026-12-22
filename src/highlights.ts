@@ -11,7 +11,7 @@ export interface Highlight extends Stop {
   fame: number;
 }
 
-export type Climb = 'peak' | 'roof';
+export type Climb = 'peak' | 'rim' | 'roof';
 
 type Row = [title: string, kind: string, lng: number, lat: number, fame: number];
 
@@ -25,8 +25,9 @@ const ZOOMS: Record<string, number> = {
   'Theme park': 15.4, Street: 15.8, Castle: 16
 };
 const PEAKS = ['Peak', 'Cliff'];
+const RIMS = ['Canyon', 'Fjord', 'Glacier', 'Lake', 'National park', 'Waterfall'];
 const ROOFS = [
-  'Tower', 'Arch', 'Castle', 'Palace', 'Place of worship', 'Tomb', 'Lighthouse', 'Museum', 'Theatre', 'Landmark'
+  'Tower', 'Arch', 'Castle', 'Palace', 'Church', 'Mosque', 'Temple', 'Monastery', 'Place of worship', 'Tomb', 'Lighthouse', 'Museum', 'Theatre', 'Landmark'
 ];
 
 const tiles = new Map<string, Promise<Highlight[]>>();
@@ -36,7 +37,10 @@ export function zoomFor({ kind }: Stop): number {
 }
 
 export function climbFor({ kind }: Stop): Climb | undefined {
-  return PEAKS.includes(kind) ? 'peak' : ROOFS.includes(kind) ? 'roof' : undefined;
+  return PEAKS.includes(kind) ? 'peak'
+    : RIMS.includes(kind) ? 'rim'
+    : ROOFS.includes(kind) ? 'roof'
+    : undefined;
 }
 
 async function load(x: number, y: number): Promise<Highlight[]> {

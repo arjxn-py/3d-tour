@@ -13,6 +13,7 @@ import { CommandToolbarButton } from '@jupyterlab/ui-components';
 import type { Map as MapLibre } from 'maplibre-gl';
 
 import type { LineOfSight } from './lineOfSight';
+import { KEY, isTour } from './places';
 import type { Imagery } from './scenery';
 import { Sidebar, icon } from './sidebar';
 
@@ -36,14 +37,14 @@ const NEW_MAP = {
   stories: {},
   viewState: {},
   layerTree: [],
-  metadata: {},
+  metadata: { [KEY]: '[]' },
   options: {
     mapAdapter: 'maplibre',
     latitude: 48.8604,
     longitude: 2.3125,
-    zoom: 14,
+    zoom: 1,
     bearing: 0,
-    pitch: 58,
+    pitch: 0,
     extent: null,
     projection: 'EPSG:3857'
   }
@@ -114,7 +115,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
       return button.accept;
     };
 
-    const start = async (widget: IJupyterGISWidget): Promise<void> => {
+    const start = async (widget: IJupyterGISWidget, resume: boolean): Promise<void> => {
       const { model } = widget;
       const [{ LineOfSight }, map, custom] = await Promise.all([
         import('./lineOfSight'),
@@ -131,6 +132,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
         path: contents.localPath(model.filePath),
         serverSettings: serviceManager.serverSettings,
         imagery: { ...IMAGERY, ...(custom?.get('imagery').composite as Partial<Imagery>) },
+        resume,
         search: () => void commands.execute(SEARCH),
         stopped: () => {
           running.delete(model);
@@ -144,6 +146,32 @@ const plugin: JupyterFrontEndPlugin<void> = {
       commands.notifyCommandChanged(PANELS);
     };
 
+    const open = async (widget: IJupyterGISWidget, resume = false): Promise<void> => {
+      const { model } = widget;
+      if (starting.has(model)) {
+        return;
+      }
+      starting.add(model);
+      try {
+        await waitFor(widget, isAny);
+        if (resume ? isTour(model) && isMapLibre(model) : isMapLibre(model) || (await switchRenderer(model))) {
+          await start(widget, resume);
+        }
+      } finally {
+        starting.delete(model);
+        refresh();
+      }
+    };
+
+    const seen = new WeakSet<IJupyterGISModel>();
+    const resume = () => {
+      const widget = tracker.currentWidget;
+      if (widget && !seen.has(widget.model)) {
+        seen.add(widget.model);
+        void open(widget, true);
+      }
+    };
+
     commands.addCommand(TOGGLE, {
       label: 'Line of Sight',
       icon,
@@ -153,24 +181,11 @@ const plugin: JupyterFrontEndPlugin<void> = {
       isToggled: () => !!current() && running.has(current()!),
       execute: async () => {
         const widget = tracker.currentWidget;
-        if (!widget || starting.has(widget.model)) {
-          return;
-        }
-        const { model } = widget;
-        const lineOfSight = running.get(model);
+        const lineOfSight = widget && running.get(widget.model);
         if (lineOfSight) {
           lineOfSight.stop();
-          return;
-        }
-        starting.add(model);
-        try {
-          await waitFor(widget, isAny);
-          if (isMapLibre(model) || (await switchRenderer(model))) {
-            await start(widget);
-          }
-        } finally {
-          starting.delete(model);
-          refresh();
+        } else if (widget) {
+          await open(widget);
         }
       }
     });
@@ -191,7 +206,6 @@ const plugin: JupyterFrontEndPlugin<void> = {
           content: JSON.stringify(NEW_MAP, null, 2)
         });
         await commands.execute('docmanager:open', { path });
-        await commands.execute(TOGGLE);
       }
     });
 
@@ -200,6 +214,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
     palette?.addItem({ command: TOGGLE, category: 'JupyterGIS' });
 
     tracker.currentChanged.connect(refresh);
+    tracker.currentChanged.connect(resume);
     tracker.widgetAdded.connect((_, widget) => {
       widget.model.sharedOptionsChanged.connect(refresh);
       const button = new CommandToolbarButton({ commands, id: TOGGLE, label: '3D Tour' });

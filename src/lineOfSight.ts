@@ -7,7 +7,7 @@ import { Connection } from './connection';
 import { climbFor, highlightsAround, type Climb, type Highlight, type Stop } from './highlights';
 import type { LightRequest, LightResult } from './light.worker';
 import { Panel } from './panel';
-import { nearestDestination, savePlaces, savedPlaces } from './places';
+import { nearestDestination, savePlaces, savedPlaces, type Destination } from './places';
 import { hidePosition } from './privacy';
 import type { FromServer, Person } from './protocol';
 import { Scene } from './scene';
@@ -19,6 +19,7 @@ const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 const SLOW = 700;
 const TURN_INTERVAL = 100;
 const CLOSE_ZOOM = 8;
+const RESUME_ZOOM = 14;
 const SETTLE = 400;
 const NEAREST = 3000;
 const FARTHEST = 100_000;
@@ -29,6 +30,7 @@ const SHARP = 1;
 const MOVING = 3;
 
 type Standing = Place & { name: string | null };
+type Start = Standing & { zoom: number };
 type Asked = Omit<LightRequest, 'lift' | 'targets'>;
 
 export interface LineOfSightOptions {
@@ -37,6 +39,7 @@ export interface LineOfSightOptions {
   path: string;
   serverSettings: ServerConnection.ISettings;
   imagery: Imagery;
+  resume: boolean;
   search(): void;
   stopped(): void;
 }
@@ -72,7 +75,7 @@ export class LineOfSight {
   private turning = 0;
 
   constructor(options: LineOfSightOptions) {
-    const { map, model, path, serverSettings, imagery, search, stopped } = options;
+    const { map, model, path, serverSettings, imagery, resume, search, stopped } = options;
     this.map = map;
     this.model = model;
     this.camera = {
@@ -95,7 +98,7 @@ export class LineOfSight {
     this.showPanels = () => model.setUIState({ leftPanelOpen, rightPanelOpen });
     this.stopped = stopped;
     this.storageKey = `jupytergis-line-of-sight:${path}`;
-    const start = this.start();
+    const start = this.start(resume);
     this.place = start;
     this.placeName = start.name;
 
@@ -106,7 +109,7 @@ export class LineOfSight {
       goTo: destination => {
         this.tour.close();
         this.scene.travel(destination, destination.zoom);
-        this.standAt(destination, null);
+        this.standAt(destination, destination.name);
       },
       search,
       tour: stops => this.tour.open(stops),
@@ -147,9 +150,13 @@ export class LineOfSight {
       }
     });
     this.tour = new Tour(map.getContainer(), {
+      opened: () => (this.panel.touring = true),
       visit: stop => this.scene.visit(stop),
       look: stop => this.lookFrom(stop),
-      closed: () => void this.findHighlights()
+      closed: () => {
+        this.panel.touring = false;
+        void this.findHighlights();
+      }
     });
     this.scene.satellite = this.panel.satellite = satellite;
     model.sharedMetadataChanged.connect(this.showSaved, this);
@@ -186,14 +193,14 @@ export class LineOfSight {
     this.stopped();
   }
 
-  private start(): Standing & { zoom: number } {
+  private start(resume: boolean): Start | Destination {
     const zoom = this.map.getZoom();
     const { lng, lat } = this.map.getCenter();
-    if (zoom >= CLOSE_ZOOM) {
-      return { lng, lat, zoom, name: null };
+    const saved = localStorage.getItem(this.storageKey);
+    if (saved && (resume || zoom < CLOSE_ZOOM)) {
+      return { zoom: RESUME_ZOOM, ...JSON.parse(saved) };
     }
-    const saved = sessionStorage.getItem(this.storageKey);
-    return saved ? { zoom: 14, ...JSON.parse(saved) } : { ...nearestDestination({ lng, lat }), name: null };
+    return zoom < CLOSE_ZOOM ? nearestDestination({ lng, lat }) : { lng, lat, zoom, name: null };
   }
 
   private standAt(place: Place, name: string | null, climb?: Climb): void {
@@ -351,7 +358,7 @@ export class LineOfSight {
 
   private stand(): void {
     const standing: Standing = { ...this.place, name: this.placeName };
-    sessionStorage.setItem(this.storageKey, JSON.stringify(standing));
+    localStorage.setItem(this.storageKey, JSON.stringify(standing));
     const { place, lift } = this;
     this.connection.send({ type: 'stand', ...place, bearing: this.scene.bearing, lift });
   }

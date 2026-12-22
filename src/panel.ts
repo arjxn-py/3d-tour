@@ -153,6 +153,10 @@ export class Panel {
       : 'Click the map, a peak or a building to stand there.';
   }
 
+  set touring(touring: boolean) {
+    this.element.querySelector('header')!.hidden = touring;
+  }
+
   set loading(loading: boolean) {
     this.element.classList.toggle('jp-mod-loading', loading);
   }

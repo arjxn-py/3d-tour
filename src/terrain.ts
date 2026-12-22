@@ -107,7 +107,7 @@ export class Tiles {
     if (tile) {
       this.tiles.delete(key);
     } else {
-      tile = this.load(column, row);
+      tile = this.load(column, row).catch(() => this.load(column, row));
       tile.catch(() => this.tiles.delete(key));
     }
     this.tiles.set(key, tile);

@@ -12,6 +12,7 @@ interface Page {
 }
 
 const BATCH = 20;
+const PRONUNCIATION = / ?\([^()]*(\([^()]*\)[^()]*)*\)/;
 const API = 'https://en.wikipedia.org/w/api.php?';
 const articles = new Map<string, Promise<Article | undefined>>();
 
@@ -36,7 +37,7 @@ async function fetchArticles(titles: string[]): Promise<Map<string, Article>> {
   return new Map(
     found.pages.map(({ title, extract, fullurl, thumbnail }) => [
       title,
-      { text: extract ?? '', url: fullurl, photo: thumbnail?.source }
+      { text: (extract ?? '').replace(PRONUNCIATION, ''), url: fullurl, photo: thumbnail?.source }
     ])
   );
 }
