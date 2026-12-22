@@ -257,6 +257,7 @@
   bottom: 34px;
   left: 50%;
   translate: -50% 0;
+  container-type: inline-size;
   width: min(520px, calc(100% - 20px));
   display: flex;
   overflow: hidden;
@@ -274,10 +275,41 @@
   width: min(520px, calc(100% - 270px));
 }
 
+.jp-LineOfSight-credits {
+  position: absolute;
+  z-index: 2;
+  right: 42px;
+  bottom: 0;
+  max-width: calc(100% - 160px);
+  padding: 1px 6px;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: #333;
+  background: rgb(255 255 255 / 0.6);
+  font: 10px/1.5 var(--jp-ui-font-family);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jp-LineOfSight-credits:hover {
+  background: #fff;
+  white-space: normal;
+}
+
+.jp-LineOfSight-credits a {
+  color: inherit;
+}
+
 .jp-LineOfSight-cardPhoto {
   flex: none;
   width: 150px;
   background: var(--jp-layout-color3) center / cover;
+}
+
+@container (width < 420px) {
+  .jp-LineOfSight-cardPhoto {
+    display: none;
+  }
 }
 
 .jp-LineOfSight-cardBody {

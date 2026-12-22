@@ -22,6 +22,7 @@ const RANGE = 15_000;
 const MIN_ZOOM = 12;
 const HIDDEN = 0.35;
 const CUTOUT = 0.3;
+const RETRY = 10_000;
 
 interface Model {
   scene: Scene;
@@ -147,7 +148,13 @@ export class Models {
       return;
     }
     this.asked.add(monument);
-    this.models.set(monument, await load(monument.model));
+    try {
+      this.models.set(monument, await load(monument.model));
+    } catch (error) {
+      console.error(error);
+      setTimeout(() => this.asked.delete(monument), RETRY);
+      return;
+    }
     this.shade([...this.hidden]);
   }
 }

@@ -1,7 +1,9 @@
 {
   "layerTree": [],
   "layers": {},
-  "metadata": {},
+  "metadata": {
+    "lineOfSightPlaces": "[]"
+  },
   "options": {
     "bearing": 0,
     "extent": null,
