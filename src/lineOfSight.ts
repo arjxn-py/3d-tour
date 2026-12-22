@@ -338,6 +338,9 @@ export class LineOfSight {
       return;
     }
     this.asked = request;
+    this.place = request.place;
+    this.placeName = request.name;
+    this.showPlace();
     if (!this.working) {
       this.working = true;
       clearTimeout(this.slow);
