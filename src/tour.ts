@@ -45,6 +45,7 @@ export class Tour {
     this.index = index;
     this.events.opened();
     this.visit();
+    this.card.focus();
   }
 
   close(): void {

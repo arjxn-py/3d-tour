@@ -60,6 +60,10 @@ export class Card {
     });
   }
 
+  focus(): void {
+    this.find('cardLook').focus({ preventScroll: true });
+  }
+
   hide(): void {
     this.stop = undefined;
     this.node.hidden = true;
