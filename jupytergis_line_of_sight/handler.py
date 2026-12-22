@@ -1,6 +1,7 @@
 import asyncio
 import json
 from pathlib import Path
+from weakref import WeakValueDictionary
 
 from jupyter_core.paths import jupyter_data_dir
 from jupyter_server.auth.decorator import ws_authenticated
@@ -65,6 +66,6 @@ class LineOfSightHandler(WebSocketMixin, WebSocketHandler, JupyterHandler):
 
 def setup_handlers(web_app):
     notes = Path(jupyter_data_dir()) / "jupytergis_line_of_sight" / "notes.json"
-    options = {"worlds": {}, "terrain": Terrain(), "notes": Notes(notes)}
+    options = {"worlds": WeakValueDictionary(), "terrain": Terrain(), "notes": Notes(notes)}
     pattern = url_path_join(web_app.settings["base_url"], "jupytergis-line-of-sight")
     web_app.add_handlers(".*$", [(pattern, LineOfSightHandler, options)])

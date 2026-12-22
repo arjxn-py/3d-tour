@@ -90,7 +90,7 @@ def _draw_buildings(body):
         rings = geometry["coordinates"]
         if geometry["type"] == "MultiPolygon":
             rings = [ring for polygon in rings for ring in polygon]
-        _fill(roofs, rings, TILE / layer["extent"], properties["render_height"])
+        _fill(roofs, rings, TILE / layer["extent"], properties.get("render_height") or 0)
     return roofs
 
 
