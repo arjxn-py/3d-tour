@@ -58,6 +58,9 @@ const SEE_THROUGH = 0.6;
 
 const OSM_ATTRIBUTION =
   '<a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const IMAGERY_TILE = 256;
+const STONE = '#ddd6c9';
+const COLOURFUL = 0.35;
 const EMPTY = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const NAME: ExpressionSpecification = [
   'coalesce', ['get', 'name_en'], ['get', 'name:latin'], ['get', 'name']
@@ -126,7 +129,9 @@ const LAYERS: LayerSpecification[] = [
     minzoom: 13,
     filter: ['!', ['to-boolean', ['get', 'hide_3d']]],
     paint: {
-      'fill-extrusion-color': ['to-color', ['get', 'colour'], '#ddd6c9'],
+      'fill-extrusion-color': [
+        'interpolate', ['linear'], COLOURFUL, 0, STONE, 1, ['to-color', ['get', 'colour'], STONE]
+      ],
       'fill-extrusion-opacity': SEE_THROUGH,
       'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 0],
       'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0]
@@ -156,6 +161,7 @@ const LAYERS: LayerSpecification[] = [
       'text-font': ['Noto Sans Italic'],
       'text-size': 13,
       'text-anchor': 'top',
+      'text-padding': 10,
       'text-offset': [0, -0.6],
       'symbol-sort-key': ['get', 'rank']
     },
@@ -283,7 +289,7 @@ export function addScenery(
   map.addSource(SATELLITE, {
     type: 'raster',
     tiles: [imagery.url],
-    tileSize: 256,
+    tileSize: IMAGERY_TILE / Math.min(2, Math.max(1, window.devicePixelRatio)),
     maxzoom: imagery.maxZoom,
     attribution: imagery.attribution
   });

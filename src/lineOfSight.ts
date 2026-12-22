@@ -5,9 +5,9 @@ import type { CameraOptions, Map as MapLibre } from 'maplibre-gl';
 
 import { Connection } from './connection';
 import { climbFor, highlightsAround, type Climb, type Highlight, type Stop } from './highlights';
-import type { LightRequest, LightResult } from './light.worker';
+import type { Footing, LightRequest, LightResult } from './light.worker';
 import { Panel } from './panel';
-import { nearestDestination, savePlaces, savedPlaces, type Destination } from './places';
+import { PARIS, nearestDestination, savePlaces, savedPlaces, type Destination } from './places';
 import { hidePosition } from './privacy';
 import type { FromServer, Person } from './protocol';
 import { Scene } from './scene';
@@ -26,12 +26,14 @@ const FARTHEST = 100_000;
 const MANY = 40;
 const SAME_SPOT = 150;
 const FACE_FROM = 300;
+const FACE_WITHIN = 12_000;
+const WORLD_ZOOM = 2;
 const SHARP = 1;
 const MOVING = 3;
 
 type Standing = Place & { name: string | null };
 type Start = Standing & { zoom: number };
-type Asked = Omit<LightRequest, 'lift' | 'targets'>;
+type Asked = Omit<LightRequest, 'id' | 'lift' | 'targets'> & { name: string | null };
 
 export interface LineOfSightOptions {
   map: MapLibre;
@@ -64,6 +66,7 @@ export class LineOfSight {
   private placeName: string | null;
   private people: Person[] = [];
   private asked: Asked | null = null;
+  private answering: Asked;
   private highlights: Highlight[] = [];
   private inSight: boolean[] = [];
   private area?: { centre: Place; radius: number };
@@ -71,6 +74,7 @@ export class LineOfSight {
   private settling = 0;
   private lift = EYE;
   private working = false;
+  private posted = 0;
   private slow = 0;
   private turning = 0;
 
@@ -109,7 +113,7 @@ export class LineOfSight {
       goTo: destination => {
         this.tour.close();
         this.scene.travel(destination, destination.zoom);
-        this.standAt(destination, destination.name);
+        void this.standAt(destination, destination.name);
       },
       search,
       tour: stops => this.tour.open(stops),
@@ -118,7 +122,7 @@ export class LineOfSight {
       raise: (lift, moving) => {
         this.lift = lift;
         this.scene.raise(lift);
-        this.light({ place: this.place, cell: moving ? MOVING : SHARP });
+        this.light({ place: this.place, name: this.placeName, cell: moving ? MOVING : SHARP });
       },
       showSatellite: shown => (this.scene.satellite = shown),
       showSight: shown => (this.scene.shaded = shown),
@@ -131,12 +135,11 @@ export class LineOfSight {
       isGlobe: () => model.getUIState().mapView === 'globe',
       stand: (target, name = null, climb) => {
         this.tour.close();
-        this.standAt(target, name, climb);
+        void this.standAt(target, name, climb);
       },
       open: (place, name) => void this.openAt(place, name),
       drag: target => {
-        this.placeName = null;
-        this.light({ place: target, cell: MOVING });
+        this.light({ place: target, name: null, cell: MOVING });
       },
       turn: () => {
         this.turning ||= window.setTimeout(() => {
@@ -169,7 +172,7 @@ export class LineOfSight {
     );
     this.worker.onmessage = ({ data }: MessageEvent<LightResult>) => this.lit(data);
     this.scene.travel(start, start.zoom);
-    this.light({ place: start, cell: SHARP });
+    void this.standAt(start, start.name);
   }
 
   stop(): void {
@@ -200,12 +203,15 @@ export class LineOfSight {
     if (saved && (resume || zoom < CLOSE_ZOOM)) {
       return { zoom: RESUME_ZOOM, ...JSON.parse(saved) };
     }
-    return zoom < CLOSE_ZOOM ? nearestDestination({ lng, lat }) : { lng, lat, zoom, name: null };
+    return zoom < WORLD_ZOOM ? PARIS
+      : zoom < CLOSE_ZOOM ? nearestDestination({ lng, lat })
+      : { lng, lat, zoom, name: null };
   }
 
-  private standAt(place: Place, name: string | null, climb?: Climb): void {
-    this.placeName = name;
-    this.light({ place, climb, cell: SHARP });
+  private async standAt(place: Place, known: string | null, climb?: Climb): Promise<void> {
+    const name = known ?? (await highlightsAround(place, SAME_SPOT))[0]?.name ?? null;
+    this.working = false;
+    this.light({ place, name, climb, cell: SHARP });
   }
 
   private look(): void {
@@ -213,7 +219,7 @@ export class LineOfSight {
       this.scene.leaveLook();
     } else if (this.scene.isAway) {
       this.lookNext = true;
-      this.standAt(this.map.getCenter().wrap(), null);
+      void this.standAt(this.map.getCenter().wrap(), null);
     } else {
       this.scene.look(this.bestView());
     }
@@ -225,13 +231,14 @@ export class LineOfSight {
       return;
     }
     this.lookNext = true;
-    this.standAt(stop, stop.name, climbFor(stop));
+    void this.standAt(stop, stop.name, climbFor(stop));
   }
 
   private bestView(): Place | undefined {
-    return this.highlights.find(
-      (highlight, i) => this.inSight[i] && groundDistance(this.place, highlight) > FACE_FROM
-    );
+    return this.highlights.find(highlight => {
+      const distance = groundDistance(this.place, highlight);
+      return distance > FACE_FROM && distance < FACE_WITHIN;
+    });
   }
 
   private visit(stop: Stop): void {
@@ -272,7 +279,9 @@ export class LineOfSight {
     if (this.area.centre === centre) {
       this.highlights = found.slice(0, MANY);
       this.listHighlights();
-      this.light({ place: this.place, cell: SHARP });
+      if (!this.asked) {
+        this.light({ place: this.place, name: this.placeName, cell: SHARP });
+      }
     }
   }
 
@@ -318,14 +327,38 @@ export class LineOfSight {
     this.asked = request;
     if (!this.working) {
       this.working = true;
+      clearTimeout(this.slow);
       this.slow = window.setTimeout(() => (this.panel.loading = true), SLOW);
       const targets = this.highlights.map(({ lng, lat }) => ({ lng, lat }));
-      this.worker.postMessage({ ...this.asked, lift: this.lift, targets } satisfies LightRequest);
+      const { name: _, ...asked } = this.asked;
+      this.answering = this.asked;
+      const id = ++this.posted;
+      this.worker.postMessage({ id, ...asked, lift: this.lift, targets } satisfies LightRequest);
       this.asked = null;
     }
   }
 
+  private standOn(footing: Footing): void {
+    this.place = footing.place;
+    this.placeName = this.answering.name;
+    this.panel.showPlace(this.placeName, footing.height, footing.roof);
+    this.stand();
+    this.showPeople();
+  }
+
   private lit(result: LightResult): void {
+    if (result.id !== this.posted) {
+      return;
+    }
+    if ('place' in result && !('near' in result)) {
+      this.standOn(result);
+      this.scene.stand(result);
+      if (this.lookNext && !this.asked) {
+        this.lookNext = false;
+        this.scene.look(this.bestView());
+      }
+      return;
+    }
     this.working = false;
     clearTimeout(this.slow);
     this.panel.loading = false;
@@ -341,18 +374,11 @@ export class LineOfSight {
       );
       return;
     }
-    this.place = result.place;
-    this.panel.showPlace(this.placeName, result.height, result.roof);
-    this.stand();
-    this.showPeople();
+    this.standOn(result);
     this.scene.light(result);
     if (result.inSight.length === this.highlights.length) {
       this.inSight = result.inSight;
       this.listHighlights();
-    }
-    if (this.lookNext && !this.asked) {
-      this.lookNext = false;
-      this.scene.look(this.bestView());
     }
   }
 

@@ -14,7 +14,7 @@ import {
 } from './terrain';
 import { covers } from './buildings';
 import { zoomFor, type Climb, type Stop } from './highlights';
-import type { LightResult } from './light.worker';
+import type { Footing, LightResult } from './light.worker';
 import { Inset } from './inset';
 import { Models } from './models';
 import { People } from './people';
@@ -67,7 +67,7 @@ function isInside({ geometry }: MapGeoJSONFeature, { lng, lat }: Place): boolean
   return covers(rings, lng, lat);
 }
 
-type Lit = Extract<LightResult, Lights>;
+export type Lit = Extract<LightResult, Lights>;
 
 function metresPerPixelAt(lat: number, zoom: number): number {
   return metresPerPixel(lat) * 2 ** (ZOOM - zoom);
@@ -203,6 +203,19 @@ export class Scene {
     }
     this.map.setCenterClampedToGround(true);
     this.removeScenery();
+  }
+
+  stand({ place, height, roof }: Footing): void {
+    if (this.dragging || this.held.size) {
+      return;
+    }
+    this.place = place;
+    this.height = height;
+    this.roof = this.roofBelow = roof;
+    this.moveMe();
+    if (this.looking) {
+      this.aim();
+    }
   }
 
   light(result: Lit): void {

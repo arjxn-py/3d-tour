@@ -28,6 +28,8 @@ export const DESTINATIONS: Record<string, Destination[]> = {
   ]
 };
 
+export const PARIS = DESTINATIONS.Cities[0];
+
 export function nearestDestination(place: Place): Destination {
   return Object.values(DESTINATIONS)
     .flat()

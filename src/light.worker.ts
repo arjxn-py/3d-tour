@@ -23,6 +23,7 @@ import {
 import { lookFrom, type Sight, type Viewshed } from './viewshed';
 
 export interface LightRequest {
+  id: number;
   place: Place;
   lift: number;
   cell: number;
@@ -30,17 +31,22 @@ export interface LightRequest {
   targets: Place[];
 }
 
-export type LightResult =
-  | {
-      place: Place;
-      height: number;
-      roof: number;
+export interface Footing {
+  place: Place;
+  height: number;
+  roof: number;
+}
+
+export type LightResult = { id: number } & (
+  | Footing
+  | (Footing & {
       hiddenMonuments: string[];
       inSight: boolean[];
       near: Light;
       far: Light;
-    }
-  | { missing: 'terrain' | 'buildings' };
+    })
+  | { missing: 'terrain' | 'buildings' }
+);
 
 const canvas = new OffscreenCanvas(TILE, TILE);
 const context = canvas.getContext('2d', { willReadFrequently: true })!;
@@ -69,6 +75,7 @@ const FADE = 0.85;
 const AHEAD = 10_000;
 const REACH = { peak: 150, rim: 2500 };
 const ROOF_REACH = 70;
+const ROOF_PATIENCE = { climbing: 6000, standing: 600 };
 const AROUND = [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40]];
 
 function shade(distance: number): number {
@@ -122,6 +129,11 @@ function isSeen({ far }: Sight, place: Place, spots: number[][]): boolean {
   return spots.some(([east, north]) => sees(far, { x: x + east / scale, y: y - north / scale }));
 }
 
+async function roofsAround(place: Place, reach: number, patience: number) {
+  const late = new Promise<undefined>(resolve => setTimeout(resolve, patience));
+  return Promise.race([buildings.around(place, reach).catch(() => undefined), late]);
+}
+
 async function stand(place: Place, climb?: Climb): Promise<Place> {
   if (!climb) {
     return place;
@@ -129,12 +141,22 @@ async function stand(place: Place, climb?: Climb): Promise<Place> {
   if (climb !== 'roof') {
     return terrain.summitNear(place, REACH[climb]);
   }
-  const roofs = await buildings.around(place, ROOF_REACH).catch(() => undefined);
+  const roofs = await roofsAround(place, ROOF_REACH, ROOF_PATIENCE.climbing);
   return roofs ? highest(place, ROOF_REACH, FINE, roofs) : place;
 }
 
+async function footing(place: Place): Promise<Footing> {
+  const { x, y } = project(place);
+  const [height, roofs] = await Promise.all([
+    terrain.height(place),
+    roofsAround(place, 0, ROOF_PATIENCE.standing)
+  ]);
+  const roof = roofs?.cell(Math.floor(x * FINE), Math.floor(y * FINE)) ?? 0;
+  return { place, height, roof };
+}
+
 async function show(
-  { lift, cell, targets }: LightRequest,
+  { id, lift, cell, targets }: LightRequest,
   place: Place,
   ground: TileWindow,
   roofs?: TileWindow
@@ -149,48 +171,52 @@ async function show(
   const inSight = targets.map(
     target => groundDistance(place, target) < RANGE && isSeen(sight, target, AROUND)
   );
-  const result: LightResult = { place, height, roof, hiddenMonuments, inSight, near, far };
+  const result: LightResult = { id, place, height, roof, hiddenMonuments, inSight, near, far };
   self.postMessage(result, { transfer: [near.image, far.image] });
-}
-
-function fail(missing: 'terrain' | 'buildings', error: unknown): void {
-  console.error(error);
-  self.postMessage({ missing } satisfies LightResult);
 }
 
 let latest = 0;
 
+function fail(id: number, missing: 'terrain' | 'buildings', error: unknown): void {
+  if (id === latest) {
+    console.error(error);
+    self.postMessage({ id, missing } satisfies LightResult);
+  }
+}
+
 self.onmessage = async ({ data }: MessageEvent<LightRequest>) => {
-  const request = ++latest;
+  const { id, cell, climb } = data;
+  latest = id;
   let place: Place;
   let ground: TileWindow;
   try {
-    place = await stand(data.place, data.climb);
+    place = await stand(data.place, climb);
+    if (cell === 1) {
+      self.postMessage({ id, ...(await footing(place)) } satisfies LightResult);
+    }
     ground = await terrain.around(place, RANGE);
   } catch (error) {
-    fail('terrain', error);
+    fail(id, 'terrain', error);
     return;
   }
-  if (data.cell > 1) {
+  if (cell > 1) {
     terrain.around(place, RANGE + AHEAD).catch(() => {});
   }
   const loading = buildings.around(place, BUILT_RANGE);
   const loaded = loading.catch(() => undefined);
   const now = new Promise<undefined>(resolve => setTimeout(resolve));
   const roofs = await Promise.race([loaded, now]);
-  if (request === latest) {
+  if (id === latest) {
     await show(data, place, ground, roofs);
   }
   if (!roofs) {
     try {
       const late = await loading;
-      if (request === latest) {
+      if (id === latest) {
         await show(data, place, ground, late);
       }
     } catch (error) {
-      if (request === latest) {
-        fail('buildings', error);
-      }
+      fail(id, 'buildings', error);
     }
   }
 };

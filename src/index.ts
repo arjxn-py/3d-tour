@@ -42,9 +42,9 @@ const NEW_MAP = {
     mapAdapter: 'maplibre',
     latitude: 48.8604,
     longitude: 2.3125,
-    zoom: 1,
+    zoom: 14,
     bearing: 0,
-    pitch: 0,
+    pitch: 58,
     extent: null,
     projection: 'EPSG:3857'
   }
