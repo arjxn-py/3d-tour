@@ -1,31 +1,48 @@
-import type { Place } from './terrain';
+import type { IJupyterGISModel } from '@jupytergis/schema';
 
-export type Viewpoint = Place & { name: string };
+import type { Stop } from './highlights';
+import { groundDistance, type Place } from './terrain';
 
-export const VIEWPOINTS: Record<string, Viewpoint[]> = {
-  'Mont Blanc': [
-    { name: 'Le Brévent', lng: 6.8378, lat: 45.9339 },
-    { name: 'Aiguille du Midi', lng: 6.8874, lat: 45.8793 },
-    { name: 'Mont Chétif', lng: 6.9488, lat: 45.7996 }
+export type Destination = Place & { name: string; zoom: number };
+
+export const DESTINATIONS: Record<string, Destination[]> = {
+  Cities: [
+    { name: 'Paris', lng: 2.3125, lat: 48.8604, zoom: 14 },
+    { name: 'Rome', lng: 12.4853, lat: 41.8955, zoom: 14 },
+    { name: 'London', lng: -0.1121, lat: 51.5045, zoom: 13.8 },
+    { name: 'Istanbul', lng: 28.9784, lat: 41.0128, zoom: 14 },
+    { name: 'Delhi', lng: 77.2295, lat: 28.6129, zoom: 13 },
+    { name: 'Jaipur', lng: 75.8267, lat: 26.9239, zoom: 14 },
+    { name: 'Agra', lng: 78.0322, lat: 27.1768, zoom: 14 },
+    { name: 'New York', lng: -73.9855, lat: 40.7484, zoom: 13.8 },
+    { name: 'Tokyo', lng: 139.7528, lat: 35.6852, zoom: 13.5 },
+    { name: 'Sydney', lng: 151.2131, lat: -33.8586, zoom: 14 }
   ],
-  Zermatt: [
-    { name: 'Gornergrat', lng: 7.7846, lat: 45.9832 },
-    { name: 'Matterhorn', lng: 7.6586, lat: 45.9764 }
-  ],
-  'Grand Canyon': [
-    { name: 'Mather Point', lng: -112.1075, lat: 36.0617 },
-    { name: 'Bright Angel Point', lng: -112.0486, lat: 36.1936 }
-  ],
-  Yosemite: [
-    { name: 'Glacier Point', lng: -119.5735, lat: 37.7276 },
-    { name: 'Half Dome', lng: -119.5332, lat: 37.746 }
-  ],
-  Geirangerfjord: [
-    { name: 'Dalsnibba', lng: 7.2706, lat: 62.0486 },
-    { name: 'Geiranger', lng: 7.205, lat: 62.101 }
-  ],
-  Everest: [
-    { name: 'Kala Patthar', lng: 86.8285, lat: 27.9958 },
-    { name: 'Mount Everest', lng: 86.925, lat: 27.9881 }
+  Nature: [
+    { name: 'Mont Blanc', lng: 6.8874, lat: 45.8793, zoom: 12 },
+    { name: 'Matterhorn', lng: 7.7, lat: 45.99, zoom: 12.2 },
+    { name: 'Mount Everest', lng: 86.88, lat: 27.98, zoom: 12 },
+    { name: 'Grand Canyon', lng: -112.1075, lat: 36.0817, zoom: 12.4 },
+    { name: 'Yosemite', lng: -119.56, lat: 37.735, zoom: 12.8 },
+    { name: 'Geirangerfjord', lng: 7.16, lat: 62.1, zoom: 12 }
   ]
 };
+
+export function nearestDestination(place: Place): Destination {
+  return Object.values(DESTINATIONS)
+    .flat()
+    .reduce((nearest, destination) =>
+      groundDistance(place, destination) < groundDistance(place, nearest) ? destination : nearest
+    );
+}
+
+const KEY = 'lineOfSightPlaces';
+
+export function savedPlaces({ sharedModel }: IJupyterGISModel): Stop[] {
+  const saved = sharedModel.metadata[KEY];
+  return saved ? JSON.parse(saved) : [];
+}
+
+export function savePlaces({ sharedModel }: IJupyterGISModel, places: Stop[]): void {
+  sharedModel.metadata = { ...sharedModel.metadata, [KEY]: JSON.stringify(places) };
+}

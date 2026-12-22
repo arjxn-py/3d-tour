@@ -6,49 +6,154 @@ import {
   type IJupyterGISWidget
 } from '@jupytergis/schema';
 import type { JupyterFrontEnd, JupyterFrontEndPlugin } from '@jupyterlab/application';
-import { Notification } from '@jupyterlab/apputils';
+import { Dialog, ICommandPalette, Notification, showDialog } from '@jupyterlab/apputils';
+import { ILauncher } from '@jupyterlab/launcher';
+import { ISettingRegistry } from '@jupyterlab/settingregistry';
 import { CommandToolbarButton } from '@jupyterlab/ui-components';
 import type { Map as MapLibre } from 'maplibre-gl';
 
 import type { LineOfSight } from './lineOfSight';
+import type { Imagery } from './scenery';
 import { Sidebar, icon } from './sidebar';
 
+const PLUGIN = 'jupytergis-line-of-sight:plugin';
 const TOGGLE = 'jupytergis-line-of-sight:toggle';
+const CREATE = 'jupytergis-line-of-sight:create';
 const PANELS = 'jupytergis:togglePanel';
+const SEARCH = 'jupytergis:togglePlaceSearch';
+const PATIENCE = 20_000;
 
-function mapOf(widget: IJupyterGISWidget): MapLibre | undefined {
+const IMAGERY: Imagery = {
+  url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  attribution: 'Powered by Esri. Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+  maxZoom: 19
+};
+
+const NEW_MAP = {
+  schemaVersion: '0.6.0',
+  layers: {},
+  sources: {},
+  stories: {},
+  viewState: {},
+  layerTree: [],
+  metadata: {},
+  options: {
+    mapAdapter: 'maplibre',
+    latitude: 48.8604,
+    longitude: 2.3125,
+    zoom: 14,
+    bearing: 0,
+    pitch: 58,
+    extent: null,
+    projection: 'EPSG:3857'
+  }
+};
+
+type AnyMap = (typeof window.jupytergisMaps)[string];
+
+function mapOf(widget: IJupyterGISWidget): AnyMap | undefined {
   const key = widget.node.querySelector('[data-jgis-map]')?.getAttribute('data-jgis-map');
-  return key ? (window.jupytergisMaps[key] as MapLibre) : undefined;
+  return key ? window.jupytergisMaps[key] : undefined;
 }
 
+async function waitFor<T extends AnyMap>(
+  widget: IJupyterGISWidget,
+  isReady: (map: AnyMap) => map is T
+): Promise<T | undefined> {
+  const giveUp = Date.now() + PATIENCE;
+  while (Date.now() < giveUp && !widget.isDisposed) {
+    const map = mapOf(widget);
+    if (map && isReady(map)) {
+      return map;
+    }
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  return undefined;
+}
+
+const isAny = (map: AnyMap): map is AnyMap => true;
+const isLoaded = (map: AnyMap): map is MapLibre => 'getStyle' in map && !!map.isStyleLoaded();
+
 const plugin: JupyterFrontEndPlugin<void> = {
-  id: 'jupytergis-line-of-sight:plugin',
-  description: 'Meet the people you can see across the terrain.',
+  id: PLUGIN,
+  description: 'Tour famous places in 3D, and meet the people you can see across the terrain.',
   autoStart: true,
   requires: [IJupyterGISDocTracker],
-  activate: (app: JupyterFrontEnd, tracker: IJupyterGISTracker): void => {
+  optional: [ILauncher, ICommandPalette, ISettingRegistry],
+  activate: (
+    app: JupyterFrontEnd,
+    tracker: IJupyterGISTracker,
+    launcher: ILauncher | null,
+    palette: ICommandPalette | null,
+    settings: ISettingRegistry | null
+  ): void => {
     // JupyterGIS only lists its maps here when this object exists.
     window.jupytergisMaps ??= {};
 
     const { commands, serviceManager, shell } = app;
+    const { contents } = serviceManager;
     const sidebar = new Sidebar(shell, tracker);
     const running = new Map<IJupyterGISModel, LineOfSight>();
+    const starting = new Set<IJupyterGISModel>();
     const refresh = () => commands.notifyCommandChanged(TOGGLE);
     const current = () => tracker.currentWidget?.model;
-    const isMapLibre = () => current()?.getOptions().mapAdapter === 'maplibre';
+    const isMapLibre = (model: IJupyterGISModel) => model.getOptions().mapAdapter === 'maplibre';
+    const loadedSettings = settings?.load(PLUGIN).catch(error => {
+      console.error('The Line of Sight settings did not load.', error);
+    });
+
+    const switchRenderer = async (model: IJupyterGISModel): Promise<boolean> => {
+      const { button } = await showDialog({
+        title: 'Switch this map to 3D?',
+        body: 'Line of Sight needs the MapLibre renderer. You can switch back from the bottom bar of the map.',
+        buttons: [Dialog.cancelButton(), Dialog.okButton({ label: 'Switch' })]
+      });
+      if (button.accept) {
+        model.setOptions({ ...model.getOptions(), mapAdapter: 'maplibre' });
+      }
+      return button.accept;
+    };
+
+    const start = async (widget: IJupyterGISWidget): Promise<void> => {
+      const { model } = widget;
+      const [{ LineOfSight }, map, custom] = await Promise.all([
+        import('./lineOfSight'),
+        waitFor(widget, isLoaded),
+        loadedSettings
+      ]);
+      if (!map) {
+        Notification.warning('The map did not load, so Line of Sight could not start. Try again.');
+        return;
+      }
+      const started = new LineOfSight({
+        map,
+        model,
+        path: contents.localPath(model.filePath),
+        serverSettings: serviceManager.serverSettings,
+        imagery: { ...IMAGERY, ...(custom?.get('imagery').composite as Partial<Imagery>) },
+        search: () => void commands.execute(SEARCH),
+        stopped: () => {
+          running.delete(model);
+          sidebar.remove(model);
+          refresh();
+          commands.notifyCommandChanged(PANELS);
+        }
+      });
+      running.set(model, started);
+      sidebar.add(model, started.panel);
+      commands.notifyCommandChanged(PANELS);
+    };
 
     commands.addCommand(TOGGLE, {
       label: 'Line of Sight',
       icon,
-      caption: () =>
-        isMapLibre() ? 'Line of Sight' : 'Line of Sight needs the MapLibre renderer',
-      isEnabled: isMapLibre,
+      caption: 'Line of Sight: tour this place in 3D',
+      isEnabled: () => !!current(),
       isToggleable: true,
       isToggled: () => !!current() && running.has(current()!),
       execute: async () => {
-        const { LineOfSight } = await import('./lineOfSight');
         const widget = tracker.currentWidget;
-        if (!widget) {
+        if (!widget || starting.has(widget.model)) {
           return;
         }
         const { model } = widget;
@@ -57,34 +162,47 @@ const plugin: JupyterFrontEndPlugin<void> = {
           lineOfSight.stop();
           return;
         }
-        const map = mapOf(widget);
-        if (!map) {
-          Notification.info('The map is still loading. Try again in a moment.');
-          return;
-        }
-        const started = new LineOfSight({
-          map,
-          model,
-          path: serviceManager.contents.localPath(model.filePath),
-          serverSettings: serviceManager.serverSettings,
-          stopped: () => {
-            running.delete(model);
-            sidebar.remove(model);
-            refresh();
-            commands.notifyCommandChanged(PANELS);
+        starting.add(model);
+        try {
+          await waitFor(widget, isAny);
+          if (isMapLibre(model) || (await switchRenderer(model))) {
+            await start(widget);
           }
-        });
-        running.set(model, started);
-        sidebar.add(model, started.panel);
-        refresh();
-        commands.notifyCommandChanged(PANELS);
+        } finally {
+          starting.delete(model);
+          refresh();
+        }
       }
     });
+
+    commands.addCommand(CREATE, {
+      label: args => (args.isPalette ? 'New 3D Tour' : '3D Tour'),
+      caption: 'Tour famous places in 3D',
+      icon,
+      execute: async ({ cwd }) => {
+        const { path } = await contents.newUntitled({
+          path: (cwd as string) ?? '',
+          type: 'file',
+          ext: '.jGIS'
+        });
+        await contents.save(path, {
+          type: 'file',
+          format: 'text',
+          content: JSON.stringify(NEW_MAP, null, 2)
+        });
+        await commands.execute('docmanager:open', { path });
+        await commands.execute(TOGGLE);
+      }
+    });
+
+    launcher?.add({ command: CREATE, category: 'Other', rank: 1 });
+    palette?.addItem({ command: CREATE, category: 'JupyterGIS', args: { isPalette: true } });
+    palette?.addItem({ command: TOGGLE, category: 'JupyterGIS' });
 
     tracker.currentChanged.connect(refresh);
     tracker.widgetAdded.connect((_, widget) => {
       widget.model.sharedOptionsChanged.connect(refresh);
-      const button = new CommandToolbarButton({ commands, id: TOGGLE, label: '' });
+      const button = new CommandToolbarButton({ commands, id: TOGGLE, label: '3D Tour' });
       widget.toolbar.insertBefore('separator2', 'lineOfSight', button);
     });
   }

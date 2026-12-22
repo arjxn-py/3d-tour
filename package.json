@@ -1,11 +1,11 @@
 {
   "name": "jupytergis-line-of-sight",
   "version": "0.1.0",
-  "description": "Meet the people you can see across the terrain in JupyterGIS",
+  "description": "Tour famous places in 3D in JupyterGIS, and meet the people you can see across the terrain",
   "keywords": ["jupyter", "jupyterlab", "jupyterlab-extension", "jupytergis"],
   "license": "BSD-3-Clause",
   "private": true,
-  "files": ["lib/**/*.{d.ts,js,js.map}", "models/*.glb", "style/*.css"],
+  "files": ["highlights/*.json", "lib/**/*.{d.ts,js,js.map}", "models/*.glb", "schema/*.json", "style/*.css"],
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
   "style": "style/index.css",
@@ -22,7 +22,9 @@
     "@jupyterlab/application": "^4.6",
     "@jupyterlab/apputils": "^4.7",
     "@jupyterlab/coreutils": "^6.6",
+    "@jupyterlab/launcher": "^4.6",
     "@jupyterlab/services": "^7.6",
+    "@jupyterlab/settingregistry": "^4.6",
     "@jupyterlab/ui-components": "^4.6",
     "@lumino/coreutils": "^2.2",
     "@lumino/widgets": "^2.7",
@@ -42,6 +44,7 @@
   "jupyterlab": {
     "extension": true,
     "outputDir": "jupytergis_line_of_sight/labextension",
+    "schemaDir": "schema",
     "sharedPackages": {
       "@jupytergis/schema": { "bundled": false, "singleton": true, "requiredVersion": "^0.19.0" }
     }

@@ -1,0 +1,21 @@
+{
+  "title": "Line of Sight",
+  "description": "Settings for 3D tours in JupyterGIS.",
+  "jupyter.lab.setting-icon": "jupytergis-line-of-sight:icon",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "imagery": {
+      "title": "Satellite photos",
+      "description": "Where the satellite photos come from. Use {z}, {x} and {y} in the address, and add your key to it if your provider needs one. Leave this empty to use Esri World Imagery.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "url": { "title": "Address", "type": "string" },
+        "attribution": { "title": "Credit shown on the map", "type": "string" },
+        "maxZoom": { "title": "Closest zoom level", "type": "integer", "minimum": 1, "maximum": 23 }
+      },
+      "default": {}
+    }
+  }
+}

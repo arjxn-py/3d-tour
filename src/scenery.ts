@@ -1,5 +1,6 @@
 import type {
   ExpressionSpecification,
+  GeoJSONSource,
   ImageSource,
   LayerSpecification,
   Map as MapLibre,
@@ -7,8 +8,8 @@ import type {
 } from 'maplibre-gl';
 
 import { OSM_URL, OSM_ZOOM } from './buildings';
+import type { Stop } from './highlights';
 import type { Models } from './models';
-import { MONUMENTS } from './monuments';
 import { TILE, TILE_URL } from './terrain';
 import { replaceMonuments } from './tiles';
 import type { View } from './view';
@@ -21,7 +22,8 @@ const NEAR = `${PREFIX}near`;
 const FAR = `${PREFIX}far`;
 export const BUILDINGS = `${PREFIX}buildings`;
 const SIGHTS = `${PREFIX}sights`;
-const LANDMARKS = `${PREFIX}landmarks`;
+export const LANDMARKS = `${PREFIX}landmarks`;
+const SATELLITE = `${PREFIX}satellite`;
 export const PEAKS = `${PREFIX}peaks`;
 export const NAMES = [LANDMARKS, PEAKS, SIGHTS];
 
@@ -38,6 +40,12 @@ export interface Light {
 export interface Lights {
   near: Light;
   far: Light;
+}
+
+export interface Imagery {
+  url: string;
+  attribution: string;
+  maxZoom: number;
 }
 
 // MapLibre's globe centres the map at sea level instead of on the terrain, so it is only used from far away.
@@ -91,6 +99,13 @@ const LAYERS: LayerSpecification[] = [
     'source-layer': 'water',
     paint: { 'fill-color': '#5f93bf' }
   },
+  {
+    id: SATELLITE,
+    type: 'raster',
+    source: SATELLITE,
+    layout: { visibility: 'none' },
+    paint: { 'raster-fade-duration': 150 }
+  },
   { id: FAR, type: 'raster', source: FAR, paint: { 'raster-fade-duration': 0 } },
   { id: NEAR, type: 'raster', source: NEAR, paint: { 'raster-fade-duration': 0 } },
   {
@@ -136,7 +151,7 @@ const LAYERS: LayerSpecification[] = [
     type: 'symbol',
     source: OSM,
     'source-layer': 'poi',
-    minzoom: 13,
+    minzoom: 15.5,
     filter: [
       'all',
       ['has', 'name'],
@@ -171,13 +186,13 @@ const LAYERS: LayerSpecification[] = [
     id: LANDMARKS,
     type: 'symbol',
     source: LANDMARKS,
-    minzoom: 12,
     layout: {
       'text-field': ['get', 'name'],
       'text-font': ['Noto Sans Regular'],
       'text-size': 15,
       'text-max-width': 8,
-      'text-padding': 12
+      'text-padding': 6,
+      'symbol-sort-key': ['get', 'order']
     },
     paint: label
   }
@@ -193,7 +208,36 @@ export function showLight(map: MapLibre, shown: boolean): void {
   map.setPaintProperty(BUILDINGS, 'fill-extrusion-opacity', shown ? SEE_THROUGH : 1);
 }
 
+export function showHighlights(map: MapLibre, highlights: Stop[]): void {
+  map.getSource<GeoJSONSource>(LANDMARKS)?.setData({
+    type: 'FeatureCollection',
+    features: highlights.map(({ name, lng, lat }, order) => ({
+      type: 'Feature',
+      properties: { name, order },
+      geometry: { type: 'Point', coordinates: [lng, lat] }
+    }))
+  });
+}
+
+function isRaster(map: MapLibre, id: string): boolean {
+  return !id.startsWith(PREFIX) && map.getLayer(id)!.type === 'raster';
+}
+
+export function hasImagery(map: MapLibre): boolean {
+  return map.getLayersOrder().some(id => isRaster(map, id) && !map.getLayer(id)!.isHidden(map.getZoom()));
+}
+
+export function showSatellite(map: MapLibre, shown: boolean): void {
+  const order = map.getLayersOrder().filter(id => id !== SATELLITE);
+  const highest = order.findLastIndex(id => isRaster(map, id));
+  if (highest >= 0) {
+    map.moveLayer(SATELLITE, order[highest + 1]);
+  }
+  map.setLayoutProperty(SATELLITE, 'visibility', shown ? 'visible' : 'none');
+}
+
 export interface SceneryOptions {
+  imagery: Imagery;
   canRaise(): boolean;
   isGlobe(): boolean;
 }
@@ -201,7 +245,7 @@ export interface SceneryOptions {
 export function addScenery(
   { map, layer }: View,
   models: Models,
-  { canRaise, isGlobe }: SceneryOptions
+  { imagery, canRaise, isGlobe }: SceneryOptions
 ): () => void {
   const restoreMonuments = replaceMonuments(map);
   const before = { glyphs: map.getGlyphs(), sky: map.getSky(), terrain: map.getTerrain() };
@@ -254,12 +298,15 @@ export function addScenery(
     type: 'geojson',
     data: {
       type: 'FeatureCollection',
-      features: MONUMENTS.map(({ name, lng, lat }) => ({
-        type: 'Feature',
-        properties: { name },
-        geometry: { type: 'Point', coordinates: [lng, lat] }
-      }))
+      features: []
     }
+  });
+  map.addSource(SATELLITE, {
+    type: 'raster',
+    tiles: [imagery.url],
+    tileSize: 256,
+    maxzoom: imagery.maxZoom,
+    attribution: imagery.attribution
   });
   map.addLayer(layer, lowest);
   LAYERS.forEach(layer => map.addLayer(layer, TOP.includes(layer.id) ? undefined : lowest));
@@ -291,7 +338,7 @@ export function addScenery(
     }
     bend(isGlobe());
     [...LAYERS, layer, models.layer].forEach(({ id }) => map.removeLayer(id));
-    [GROUND, SHADE, NEAR, FAR, OSM, LANDMARKS].forEach(id => map.removeSource(id));
+    [GROUND, SHADE, NEAR, FAR, OSM, LANDMARKS, SATELLITE].forEach(id => map.removeSource(id));
     restoreMonuments();
     map.setGlyphs(before.glyphs);
     map.setSky(before.sky);

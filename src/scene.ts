@@ -13,6 +13,7 @@ import {
   type Place
 } from './terrain';
 import { covers } from './buildings';
+import { zoomFor, type Climb, type Stop } from './highlights';
 import type { LightResult } from './light.worker';
 import { Inset } from './inset';
 import { Models } from './models';
@@ -20,23 +21,34 @@ import { People } from './people';
 import { Pin, element, sync } from './pin';
 import {
   BUILDINGS,
+  LANDMARKS,
   NAMES,
   PEAKS,
   addScenery,
   shine,
+  showHighlights,
   showLight,
+  showSatellite,
+  type Imagery,
   type Lights
 } from './scenery';
-import { View } from './view';
+import { View, type Spot } from './view';
 
-const WALKING_SPEED = 120;
+const WALKING_SPEED = 25;
 const CAMERA_LIFT = 4;
 const FLIGHT = 2400;
+const LONGEST_FLIGHT = 60_000;
+const ORBIT = { degrees: 70, duration: 24_000 };
 const CLIMB = 6;
-export const SUMMIT_REACH = 150;
 const LEVEL = 88;
+const WIDEST = 60;
+const NARROWEST = 8;
 const LOOK_ZOOM = 15;
 const OVERVIEW = { zoom: 11.3, pitch: 58 };
+
+function isStill(): boolean {
+  return matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 interface Camera {
   place: Place;
@@ -64,7 +76,8 @@ function metresPerPixelAt(lat: number, zoom: number): number {
 export interface SceneEvents {
   canStand(): boolean;
   isGlobe(): boolean;
-  stand(place: Place, name?: string | null, snap?: number): void;
+  stand(place: Place, name?: string | null, climb?: Climb): void;
+  open(place: Place, name: string): void;
   drag(place: Place): void;
   turn(): void;
   look(looking: boolean): void;
@@ -79,6 +92,7 @@ export class Scene {
   private readonly events: SceneEvents;
   private readonly held = new Set<string>();
   private readonly maxPitch: number;
+  private readonly fieldOfView: number;
   private readonly removeScenery: () => void;
   private readonly listeners: { unsubscribe(): void }[];
   private readonly disposed = new AbortController();
@@ -88,6 +102,8 @@ export class Scene {
   private roofBelow = 0;
   private lift = EYE;
   private looking = false;
+  private shading = false;
+  private before = OVERVIEW;
   private dragging = false;
   private flight = 0;
   private inset?: Inset;
@@ -95,18 +111,21 @@ export class Scene {
   private lit?: Lit;
   private heading: { bearing: number; pitch: number };
 
-  constructor(map: MapLibre, place: Place, events: SceneEvents) {
+  constructor(map: MapLibre, place: Place, imagery: Imagery, events: SceneEvents) {
     this.map = map;
     this.place = place;
     this.events = events;
     this.maxPitch = map.getMaxPitch();
+    this.fieldOfView = map.getVerticalFieldOfView();
     this.heading = { bearing: map.getBearing(), pitch: LEVEL };
     this.view = new View(map);
     this.models = new Models(map);
     this.removeScenery = addScenery(this.view, this.models, {
+      imagery,
       canRaise: events.canStand,
       isGlobe: events.isGlobe
     });
+    showLight(map, false);
     this.people = new People(this.view, place, this.heading.bearing, this.isBehind);
     this.people.me.onDrag({
       start: () => (this.dragging = true),
@@ -129,13 +148,17 @@ export class Scene {
       if (target?.geometry.type === 'Point') {
         const [lng, lat] = target.geometry.coordinates;
         const { name, name_en, 'name:latin': latin } = target.properties;
-        const reach = target.layer.id === PEAKS ? SUMMIT_REACH : 0;
-        events.stand({ lng, lat }, name_en ?? latin ?? name, reach);
+        if (target.layer.id === LANDMARKS) {
+          events.open({ lng, lat }, name);
+          return;
+        }
+        const climb = target.layer.id === PEAKS ? 'peak' : undefined;
+        events.stand({ lng, lat }, name_en ?? latin ?? name, climb);
       } else if (
         monument &&
         (!roof || groundDistance(from, monument.place) < groundDistance(from, roof))
       ) {
-        events.stand(monument.place, monument.name);
+        events.open(monument.place, monument.name);
       } else if (roof) {
         events.stand(roof);
       } else {
@@ -151,6 +174,14 @@ export class Scene {
       map.on('click', stand),
       map.on('resize', resize)
     ];
+    const interrupt = () => {
+      if (!this.looking) {
+        this.flight++;
+      }
+    };
+    for (const type of ['pointerdown', 'wheel']) {
+      map.getCanvasContainer().addEventListener(type, interrupt, { signal: this.disposed.signal, passive: true });
+    }
     this.turnWithCone();
     this.lookWithPointer();
     this.walkWithKeys();
@@ -191,7 +222,7 @@ export class Scene {
     this.lit = result;
     shine(this.map, result);
     this.inset?.light(result);
-    this.models.shade(this.looking ? [] : result.hiddenMonuments);
+    this.shade();
     if (this.looking && !moving) {
       this.aim();
     }
@@ -254,8 +285,33 @@ export class Scene {
     }
   }
 
-  look(towards?: Person): void {
+  set shaded(shaded: boolean) {
+    this.shading = shaded;
+    this.shade();
+  }
+
+  set satellite(shown: boolean) {
+    showSatellite(this.map, shown);
+  }
+
+  showHighlights(highlights: Stop[]): void {
+    showHighlights(this.map, highlights);
+  }
+
+  get isAway(): boolean {
+    const { clientWidth } = this.map.getContainer();
+    const reach = (clientWidth / 2) * metresPerPixelAt(this.place.lat, this.map.getZoom());
+    return groundDistance(this.map.getCenter(), this.place) > reach;
+  }
+
+  look(towards?: Spot): void {
     const from = this.looking ? this.eye() : this.camera();
+    if (!this.looking) {
+      this.before = {
+        zoom: Math.max(this.map.getZoom(), OVERVIEW.zoom),
+        pitch: Math.min(this.map.getPitch(), OVERVIEW.pitch)
+      };
+    }
     this.setLooking(true);
     this.map.setCenterClampedToGround(false);
     if (towards && groundDistance(this.place, towards) > 0) {
@@ -268,22 +324,54 @@ export class Scene {
 
   leaveLook(): void {
     this.setLooking(false);
+    const { before } = this;
     const { bearing } = this.heading;
-    void this.fly(this.eye(), this.overview(this.place, OVERVIEW, bearing)).then(arrived => {
+    void this.fly(this.eye(), this.overview(this.place, before, bearing)).then(arrived => {
       if (arrived) {
         this.map.setCenterClampedToGround(true);
-        this.map.jumpTo({ center: this.place, ...OVERVIEW, bearing });
+        this.map.jumpTo({ center: this.place, ...before, bearing });
       }
     });
   }
 
-  travel(place: Place): void {
+  travel(place: Place, zoom = OVERVIEW.zoom): void {
     if (this.looking) {
       this.setLooking(false);
     }
     this.flight++;
     this.map.setCenterClampedToGround(true);
-    this.map.jumpTo({ center: place, ...OVERVIEW });
+    this.map.jumpTo({ center: place, zoom, pitch: OVERVIEW.pitch });
+  }
+
+  visit(stop: Stop): void {
+    const { map } = this;
+    if (this.looking) {
+      this.setLooking(false);
+    }
+    const flight = ++this.flight;
+    map.setCenterClampedToGround(true);
+    const camera = { center: stop, zoom: zoomFor(stop), pitch: OVERVIEW.pitch };
+    const orbit = () => {
+      if (flight === this.flight) {
+        const bearing = map.getBearing() + ORBIT.degrees;
+        map.easeTo({ bearing, duration: ORBIT.duration, easing: t => t });
+      }
+    };
+    if (isStill()) {
+      map.jumpTo(camera);
+    } else if (groundDistance(map.getCenter(), stop) > LONGEST_FLIGHT) {
+      map.jumpTo(camera);
+      orbit();
+    } else {
+      map.flyTo({ ...camera, duration: FLIGHT });
+      map.once('moveend', orbit);
+    }
+  }
+
+  private shade(): void {
+    const shown = this.shading && !this.looking;
+    showLight(this.map, shown);
+    this.models.shade(shown ? (this.lit?.hiddenMonuments ?? []) : []);
   }
 
   private setLooking(looking: boolean): void {
@@ -292,8 +380,7 @@ export class Scene {
       this.inset = looking ? this.openInset() : undefined;
     }
     this.looking = looking;
-    showLight(this.map, !looking);
-    this.models.shade(looking ? [] : (this.lit?.hiddenMonuments ?? []));
+    this.shade();
     this.held.clear();
     const handlers = [
       this.map.dragPan, this.map.dragRotate, this.map.scrollZoom, this.map.doubleClickZoom,
@@ -301,6 +388,7 @@ export class Scene {
     ];
     handlers.forEach(handler => (looking ? handler.disable() : handler.enable()));
     this.map.setMaxPitch(looking ? 179 : this.maxPitch);
+    this.map.setVerticalFieldOfView(this.fieldOfView);
     this.map.getContainer().classList.toggle('jp-LineOfSight-looking', looking);
     if (looking) {
       this.map.getCanvas().focus();
@@ -322,9 +410,10 @@ export class Scene {
     this.inset?.moveTo(this.place);
   }
 
-  private face(target: Person): void {
+  private face(target: Spot): void {
+    const { roof = 0, lift = EYE } = target;
     const ground = this.map.queryTerrainElevation(target) ?? this.height;
-    const rise = ground + target.roof + target.lift - this.eye().altitude;
+    const rise = ground + roof + lift - this.eye().altitude;
     const tilt = Math.atan2(rise, groundDistance(this.place, target));
     this.turn(bearingTo(this.place, target), 90 + (tilt * 180) / Math.PI);
   }
@@ -405,7 +494,7 @@ export class Scene {
 
   private fly(from: Camera, to: Camera): Promise<boolean> {
     const flight = ++this.flight;
-    const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : FLIGHT;
+    const duration = isStill() ? 0 : FLIGHT;
     const start = project(from.place);
     const end = project(to.place);
     const turn = ((to.bearing - from.bearing + 540) % 360) - 180;
@@ -465,17 +554,29 @@ export class Scene {
         return;
       }
       const { bearing, pitch } = this.heading;
+      const speed = this.map.getVerticalFieldOfView() / this.fieldOfView;
       this.turn(
-        bearing - event.movementX * 0.15,
-        Math.min(130, Math.max(40, pitch + event.movementY * 0.1))
+        bearing - event.movementX * 0.15 * speed,
+        Math.min(130, Math.max(40, pitch + event.movementY * 0.1 * speed))
       );
       this.aim();
     };
+    const zoom = (event: WheelEvent) => {
+      if (this.looking) {
+        event.preventDefault();
+        const field = this.map.getVerticalFieldOfView() * Math.exp(event.deltaY / 1000);
+        this.map.setVerticalFieldOfView(Math.min(WIDEST, Math.max(NARROWEST, field)));
+        this.aim();
+      }
+    };
     canvas.addEventListener('pointermove', look, { signal: this.disposed.signal });
+    canvas.addEventListener('wheel', zoom, { signal: this.disposed.signal, passive: false });
   }
 
   private walkWithKeys(): void {
-    const turns: Record<string, number> = { ArrowUp: 0, w: 0, ArrowRight: 90, d: 90, ArrowDown: 180, s: 180, ArrowLeft: 270, a: 270 };
+    const turns: Record<string, number> = {
+      ArrowUp: 0, KeyW: 0, ArrowRight: 90, KeyD: 90, ArrowDown: 180, KeyS: 180, ArrowLeft: 270, KeyA: 270
+    };
     let last = 0;
     let walking = false;
     const step = (now: number) => {
@@ -485,7 +586,7 @@ export class Scene {
         return;
       }
       const seconds = Math.min(0.1, (now - last) / 1000);
-      const metres = WALKING_SPEED * seconds;
+      const metres = (WALKING_SPEED + this.lift / 4) * seconds;
       last = now;
       for (const key of this.held) {
         this.place = moved(this.place, this.heading.bearing + turns[key], metres);
@@ -499,12 +600,20 @@ export class Scene {
     };
     const { signal } = this.disposed;
     const press = (event: KeyboardEvent) => {
-      if (!this.looking || event.metaKey || event.ctrlKey || !(event.key in turns)) {
+      if (!this.looking || event.metaKey || event.ctrlKey) {
+        return;
+      }
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        this.leaveLook();
+        return;
+      }
+      if (!(event.code in turns)) {
         return;
       }
       event.preventDefault();
       event.stopPropagation();
-      this.held.add(event.key);
+      this.held.add(event.code);
       if (!walking) {
         walking = true;
         last = performance.now();
@@ -512,7 +621,7 @@ export class Scene {
       }
     };
     this.map.getCanvas().addEventListener('keydown', press, { signal });
-    window.addEventListener('keyup', event => this.held.delete(event.key), { signal });
+    window.addEventListener('keyup', event => this.held.delete(event.code), { signal });
     window.addEventListener('blur', () => this.held.clear(), { signal });
   }
 

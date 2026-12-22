@@ -151,25 +151,25 @@ export class Terrain extends Tiles {
   }
 
   async summitNear(place: Place, reach: number): Promise<Place> {
-    const centre = project(place);
-    const radius = Math.ceil(reach / metresPerPixel(place.lat));
-    const heights = await this.window(
-      centre.x - radius,
-      centre.y - radius,
-      centre.x + radius + 1,
-      centre.y + radius + 1
-    );
-    let summit = centre;
-    for (let dy = -radius; dy <= radius; dy++) {
-      for (let dx = -radius; dx <= radius; dx++) {
-        const point = { x: Math.floor(centre.x) + dx + 0.5, y: Math.floor(centre.y) + dy + 0.5 };
-        if (heights.at(point.x, point.y) > heights.at(summit.x, summit.y)) {
-          summit = point;
-        }
+    return highest(place, reach, 1, await this.around(place, reach));
+  }
+}
+
+export function highest(place: Place, reach: number, fine: number, heights: TileWindow): Place {
+  const { x, y } = project(place);
+  const centre = { x: Math.floor(x * fine), y: Math.floor(y * fine) };
+  const radius = Math.ceil((reach / metresPerPixel(place.lat)) * fine);
+  let summit = centre;
+  for (let row = centre.y - radius; row <= centre.y + radius; row++) {
+    for (let column = centre.x - radius; column <= centre.x + radius; column++) {
+      if (heights.cell(column, row) > heights.cell(summit.x, summit.y)) {
+        summit = { x: column, y: row };
       }
     }
-    return unproject(summit);
   }
+  return summit === centre
+    ? place
+    : unproject({ x: (summit.x + 0.5) / fine, y: (summit.y + 0.5) / fine });
 }
 
 export class TileWindow {

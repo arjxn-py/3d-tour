@@ -1,4 +1,5 @@
-import { BUILT_RANGE, Buildings } from './buildings';
+import { BUILT_RANGE, Buildings, FINE } from './buildings';
+import type { Climb } from './highlights';
 import { MONUMENTS, type Monument } from './monuments';
 import type { Light } from './scenery';
 import {
@@ -9,6 +10,8 @@ import {
   Terrain,
   ZOOM,
   decodeTerrarium,
+  groundDistance,
+  highest,
   metresPerPixel,
   project,
   tileUrl,
@@ -19,7 +22,13 @@ import {
 } from './terrain';
 import { lookFrom, type Sight, type Viewshed } from './viewshed';
 
-export type LightRequest = { place: Place; lift: number; snap: number; cell: number };
+export interface LightRequest {
+  place: Place;
+  lift: number;
+  cell: number;
+  climb?: Climb;
+  targets: Place[];
+}
 
 export type LightResult =
   | {
@@ -27,6 +36,7 @@ export type LightResult =
       height: number;
       roof: number;
       hiddenMonuments: string[];
+      inSight: boolean[];
       near: Light;
       far: Light;
     }
@@ -57,6 +67,9 @@ const SHADOW = [14, 20, 44];
 const DARKNESS = 175;
 const FADE = 0.85;
 const AHEAD = 10_000;
+const PEAK_REACH = 150;
+const ROOF_REACH = 70;
+const AROUND = [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40]];
 
 function shade(distance: number): number {
   return Math.min(1, Math.max(0, (1 - distance) / (1 - FADE)));
@@ -103,23 +116,40 @@ function sees({ size, cell, left, top, visible }: Viewshed, { x, y }: Point): bo
   return !isInside || visible[row * size + column] === 1;
 }
 
-function isHidden({ far }: Sight, monument: Monument): boolean {
-  const { x, y } = project(monument);
-  const scale = metresPerPixel(monument.lat);
-  return ![[0, 0], ...monument.footprint].some(([east, north]) =>
-    sees(far, { x: x + east / scale, y: y - north / scale })
-  );
+function isSeen({ far }: Sight, place: Place, spots: number[][]): boolean {
+  const { x, y } = project(place);
+  const scale = metresPerPixel(place.lat);
+  return spots.some(([east, north]) => sees(far, { x: x + east / scale, y: y - north / scale }));
 }
 
-async function show(place: Place, lift: number, cell: number, ground: TileWindow, roofs?: TileWindow) {
+async function stand(place: Place, climb?: Climb): Promise<Place> {
+  if (climb === 'peak') {
+    return terrain.summitNear(place, PEAK_REACH);
+  }
+  if (climb === 'roof') {
+    const roofs = await buildings.around(place, ROOF_REACH).catch(() => undefined);
+    return roofs ? highest(place, ROOF_REACH, FINE, roofs) : place;
+  }
+  return place;
+}
+
+async function show(
+  { lift, cell, targets }: LightRequest,
+  place: Place,
+  ground: TileWindow,
+  roofs?: TileWindow
+) {
   const sight = lookFrom(place, lift, cell, ground, roofs);
   const near = await light(sight.near);
   const far = await light(sight.far, sight.near);
   const { height, roof } = sight;
-  const hiddenMonuments = MONUMENTS.filter(monument => isHidden(sight, monument)).map(
-    ({ name }) => name
+  const hiddenMonuments = MONUMENTS.filter(
+    monument => !isSeen(sight, monument, [[0, 0], ...monument.footprint])
+  ).map(({ name }) => name);
+  const inSight = targets.map(
+    target => groundDistance(place, target) < RANGE && isSeen(sight, target, AROUND)
   );
-  const result: LightResult = { place, height, roof, hiddenMonuments, near, far };
+  const result: LightResult = { place, height, roof, hiddenMonuments, inSight, near, far };
   self.postMessage(result, { transfer: [near.image, far.image] });
 }
 
@@ -130,18 +160,18 @@ function fail(missing: 'terrain' | 'buildings', error: unknown): void {
 
 let latest = 0;
 
-self.onmessage = async ({ data: { place: asked, lift, snap, cell } }: MessageEvent<LightRequest>) => {
+self.onmessage = async ({ data }: MessageEvent<LightRequest>) => {
   const request = ++latest;
   let place: Place;
   let ground: TileWindow;
   try {
-    place = snap ? await terrain.summitNear(asked, snap) : asked;
+    place = await stand(data.place, data.climb);
     ground = await terrain.around(place, RANGE);
   } catch (error) {
     fail('terrain', error);
     return;
   }
-  if (cell > 1) {
+  if (data.cell > 1) {
     terrain.around(place, RANGE + AHEAD).catch(() => {});
   }
   const loading = buildings.around(place, BUILT_RANGE);
@@ -149,13 +179,13 @@ self.onmessage = async ({ data: { place: asked, lift, snap, cell } }: MessageEve
   const now = new Promise<undefined>(resolve => setTimeout(resolve));
   const roofs = await Promise.race([loaded, now]);
   if (request === latest) {
-    await show(place, lift, cell, ground, roofs);
+    await show(data, place, ground, roofs);
   }
   if (!roofs) {
     try {
       const late = await loading;
       if (request === latest) {
-        await show(place, lift, cell, ground, late);
+        await show(data, place, ground, late);
       }
     } catch (error) {
       if (request === latest) {

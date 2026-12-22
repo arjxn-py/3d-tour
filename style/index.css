@@ -5,22 +5,44 @@
 
 .jp-LineOfSight-panel {
   height: 100%;
-  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
   box-sizing: border-box;
   font: var(--jp-ui-font-size1) / 1.4 var(--jp-ui-font-family);
 }
 
-.jp-LineOfSight-panel[hidden] {
+.jp-LineOfSight-panel [hidden],
+.jp-LineOfSight-panel[hidden],
+.jp-LineOfSight-visitCard[hidden],
+.jp-LineOfSight-visitCard [hidden] {
   display: none;
 }
 
-.jp-LineOfSight-panel :is(h2, p, ul, ol) {
+.jp-LineOfSight-panel :is(h2, h3, p, ul, ol) {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.jp-LineOfSight-panel header {
+  padding: 14px 16px;
+  border-bottom: var(--jp-border-width) solid var(--jp-border-color2);
+}
+
+.jp-LineOfSight-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 16px 16px;
+}
+
+.jp-LineOfSight-scroll > * {
+  padding: 14px 0;
+  border-bottom: var(--jp-border-width) solid var(--jp-border-color3);
+}
+
+.jp-LineOfSight-scroll > :last-child {
+  border-bottom: 0;
 }
 
 .jp-LineOfSight-panel h2 {
@@ -28,62 +50,163 @@
   font-weight: 600;
 }
 
+.jp-LineOfSight-panel :is(h3, summary) {
+  font-size: var(--jp-ui-font-size1);
+  font-weight: 600;
+}
+
+.jp-LineOfSight-panel summary {
+  cursor: pointer;
+}
+
+.jp-LineOfSight-panel small,
+.jp-LineOfSight-caption,
 .jp-LineOfSight-height,
 .jp-LineOfSight-hint,
+.jp-LineOfSight-empty,
+.jp-LineOfSight-noPlaces,
 .jp-LineOfSight-hidden,
 .jp-LineOfSight-event {
   color: var(--jp-ui-font-color2);
 }
 
+.jp-LineOfSight-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  margin-bottom: 6px;
+}
+
 .jp-LineOfSight-actions {
   display: flex;
   gap: 8px;
-  margin: 12px 0 8px;
+  margin-top: 8px;
 }
 
-.jp-LineOfSight-panel :is(button, input, select) {
+.jp-LineOfSight-panel :is(button, select, .jp-LineOfSight-text),
+.jp-LineOfSight-visitCard button {
   min-width: 0;
   padding: 6px 10px;
   border: var(--jp-border-width) solid var(--jp-border-color1);
   border-radius: var(--jp-border-radius);
-  color: inherit;
+  color: var(--jp-ui-font-color1);
   background: var(--jp-layout-color1);
   font: inherit;
 }
 
-.jp-LineOfSight-panel :is(button, select) {
+.jp-LineOfSight-panel :is(button, select),
+.jp-LineOfSight-visitCard button {
   background: var(--jp-layout-color2);
   cursor: pointer;
 }
 
-.jp-LineOfSight-panel :is(button, select):hover {
+.jp-LineOfSight-panel :is(button, select):hover,
+.jp-LineOfSight-visitCard button:hover {
   background: var(--jp-layout-color3);
 }
 
-.jp-LineOfSight-panel :focus-visible {
+.jp-LineOfSight-panel .jp-mod-main,
+.jp-LineOfSight-visitCard .jp-mod-main {
+  border-color: transparent;
+  color: var(--jp-ui-inverse-font-color1);
+  background: var(--jp-brand-color1);
+}
+
+.jp-LineOfSight-panel .jp-mod-main:hover,
+.jp-LineOfSight-visitCard .jp-mod-main:hover {
+  background: var(--jp-brand-color0);
+}
+
+.jp-LineOfSight-panel .jp-LineOfSight-look {
+  width: 100%;
+  margin: 10px 0 8px;
+}
+
+.jp-LineOfSight-panel :focus-visible,
+.jp-LineOfSight-visitCard :focus-visible {
   outline: 2px solid var(--jp-brand-color1);
   outline-offset: 1px;
 }
 
-.jp-LineOfSight-raise {
+.jp-LineOfSight-panel :is(.jp-LineOfSight-stops, .jp-LineOfSight-mine) li {
+  display: flex;
+  align-items: center;
+}
+
+.jp-LineOfSight-panel .jp-LineOfSight-visit {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.jp-LineOfSight-visit > :last-child {
+  min-width: 0;
+}
+
+.jp-LineOfSight-visit :is(b, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jp-LineOfSight-visit b {
+  font-weight: 500;
+}
+
+.jp-LineOfSight-photo {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  background: var(--jp-layout-color3) center / cover;
+}
+
+.jp-LineOfSight-panel .jp-LineOfSight-star {
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--jp-ui-font-color2);
+  font-size: 16px;
+}
+
+.jp-LineOfSight-panel :is(.jp-LineOfSight-more, .jp-LineOfSight-add) {
+  margin-top: 8px;
+}
+
+.jp-LineOfSight-panel label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.jp-LineOfSight-panel label input {
+  margin: 0;
+}
+
+.jp-LineOfSight-panel .jp-LineOfSight-raise {
   display: grid;
   grid-template-columns: 1fr auto;
-  margin-bottom: 8px;
 }
 
 .jp-LineOfSight-lift {
   font-variant-numeric: tabular-nums;
 }
 
-.jp-LineOfSight-panel .jp-LineOfSight-slider {
+.jp-LineOfSight-slider {
   grid-column: 1 / -1;
   width: 100%;
-  margin: 4px 0;
-  padding: 0;
 }
 
 .jp-LineOfSight-panel .jp-LineOfSight-goto {
-  width: 90px;
+  flex: 1;
   text-transform: none;
 }
 
@@ -108,8 +231,7 @@
 }
 
 .jp-LineOfSight-panel .jp-LineOfSight-log {
-  flex: 1;
-  min-height: 0;
+  max-height: 200px;
   overflow-y: auto;
   overflow-wrap: anywhere;
 }
@@ -122,10 +244,94 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+  margin-top: 8px;
 }
 
 .jp-LineOfSight-text {
   grid-column: 1 / -1;
+}
+
+.jp-LineOfSight-visitCard {
+  position: absolute;
+  z-index: 3;
+  bottom: 34px;
+  left: 50%;
+  translate: -50% 0;
+  width: min(520px, calc(100% - 20px));
+  display: flex;
+  overflow: hidden;
+  border-radius: 10px;
+  color: var(--jp-ui-font-color1);
+  background: var(--jp-layout-color1);
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.45);
+  font: var(--jp-ui-font-size1) / 1.45 var(--jp-ui-font-family);
+}
+
+.jp-LineOfSight-looking .jp-LineOfSight-visitCard {
+  left: auto;
+  right: 10px;
+  translate: none;
+  width: min(520px, calc(100% - 270px));
+}
+
+.jp-LineOfSight-cardPhoto {
+  flex: none;
+  width: 150px;
+  background: var(--jp-layout-color3) center / cover;
+}
+
+.jp-LineOfSight-cardBody {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+}
+
+.jp-LineOfSight-cardBody h2 {
+  margin: 0 24px 0 0;
+  font-size: var(--jp-ui-font-size3);
+  font-weight: 600;
+}
+
+.jp-LineOfSight-cardBody small {
+  color: var(--jp-ui-font-color2);
+}
+
+.jp-LineOfSight-cardText {
+  display: -webkit-box;
+  margin: 6px 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.jp-LineOfSight-cardBody a {
+  color: var(--jp-content-link-color);
+}
+
+.jp-LineOfSight-cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.jp-LineOfSight-steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.jp-LineOfSight-visitCard .jp-LineOfSight-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  font-size: 20px;
 }
 
 .jp-mod-loading .jp-LineOfSight-height::after {

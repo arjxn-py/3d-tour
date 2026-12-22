@@ -20,9 +20,15 @@ importers:
       '@jupyterlab/coreutils':
         specifier: ^6.6
         version: 6.7.0
+      '@jupyterlab/launcher':
+        specifier: ^4.6
+        version: 4.7.0
       '@jupyterlab/services':
         specifier: ^7.6
         version: 7.7.0(react@18.3.1)
+      '@jupyterlab/settingregistry':
+        specifier: ^4.6
+        version: 4.7.0(react@18.3.1)
       '@jupyterlab/ui-components':
         specifier: ^4.6
         version: 4.7.0(react@18.3.1)
