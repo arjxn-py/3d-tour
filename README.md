@@ -71,6 +71,8 @@ Three tours are ready to open in [`examples`](examples): [Agra](examples/agra.jG
 | Satellite photos | [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9), under [Esri’s terms](https://www.esri.com/en-us/legal/terms/full-master-agreement) |
 | Landmark models | [3D Model Repository](https://3dmr.eu), CC0 |
 
+Photos of places in the pictures on this page: [Taj Mahal](https://commons.wikimedia.org/wiki/File:Taj_Mahal_%28Edited%29.jpeg) by Yann, edited by Jim Carter (CC BY-SA 4.0); [Arc de Triomphe](https://commons.wikimedia.org/wiki/File:Arc_de_Triomphe_-_Ao%C3%BBt_2026.jpg) by ZeusUpsistos (CC BY-SA 4.0); [Agra Fort](https://commons.wikimedia.org/wiki/File:Agra_Fort_2.jpg) by Argha1812 (CC BY-SA 3.0); [Itmad Ud Daulah](https://commons.wikimedia.org/wiki/File:I%27tim%C4%81d-ud-Daulah,_Agra.jpg) by Muhammad Mahdi Karim (GFDL 1.2); [Jama Mosque](https://commons.wikimedia.org/wiki/File:Jami_Masjid_-Agra_-Uttar_Pradesh_-IMG_0282.jpg) by Anupam Mukherjee (CC BY-SA 4.0); [Moti Masjid](https://commons.wikimedia.org/wiki/File:Moti_Masjid,Agra.jpg) by Darshanadakane (CC BY-SA 3.0); [Nagina Masjid](https://commons.wikimedia.org/wiki/File:NaginaMasjid.jpg) by China Crisis (CC BY-SA 3.0); [Chini Ka Rauza](https://commons.wikimedia.org/wiki/File:Chini_ki_Rauza_4.jpg) by Rangan Datta Wiki (CC BY-SA 4.0); [Mehtab Bagh](https://commons.wikimedia.org/wiki/File:Mehtab_Bagh_facing_Taj_Mahal.JPG) by g.kaustav (CC BY-SA 3.0).
+
 Your browser asks these services for the parts of the map you look at. To use another source of satellite photos, open **Settings → 3D Tour**.
 
 If you share a map on a server, people on it can see where you stand when you are in their sight, and read notes left there.
