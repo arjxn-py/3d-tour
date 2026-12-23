@@ -13,10 +13,13 @@ export interface CardEvents {
 const TEMPLATE = `
   <a class="jp-3DTour-cardPhoto" target="_blank" rel="noopener" title="Who took this photo?" aria-label="Who took this photo?"></a>
   <div class="jp-3DTour-cardBody">
-    <h2></h2>
-    <small></small>
-    <p class="jp-3DTour-cardText"></p>
-    <a class="jp-3DTour-article" target="_blank" rel="noopener">Read more on Wikipedia</a>
+    <div class="jp-3DTour-story">
+      <h2></h2>
+      <button type="button" class="jp-3DTour-unfold"></button>
+      <small></small>
+      <p class="jp-3DTour-cardText"></p>
+      <a class="jp-3DTour-article" target="_blank" rel="noopener">Read more on Wikipedia</a>
+    </div>
     <div class="jp-3DTour-cardActions">
       <button type="button" class="jp-3DTour-cardLook jp-mod-main">Stand here</button>
       <span class="jp-3DTour-steps">
@@ -41,11 +44,13 @@ export class Card {
       this.find(name).onclick = () => events[name]();
     }
     this.find('cardLook').onclick = () => events.look();
+    this.find('unfold').onclick = () => (this.unfolded = !this.unfolded);
     container.append(this.node);
   }
 
   show(stop: Stop, index: number, count: number): void {
     this.stop = stop;
+    this.unfolded = false;
     this.node.hidden = false;
     this.node.querySelector('h2')!.textContent = stop.name;
     this.node.querySelector('small')!.textContent = stop.kind;
@@ -75,6 +80,15 @@ export class Card {
 
   set playing(playing: boolean) {
     this.find('play').textContent = playing ? 'Pause' : 'Play';
+  }
+
+  private get unfolded(): boolean {
+    return this.node.classList.contains('jp-mod-unfolded');
+  }
+
+  private set unfolded(unfolded: boolean) {
+    this.node.classList.toggle('jp-mod-unfolded', unfolded);
+    this.find('unfold').textContent = unfolded ? 'Less' : 'More';
   }
 
   set looking(looking: boolean) {
