@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="3D Tour">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4e9e"/><stop offset="1" stop-color="#7db7f2"/></linearGradient>
+    <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="112" y1="352" x2="372" y2="170"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <path d="M112 352 338 132 412 262z" fill="url(#beam)"/>
+    <path d="M150 512 340 176q12-20 24 0L560 512z" fill="#eef5fd"/>
+    <path d="M352 166q6 0 12 10L560 512H400l-34-150 26-60-40-60z" fill="#b9d2ec"/>
+    <path d="M-40 512 96 372q16-14 32 0l150 140z" fill="#12305e"/>
+    <circle cx="112" cy="352" r="38" fill="#fff"/>
+    <circle cx="112" cy="352" r="26" fill="#2f7ff0"/>
+  </g>
+</svg>
