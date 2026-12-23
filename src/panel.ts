@@ -4,12 +4,10 @@ import { EYE, MAX_LIFT } from './terrain';
 import { read, type Article } from './wikipedia';
 
 export interface PanelEvents {
-  look(): void;
   lookAt(id: string): void;
   visit(stop: Stop): void;
   goTo(destination: Destination): void;
   search(): void;
-  tour(stops: Stop[]): void;
   save(stop: Stop): void;
   editPlace(stop?: Stop): void;
   raise(lift: number, moving: boolean): void;
@@ -24,13 +22,6 @@ export interface ListedStop extends Stop {
 
 const FEW = 8;
 const TEMPLATE = `
-  <header>
-    <h2 class="jp-3DTour-place">Loading…</h2>
-    <p class="jp-3DTour-height"></p>
-    <button type="button" class="jp-3DTour-look jp-mod-main">Stand here</button>
-    <button type="button" class="jp-3DTour-tour">Take the tour</button>
-    <p class="jp-3DTour-hint"></p>
-  </header>
   <div class="jp-3DTour-scroll">
     <section class="jp-3DTour-highlights" aria-label="Places around you">
       <h3>Places around you</h3>
@@ -84,17 +75,13 @@ export class Panel {
   private mine: Stop[] = [];
   private current?: Stop;
   private expanded = false;
-  private paused = false;
   private shown = '';
 
   constructor(events: PanelEvents) {
     this.events = events;
     this.element.className = 'jp-3DTour-panel';
     this.element.innerHTML = TEMPLATE;
-    this.looking = false;
 
-    this.find('look').onclick = () => events.look();
-    this.find('tour').onclick = () => events.tour(this.highlights.slice(0, this.visible));
     this.find('add').onclick = () => events.editPlace();
     this.find('search').onclick = () => events.search();
     this.find('more').onclick = () => {
@@ -141,40 +128,12 @@ export class Panel {
     this.showPeople([]);
   }
 
-  set looking(looking: boolean) {
-    this.find('look').textContent = looking ? 'Back to the map' : 'Stand here';
-    this.find('hint').textContent = looking
-      ? 'Drag to turn, scroll to zoom in, walk with the arrow keys or WASD. Esc goes back.'
-      : 'Click the map, a peak or a building to stand there.';
-  }
-
-  showTour(isOpen: boolean, isPaused: boolean): void {
-    this.element.querySelector('header')!.hidden = isOpen;
-    this.paused = isPaused;
-    this.showTourButton();
-  }
-
-  set loading(loading: boolean) {
-    this.element.classList.toggle('jp-mod-loading', loading);
-  }
-
-  set online(online: boolean) {
+  showCompany(): void {
     this.find('company').hidden = false;
-    this.element.classList.toggle('jp-mod-offline', !online);
   }
 
   set satellite(shown: boolean) {
     this.check('satellite').checked = shown;
-  }
-
-  showPlace(name: string): void {
-    this.find('place').textContent = name;
-  }
-
-  showHeight(height: number): void {
-    const metres = Math.round(height);
-    this.find('height').textContent =
-      `${Math.abs(metres).toLocaleString('en')} m ${metres < 0 ? 'below' : 'above'} the sea`;
   }
 
   showHighlights(highlights: ListedStop[], tooFar: boolean): void {
@@ -210,21 +169,14 @@ export class Panel {
     this.showPlaces(this.mine);
   }
 
-  private get visible(): number {
-    return this.expanded ? this.highlights.length : FEW;
-  }
-
-  private showTourButton(): void {
-    const button = this.find('tour');
-    button.textContent = this.paused ? 'Back to the tour' : 'Take the tour';
-    button.hidden = !this.paused && Math.max(this.highlights.length, this.mine.length) < 2;
+  get listed(): ListedStop[] {
+    return this.highlights.slice(0, this.expanded ? undefined : FEW);
   }
 
   private listHighlights(): void {
-    this.showTourButton();
     this.find('more').hidden = this.highlights.length <= FEW;
     this.find('more').textContent = this.expanded ? 'Show fewer' : `Show all ${this.highlights.length}`;
-    this.find('stops').replaceChildren(...this.rows(this.highlights.slice(0, this.visible)));
+    this.find('stops').replaceChildren(...this.rows(this.listed));
   }
 
   private rows(stops: ListedStop[]): HTMLElement[] {
