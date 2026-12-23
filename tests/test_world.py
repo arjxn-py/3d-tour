@@ -76,6 +76,21 @@ def test_hidden_people_are_only_counted(file):
     asyncio.run(run())
 
 
+def test_moving_twice_at_once_does_not_show_people_to_themselves(file):
+    async def run():
+        world, first, second = world_of(file), Client(), Client()
+        await stand(world, first, "User 1")
+        await asyncio.gather(
+            stand(world, second, "User 2"),
+            stand(world, first, "User 1", bearing=90),
+            stand(world, first, "User 1", bearing=180),
+        )
+        seen = [m["sight"]["people"] for m in first.received if m["type"] == "sight"]
+        assert all(names(people) in ([], ["User 2"]) for people in seen)
+
+    asyncio.run(run())
+
+
 def test_leaving_while_someone_moves_does_not_stop_updates(file):
     async def run():
         world, first, second, third = world_of(file), Client(), Client(), Client()

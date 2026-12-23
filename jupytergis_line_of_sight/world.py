@@ -162,7 +162,7 @@ class World:
 
     async def _show(self, client, person):
         try:
-            others = [p for p in self._people.values() if p is not person]
+            others = [p for p in self._people.values() if p.id != person.id]
             people, hidden_people = await self._split(person, others)
             notes, hidden_notes = await self._split(
                 person, self._notes.of(self._document)
