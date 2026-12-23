@@ -394,7 +394,15 @@ export class Scene {
       orbit();
     } else {
       map.flyTo({ ...camera, duration: FLIGHT });
-      map.once('moveend', orbit);
+      const resized = map.on('resize', () => {
+        if (flight === this.flight) {
+          this.visit(stop);
+        }
+      });
+      map.once('moveend', () => {
+        resized.unsubscribe();
+        orbit();
+      });
     }
   }
 
