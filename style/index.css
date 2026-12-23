@@ -560,14 +560,18 @@
   left: 10px;
   width: 240px;
   height: 140px;
+  padding: 0;
   overflow: hidden;
   border: 2px solid #000;
   border-radius: 10px;
   box-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
+  cursor: pointer;
 }
 
 .jp-3DTour-insetMap {
   height: 100%;
+  isolation: isolate;
+  pointer-events: none;
 }
 
 .jp-3DTour-inset .jp-3DTour-tag {
@@ -578,20 +582,16 @@
   scale: 0.8;
 }
 
-.jp-3DTour-inset button {
+.jp-3DTour-inset > svg {
   position: absolute;
   bottom: 6px;
   left: 6px;
-  display: grid;
-  place-items: center;
   width: 26px;
-  height: 26px;
-  padding: 0;
-  border: 0;
+  padding: 4px;
+  box-sizing: border-box;
   border-radius: 6px;
   background: #fff;
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
-  cursor: pointer;
 }
 
 .jp-3DTour-tag,
@@ -707,19 +707,30 @@
   .jp-mod-unfolded .jp-3DTour-cardText {
     -webkit-line-clamp: none;
   }
+
+  .jp-3DTour-inset {
+    width: 130px;
+    height: 100px;
+  }
+
+  .jp-3DTour-looking :is(.jp-3DTour-tray, .jp-3DTour-visitCard) {
+    width: calc(100% - 160px);
+  }
+}
+
+@media (width < 760px) and (height >= 500px) {
+  .jp-3DTour-inset {
+    inset: 36px auto auto 10px;
+  }
+
+  .jp-3DTour-looking :is(.jp-3DTour-tray, .jp-3DTour-visitCard) {
+    width: calc(100% - 20px);
+  }
 }
 
 @media (width < 760px) {
   .jp-3DTour-credits {
     max-width: calc(100% - 50px);
     font-size: 8px;
-  }
-
-  .jp-3DTour-inset {
-    display: none;
-  }
-
-  .jp-3DTour-looking :is(.jp-3DTour-tray, .jp-3DTour-visitCard) {
-    width: calc(100% - 20px);
   }
 }
