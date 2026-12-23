@@ -81,6 +81,9 @@ const label = {
   'text-halo-width': 1.4
 };
 
+// On terrain, MapLibre keeps the first frame of an opacity change, so the change cannot be gradual.
+const INSTANT = { 'raster-fade-duration': 0, 'raster-opacity-transition': { duration: 0 } };
+
 const LAYERS: LayerSpecification[] = [
   { id: `${PREFIX}night`, type: 'background', paint: { 'background-color': '#b9c6cf' } },
   {
@@ -108,8 +111,8 @@ const LAYERS: LayerSpecification[] = [
     layout: { visibility: 'none' },
     paint: { 'raster-fade-duration': 150 }
   },
-  { id: FAR, type: 'raster', source: FAR, paint: { 'raster-fade-duration': 0 } },
-  { id: NEAR, type: 'raster', source: NEAR, paint: { 'raster-fade-duration': 0 } },
+  { id: FAR, type: 'raster', source: FAR, paint: INSTANT },
+  { id: NEAR, type: 'raster', source: NEAR, paint: INSTANT },
   {
     id: SHADE,
     type: 'hillshade',
