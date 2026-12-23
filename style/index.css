@@ -60,7 +60,6 @@
 }
 
 .jp-3DTour-panel small,
-.jp-3DTour-caption,
 .jp-3DTour-height,
 .jp-3DTour-hint,
 .jp-3DTour-empty,
@@ -70,11 +69,7 @@
   color: var(--jp-ui-font-color2);
 }
 
-.jp-3DTour-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 28px;
+.jp-3DTour-panel h3 {
   margin-bottom: 6px;
 }
 
@@ -118,9 +113,13 @@
   background: var(--jp-brand-color0);
 }
 
-.jp-3DTour-panel .jp-3DTour-look {
+.jp-3DTour-panel header button {
   width: 100%;
-  margin: 10px 0 8px;
+  margin-top: 8px;
+}
+
+.jp-3DTour-panel .jp-3DTour-hint {
+  margin-top: 8px;
 }
 
 .jp-3DTour-panel :focus-visible,

@@ -18,7 +18,7 @@ const TEMPLATE = `
     <p class="jp-3DTour-cardText"></p>
     <a class="jp-3DTour-article" target="_blank" rel="noopener">Read more on Wikipedia</a>
     <div class="jp-3DTour-cardActions">
-      <button type="button" class="jp-3DTour-cardLook jp-mod-main">See the view from here</button>
+      <button type="button" class="jp-3DTour-cardLook jp-mod-main">Stand here</button>
       <span class="jp-3DTour-steps">
         <button type="button" class="jp-3DTour-previous" title="Previous stop" aria-label="Previous stop">‹</button>
         <output class="jp-3DTour-step"></output>
@@ -78,7 +78,7 @@ export class Card {
   }
 
   set looking(looking: boolean) {
-    this.find('cardLook').textContent = looking ? 'Back to the map' : 'See the view from here';
+    this.find('cardLook').textContent = looking ? 'Back to the map' : 'Stand here';
   }
 
   private fill(article?: Article): void {

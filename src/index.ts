@@ -116,9 +116,9 @@ const plugin: JupyterFrontEndPlugin<void> = {
 
     const switchRenderer = async (model: IJupyterGISModel): Promise<boolean> => {
       const { button } = await showDialog({
-        title: 'Switch this map to 3D?',
-        body: 'The 3D Tour needs the MapLibre renderer. You can switch back from the bottom bar of the map.',
-        buttons: [Dialog.cancelButton(), Dialog.okButton({ label: 'Switch' })]
+        title: 'This map is flat',
+        body: 'Show it in 3D? You can switch back from the bottom bar of the map.',
+        buttons: [Dialog.cancelButton(), Dialog.okButton({ label: 'Show in 3D' })]
       });
       if (button.accept) {
         model.setOptions({ ...model.getOptions(), mapAdapter: 'maplibre' });
