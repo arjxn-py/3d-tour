@@ -83,6 +83,7 @@ export class Panel {
   private highlights: ListedStop[] = [];
   private mine: Stop[] = [];
   private expanded = false;
+  private paused = false;
   private shown = '';
 
   constructor(events: PanelEvents) {
@@ -146,8 +147,10 @@ export class Panel {
       : 'Click the map, a peak or a building to stand there.';
   }
 
-  set touring(touring: boolean) {
-    this.element.querySelector('header')!.hidden = touring;
+  showTour(isOpen: boolean, isPaused: boolean): void {
+    this.element.querySelector('header')!.hidden = isOpen;
+    this.paused = isPaused;
+    this.showTourButton();
   }
 
   set loading(loading: boolean) {
@@ -205,8 +208,14 @@ export class Panel {
     return this.expanded ? this.highlights.length : FEW;
   }
 
+  private showTourButton(): void {
+    const button = this.find('tour');
+    button.textContent = this.paused ? 'Back to the tour' : 'Take the tour';
+    button.hidden = !this.paused && Math.max(this.highlights.length, this.mine.length) < 2;
+  }
+
   private listHighlights(): void {
-    this.find('tour').hidden = Math.max(this.highlights.length, this.mine.length) < 2;
+    this.showTourButton();
     this.find('more').hidden = this.highlights.length <= FEW;
     this.find('more').textContent = this.expanded ? 'Show fewer' : `Show all ${this.highlights.length}`;
     this.find('stops').replaceChildren(...this.rows(this.highlights.slice(0, this.visible)));
