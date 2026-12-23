@@ -298,17 +298,13 @@
   max-width: calc(100% - 160px);
   padding: 1px 6px;
   box-sizing: border-box;
-  overflow: hidden;
   color: #333;
   background: rgb(255 255 255 / 0.6);
   font: 10px/1.5 var(--jp-ui-font-family);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .jp-LineOfSight-credits:hover {
   background: #fff;
-  white-space: normal;
 }
 
 .jp-LineOfSight-credits a {
@@ -606,6 +602,15 @@
 }
 
 @media (width < 760px) {
+  .jp-LineOfSight-credits {
+    max-width: calc(100% - 50px);
+    font-size: 8px;
+  }
+
+  .jp-LineOfSight-visitCard {
+    bottom: 48px;
+  }
+
   .jp-LineOfSight-inset {
     display: none;
   }
