@@ -67,6 +67,8 @@ DULL = "Q486972 Q55488 Q55485 Q1248784 Q3918 Q16917 Q3914 Q159719 Q34442 Q728937
 # Athens is also tagged as an ancient city, but it is not one sight.
 TOWNS = "Q15284 Q1549591"
 
+DESTROYED = "http://www.wikidata.org/entity/Q19860854"
+
 # Football fans write about their stadium in every language.
 OVERRATED = {"Stadium": 0.4, "Sports venue": 0.4}
 
@@ -127,7 +129,8 @@ def choose(rows, kinds, dull, towns):
         if kind is None or (kind == "Landmark" and classes[item] & dull):
             continue
         # An older end date is about the abbey or the city, whose walls often still stand.
-        if "1900" <= row["gone"] < "3000":
+        destroyed = DESTROYED in classes[item] and kind != "Monastery"
+        if "1900" <= row["gone"] < "3000" or (destroyed and row["gone"]):
             continue
         lng, lat = map(float, row["place"][6:-1].split())
         fame = round(int(row["fame"]) * OVERRATED.get(kind, 1))

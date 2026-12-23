@@ -32,3 +32,9 @@ def test_famous_places_are_where_they_should_be(places, name):
         place[0] == name and abs(place[2] - lng) < 0.05 and abs(place[3] - lat) < 0.05
         for place in places
     )
+
+
+def test_places_that_are_gone_are_left_out(places):
+    names = {place[0] for place in places}
+    assert not names & {"Bastille", "Tuileries Palace", "Old St Paul's Cathedral"}
+    assert "Fountains Abbey" in names
