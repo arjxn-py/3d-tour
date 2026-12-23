@@ -167,6 +167,15 @@
   background: var(--jp-layout-color3) center / cover;
 }
 
+.jp-3DTour-visit[aria-current] .jp-3DTour-photo {
+  outline: 3px solid var(--jp-brand-color1);
+}
+
+.jp-3DTour-visit[aria-current] b {
+  color: var(--jp-brand-color1);
+  font-weight: 600;
+}
+
 .jp-3DTour-panel :is(.jp-3DTour-star, .jp-3DTour-edit) {
   padding: 4px 6px;
   border: 0;

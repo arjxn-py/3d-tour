@@ -173,10 +173,14 @@ export class Tour3D {
         this.panel.showTour(true, false);
         touring();
       },
-      visit: stop => this.scene.visit(stop),
+      visit: stop => {
+        this.panel.markStop(stop);
+        this.scene.visit(stop);
+      },
       look: stop => this.lookFrom(stop),
       closed: () => {
         this.panel.showTour(false, this.tour.isPaused);
+        this.panel.markStop();
         void this.findHighlights();
       }
     });

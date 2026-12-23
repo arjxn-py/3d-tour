@@ -82,6 +82,7 @@ export class Panel {
   private readonly sightings = new Map<string, HTMLElement>();
   private highlights: ListedStop[] = [];
   private mine: Stop[] = [];
+  private current?: Stop;
   private expanded = false;
   private paused = false;
   private shown = '';
@@ -204,6 +205,11 @@ export class Panel {
     this.listHighlights();
   }
 
+  markStop(stop?: Stop): void {
+    this.current = stop;
+    this.showPlaces(this.mine);
+  }
+
   private get visible(): number {
     return this.expanded ? this.highlights.length : FEW;
   }
@@ -235,6 +241,7 @@ export class Panel {
     const kind = document.createElement('small');
     visit.type = 'button';
     visit.className = 'jp-3DTour-visit';
+    visit.ariaCurrent = this.current && isSame(this.current, stop) ? 'step' : null;
     photo.className = 'jp-3DTour-photo';
     name.textContent = stop.name;
     kind.textContent = inSight ? `${stop.kind} · you can see it` : stop.kind;
