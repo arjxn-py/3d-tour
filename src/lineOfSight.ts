@@ -338,7 +338,9 @@ export class LineOfSight {
 
   private light(request: Asked): void {
     if (Math.abs(request.place.lat) > MAX_LATITUDE) {
-      Notification.warning('That is too close to the pole. Pick somewhere further away.');
+      Notification.warning('That is too close to the pole. Pick somewhere further away.', {
+        autoClose: 6000
+      });
       return;
     }
     this.asked = request;
@@ -398,7 +400,8 @@ export class LineOfSight {
       Notification.warning(
         result.missing === 'terrain'
           ? 'The terrain here did not load. Try again.'
-          : 'The buildings here did not load, so you can see through them.'
+          : 'The buildings here did not load, so you can see through them.',
+        { autoClose: 6000 }
       );
       return;
     }

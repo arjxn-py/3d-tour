@@ -125,7 +125,9 @@ const plugin: JupyterFrontEndPlugin<void> = {
         loadedSettings
       ]);
       if (!map) {
-        Notification.warning('The map did not load, so the 3D Tour could not start. Try again.');
+        Notification.warning('The map did not load, so the 3D Tour could not start. Try again.', {
+          autoClose: 6000
+        });
         return;
       }
       const started = new LineOfSight({
