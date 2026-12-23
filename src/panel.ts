@@ -25,33 +25,27 @@ export interface ListedStop extends Stop {
 const FEW = 8;
 const TEMPLATE = `
   <header>
-    <p class="jp-3DTour-caption">You are standing at</p>
     <h2 class="jp-3DTour-place">Loading…</h2>
     <p class="jp-3DTour-height"></p>
-    <button type="button" class="jp-3DTour-look jp-mod-main">Look around from here</button>
+    <button type="button" class="jp-3DTour-look jp-mod-main">Stand here</button>
+    <button type="button" class="jp-3DTour-tour">Take the tour</button>
     <p class="jp-3DTour-hint"></p>
   </header>
   <div class="jp-3DTour-scroll">
-    <section class="jp-3DTour-highlights" aria-label="Highlights">
-      <div class="jp-3DTour-heading">
-        <h3>Highlights here</h3>
-        <button type="button" class="jp-3DTour-tour">Start tour</button>
-      </div>
+    <section class="jp-3DTour-highlights" aria-label="Places around you">
+      <h3>Places around you</h3>
       <ul class="jp-3DTour-stops"></ul>
       <p class="jp-3DTour-empty"></p>
       <button type="button" class="jp-3DTour-more">Show more</button>
     </section>
-    <section aria-label="My places">
-      <div class="jp-3DTour-heading">
-        <h3>My places</h3>
-        <button type="button" class="jp-3DTour-myTour">Start tour</button>
-      </div>
+    <section aria-label="My tour">
+      <h3>My tour</h3>
       <ul class="jp-3DTour-mine"></ul>
-      <p class="jp-3DTour-noPlaces">Star a highlight, or add the spot you stand on, to build your own tour. It is saved in this map.</p>
+      <p class="jp-3DTour-noPlaces">Star a place, or add this spot, to make your own tour. It is saved in this map.</p>
       <button type="button" class="jp-3DTour-add">Add this spot</button>
     </section>
-    <section aria-label="Go somewhere else">
-      <h3>Go somewhere else</h3>
+    <section aria-label="Where next?">
+      <h3>Where next?</h3>
       <div class="jp-3DTour-actions">
         <select class="jp-3DTour-goto" aria-label="Go to a famous area">
           <option value="">Pick an area…</option>
@@ -59,17 +53,17 @@ const TEMPLATE = `
         <button type="button" class="jp-3DTour-search">Search</button>
       </div>
     </section>
-    <section aria-label="View">
-      <h3>View</h3>
+    <section aria-label="Map style">
+      <h3>Map style</h3>
       <label><input type="checkbox" class="jp-3DTour-satellite" /> Satellite photos</label>
-      <label><input type="checkbox" class="jp-3DTour-sight" /> Darken what I can’t see from here</label>
+      <label><input type="checkbox" class="jp-3DTour-sight" /> Show only what I can see</label>
       <label class="jp-3DTour-raise">
         Height above the ground <output class="jp-3DTour-lift">${EYE} m</output>
         <input class="jp-3DTour-slider" type="range" min="${EYE}" max="${MAX_LIFT}" step="10" value="${EYE}" />
       </label>
     </section>
     <details class="jp-3DTour-company" hidden>
-      <summary>People and notes</summary>
+      <summary>People here</summary>
       <ul class="jp-3DTour-people"></ul>
       <p class="jp-3DTour-hidden">Nobody else is on this map. Share it to explore together.</p>
       <ol class="jp-3DTour-log" aria-live="polite"></ol>
@@ -99,7 +93,6 @@ export class Panel {
 
     this.find('look').onclick = () => events.look();
     this.find('tour').onclick = () => events.tour(this.highlights.slice(0, this.visible));
-    this.find('myTour').onclick = () => events.tour(this.mine);
     this.find('add').onclick = () => events.editPlace();
     this.find('search').onclick = () => events.search();
     this.find('more').onclick = () => {
@@ -147,7 +140,7 @@ export class Panel {
   }
 
   set looking(looking: boolean) {
-    this.find('look').textContent = looking ? 'Back to the map' : 'Look around from here';
+    this.find('look').textContent = looking ? 'Back to the map' : 'Stand here';
     this.find('hint').textContent = looking
       ? 'Drag to turn, scroll to zoom in, walk with the arrow keys or WASD. Esc goes back.'
       : 'Click the map, a peak or a building to stand there.';
@@ -183,17 +176,16 @@ export class Panel {
   showHighlights(highlights: ListedStop[], tooFar: boolean): void {
     this.highlights = highlights;
     this.find('empty').textContent = tooFar
-      ? 'Zoom in to a city or a mountain range to see its highlights.'
+      ? 'Zoom in to a city or a mountain range to see its famous places.'
       : highlights.length
         ? ''
-        : 'No well-known places here. Zoom out a little, or go somewhere else.';
+        : 'No famous places here. Zoom out a little, or go somewhere else.';
     this.listHighlights();
   }
 
   showPlaces(places: Stop[]): void {
     this.mine = places;
     this.find('noPlaces').hidden = places.length > 0;
-    this.find('myTour').hidden = places.length < 2;
     const rows = this.rows(places.map(place => ({ ...place, inSight: false })));
     rows.forEach((row, i) => {
       const button = document.createElement('button');
@@ -214,7 +206,7 @@ export class Panel {
   }
 
   private listHighlights(): void {
-    this.find('tour').hidden = this.highlights.length < 2;
+    this.find('tour').hidden = Math.max(this.highlights.length, this.mine.length) < 2;
     this.find('more').hidden = this.highlights.length <= FEW;
     this.find('more').textContent = this.expanded ? 'Show fewer' : `Show all ${this.highlights.length}`;
     this.find('stops').replaceChildren(...this.rows(this.highlights.slice(0, this.visible)));
@@ -236,7 +228,7 @@ export class Panel {
     visit.className = 'jp-3DTour-visit';
     photo.className = 'jp-3DTour-photo';
     name.textContent = stop.name;
-    kind.textContent = inSight ? `${stop.kind} · in sight` : stop.kind;
+    kind.textContent = inSight ? `${stop.kind} · you can see it` : stop.kind;
     text.append(name, kind);
     visit.append(photo, text);
     visit.onclick = () => this.events.visit(stop);
@@ -249,7 +241,7 @@ export class Panel {
     star.type = 'button';
     star.className = 'jp-3DTour-star';
     star.textContent = saved ? '★' : '☆';
-    star.title = saved ? 'Remove from my places' : 'Add to my places';
+    star.title = saved ? 'Remove from my tour' : 'Add to my tour';
     star.ariaLabel = `${star.title}: ${stop.name}`;
     star.onclick = () => this.events.save(stop);
     item.append(visit, star);
