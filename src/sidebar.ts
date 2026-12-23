@@ -6,7 +6,7 @@ import { Widget } from '@lumino/widgets';
 import type { Panel } from './panel';
 
 export const icon = new LabIcon({
-  name: 'jupytergis-line-of-sight:icon',
+  name: 'jupytergis-3d-tour:icon',
   svgstr: `<svg xmlns="http://www.w3.org/2000/svg" width="16" viewBox="0 0 24 24">
     <g class="jp-icon3" fill="#616161">
       <circle cx="18.5" cy="5.5" r="2.5" />
@@ -24,8 +24,8 @@ export class Sidebar extends Widget {
     super();
     this.shell = shell;
     this.tracker = tracker;
-    this.id = 'jp-line-of-sight';
-    this.addClass('jp-LineOfSight-sidebar');
+    this.id = 'jp-3d-tour';
+    this.addClass('jp-3DTour-sidebar');
     this.title.icon = icon;
     this.title.caption = '3D Tour';
     tracker.currentChanged.connect(this.showCurrent, this);

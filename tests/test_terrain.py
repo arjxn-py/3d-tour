@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from jupytergis_line_of_sight.terrain import (
+from jupytergis_3d_tour.terrain import (
     FINE,
     TILE,
     Place,

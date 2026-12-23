@@ -1,7 +1,7 @@
 {
   "title": "3D Tour",
   "description": "Settings for 3D tours in JupyterGIS.",
-  "jupyter.lab.setting-icon": "jupytergis-line-of-sight:icon",
+  "jupyter.lab.setting-icon": "jupytergis-3d-tour:icon",
   "type": "object",
   "additionalProperties": false,
   "properties": {

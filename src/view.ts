@@ -22,7 +22,7 @@ function times(m: Matrix, x: number, y: number, z: number): number[] {
 export class View {
   readonly map: MapLibre;
   readonly layer: CustomLayerInterface = {
-    id: 'line-of-sight-view',
+    id: '3d-tour-view',
     type: 'custom',
     render: (_, { defaultProjectionData }) => {
       this.projection = defaultProjectionData;

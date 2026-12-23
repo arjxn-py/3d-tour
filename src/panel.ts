@@ -25,56 +25,56 @@ export interface ListedStop extends Stop {
 const FEW = 8;
 const TEMPLATE = `
   <header>
-    <p class="jp-LineOfSight-caption">You are standing at</p>
-    <h2 class="jp-LineOfSight-place">Loading…</h2>
-    <p class="jp-LineOfSight-height"></p>
-    <button type="button" class="jp-LineOfSight-look jp-mod-main">Look around from here</button>
-    <p class="jp-LineOfSight-hint"></p>
+    <p class="jp-3DTour-caption">You are standing at</p>
+    <h2 class="jp-3DTour-place">Loading…</h2>
+    <p class="jp-3DTour-height"></p>
+    <button type="button" class="jp-3DTour-look jp-mod-main">Look around from here</button>
+    <p class="jp-3DTour-hint"></p>
   </header>
-  <div class="jp-LineOfSight-scroll">
-    <section class="jp-LineOfSight-highlights" aria-label="Highlights">
-      <div class="jp-LineOfSight-heading">
+  <div class="jp-3DTour-scroll">
+    <section class="jp-3DTour-highlights" aria-label="Highlights">
+      <div class="jp-3DTour-heading">
         <h3>Highlights here</h3>
-        <button type="button" class="jp-LineOfSight-tour">Start tour</button>
+        <button type="button" class="jp-3DTour-tour">Start tour</button>
       </div>
-      <ul class="jp-LineOfSight-stops"></ul>
-      <p class="jp-LineOfSight-empty"></p>
-      <button type="button" class="jp-LineOfSight-more">Show more</button>
+      <ul class="jp-3DTour-stops"></ul>
+      <p class="jp-3DTour-empty"></p>
+      <button type="button" class="jp-3DTour-more">Show more</button>
     </section>
     <section aria-label="My places">
-      <div class="jp-LineOfSight-heading">
+      <div class="jp-3DTour-heading">
         <h3>My places</h3>
-        <button type="button" class="jp-LineOfSight-myTour">Start tour</button>
+        <button type="button" class="jp-3DTour-myTour">Start tour</button>
       </div>
-      <ul class="jp-LineOfSight-mine"></ul>
-      <p class="jp-LineOfSight-noPlaces">Star a highlight, or add the spot you stand on, to build your own tour. It is saved in this map.</p>
-      <button type="button" class="jp-LineOfSight-add">Add this spot</button>
+      <ul class="jp-3DTour-mine"></ul>
+      <p class="jp-3DTour-noPlaces">Star a highlight, or add the spot you stand on, to build your own tour. It is saved in this map.</p>
+      <button type="button" class="jp-3DTour-add">Add this spot</button>
     </section>
     <section aria-label="Go somewhere else">
       <h3>Go somewhere else</h3>
-      <div class="jp-LineOfSight-actions">
-        <select class="jp-LineOfSight-goto" aria-label="Go to a famous area">
+      <div class="jp-3DTour-actions">
+        <select class="jp-3DTour-goto" aria-label="Go to a famous area">
           <option value="">Pick an area…</option>
         </select>
-        <button type="button" class="jp-LineOfSight-search">Search</button>
+        <button type="button" class="jp-3DTour-search">Search</button>
       </div>
     </section>
     <section aria-label="View">
       <h3>View</h3>
-      <label><input type="checkbox" class="jp-LineOfSight-satellite" /> Satellite photos</label>
-      <label><input type="checkbox" class="jp-LineOfSight-sight" /> Darken what I can’t see from here</label>
-      <label class="jp-LineOfSight-raise">
-        Height above the ground <output class="jp-LineOfSight-lift">${EYE} m</output>
-        <input class="jp-LineOfSight-slider" type="range" min="${EYE}" max="${MAX_LIFT}" step="10" value="${EYE}" />
+      <label><input type="checkbox" class="jp-3DTour-satellite" /> Satellite photos</label>
+      <label><input type="checkbox" class="jp-3DTour-sight" /> Darken what I can’t see from here</label>
+      <label class="jp-3DTour-raise">
+        Height above the ground <output class="jp-3DTour-lift">${EYE} m</output>
+        <input class="jp-3DTour-slider" type="range" min="${EYE}" max="${MAX_LIFT}" step="10" value="${EYE}" />
       </label>
     </section>
-    <details class="jp-LineOfSight-company" hidden>
+    <details class="jp-3DTour-company" hidden>
       <summary>People and notes</summary>
-      <ul class="jp-LineOfSight-people"></ul>
-      <p class="jp-LineOfSight-hidden">Nobody else is on this map. Share it to explore together.</p>
-      <ol class="jp-LineOfSight-log" aria-live="polite"></ol>
+      <ul class="jp-3DTour-people"></ul>
+      <p class="jp-3DTour-hidden">Nobody else is on this map. Share it to explore together.</p>
+      <ol class="jp-3DTour-log" aria-live="polite"></ol>
       <form>
-        <input class="jp-LineOfSight-text" maxlength="280" autocomplete="off" aria-label="Message" />
+        <input class="jp-3DTour-text" maxlength="280" autocomplete="off" aria-label="Message" />
         <button type="submit" value="say">Say</button>
         <button type="submit" value="leave">Leave as a note</button>
       </form>
@@ -93,7 +93,7 @@ export class Panel {
 
   constructor(events: PanelEvents) {
     this.events = events;
-    this.element.className = 'jp-LineOfSight-panel';
+    this.element.className = 'jp-3DTour-panel';
     this.element.innerHTML = TEMPLATE;
     this.looking = false;
 
@@ -198,12 +198,12 @@ export class Panel {
     rows.forEach((row, i) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'jp-LineOfSight-edit';
+      button.className = 'jp-3DTour-edit';
       button.textContent = '✎';
       button.title = 'Edit this stop';
       button.ariaLabel = `${button.title}: ${places[i].name}`;
       button.onclick = () => this.events.editPlace(places[i]);
-      row.querySelector('.jp-LineOfSight-star')!.before(button);
+      row.querySelector('.jp-3DTour-star')!.before(button);
     });
     this.find('mine').replaceChildren(...rows);
     this.listHighlights();
@@ -233,8 +233,8 @@ export class Panel {
     const name = document.createElement('b');
     const kind = document.createElement('small');
     visit.type = 'button';
-    visit.className = 'jp-LineOfSight-visit';
-    photo.className = 'jp-LineOfSight-photo';
+    visit.className = 'jp-3DTour-visit';
+    photo.className = 'jp-3DTour-photo';
     name.textContent = stop.name;
     kind.textContent = inSight ? `${stop.kind} · in sight` : stop.kind;
     text.append(name, kind);
@@ -247,7 +247,7 @@ export class Panel {
     const saved = this.mine.some(place => isSame(place, stop));
     const star = document.createElement('button');
     star.type = 'button';
-    star.className = 'jp-LineOfSight-star';
+    star.className = 'jp-3DTour-star';
     star.textContent = saved ? '★' : '☆';
     star.title = saved ? 'Remove from my places' : 'Add to my places';
     star.ariaLabel = `${star.title}: ${stop.name}`;
@@ -306,7 +306,7 @@ export class Panel {
       who.textContent = speaker;
       line.append(who, ' ');
     } else {
-      line.className = 'jp-LineOfSight-event';
+      line.className = 'jp-3DTour-event';
     }
     line.append(message);
     log.append(line);
@@ -324,6 +324,6 @@ export class Panel {
   }
 
   private find<T extends HTMLElement>(name: string): T {
-    return this.element.querySelector<T>(`.jp-LineOfSight-${name}`)!;
+    return this.element.querySelector<T>(`.jp-3DTour-${name}`)!;
   }
 }

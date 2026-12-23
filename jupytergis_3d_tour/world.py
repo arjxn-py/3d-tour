@@ -193,7 +193,7 @@ class World:
         return seen, len(near) - len(seen)
 
     def _report(self, client, error):
-        self._log.error("Line of sight failed", exc_info=error)
+        self._log.error("3D Tour failed", exc_info=error)
         client.send(
             {
                 "type": "failed",

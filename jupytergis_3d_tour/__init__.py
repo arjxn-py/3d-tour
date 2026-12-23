@@ -1,9 +1,9 @@
 def _jupyter_labextension_paths():
-    return [{"src": "labextension", "dest": "jupytergis-line-of-sight"}]
+    return [{"src": "labextension", "dest": "jupytergis-3d-tour"}]
 
 
 def _jupyter_server_extension_points():
-    return [{"module": "jupytergis_line_of_sight"}]
+    return [{"module": "jupytergis_3d_tour"}]
 
 
 def _load_jupyter_server_extension(server_app):

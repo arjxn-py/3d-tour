@@ -11,23 +11,23 @@ export interface CardEvents {
 }
 
 const TEMPLATE = `
-  <a class="jp-LineOfSight-cardPhoto" target="_blank" rel="noopener" title="Who took this photo?" aria-label="Who took this photo?"></a>
-  <div class="jp-LineOfSight-cardBody">
+  <a class="jp-3DTour-cardPhoto" target="_blank" rel="noopener" title="Who took this photo?" aria-label="Who took this photo?"></a>
+  <div class="jp-3DTour-cardBody">
     <h2></h2>
     <small></small>
-    <p class="jp-LineOfSight-cardText"></p>
-    <a class="jp-LineOfSight-article" target="_blank" rel="noopener">Read more on Wikipedia</a>
-    <div class="jp-LineOfSight-cardActions">
-      <button type="button" class="jp-LineOfSight-cardLook jp-mod-main">See the view from here</button>
-      <span class="jp-LineOfSight-steps">
-        <button type="button" class="jp-LineOfSight-previous" title="Previous stop" aria-label="Previous stop">‹</button>
-        <output class="jp-LineOfSight-step"></output>
-        <button type="button" class="jp-LineOfSight-next" title="Next stop" aria-label="Next stop">›</button>
-        <button type="button" class="jp-LineOfSight-play">Play</button>
+    <p class="jp-3DTour-cardText"></p>
+    <a class="jp-3DTour-article" target="_blank" rel="noopener">Read more on Wikipedia</a>
+    <div class="jp-3DTour-cardActions">
+      <button type="button" class="jp-3DTour-cardLook jp-mod-main">See the view from here</button>
+      <span class="jp-3DTour-steps">
+        <button type="button" class="jp-3DTour-previous" title="Previous stop" aria-label="Previous stop">‹</button>
+        <output class="jp-3DTour-step"></output>
+        <button type="button" class="jp-3DTour-next" title="Next stop" aria-label="Next stop">›</button>
+        <button type="button" class="jp-3DTour-play">Play</button>
       </span>
     </div>
   </div>
-  <button type="button" class="jp-LineOfSight-close" title="Close" aria-label="Close">×</button>
+  <button type="button" class="jp-3DTour-close" title="Close" aria-label="Close">×</button>
 `;
 
 export class Card {
@@ -93,6 +93,6 @@ export class Card {
   }
 
   private find(name: string): HTMLElement {
-    return this.node.querySelector<HTMLElement>(`.jp-LineOfSight-${name}`)!;
+    return this.node.querySelector<HTMLElement>(`.jp-3DTour-${name}`)!;
   }
 }

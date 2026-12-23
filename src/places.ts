@@ -39,7 +39,7 @@ export function nearestDestination(place: Place): Destination {
 }
 
 // A map with this key is a tour, and starts as one.
-export const KEY = 'lineOfSightPlaces';
+export const KEY = 'tour3dPlaces';
 
 export function isSame(a: Stop, b: Stop): boolean {
   return a.name === b.name && a.lng === b.lng;

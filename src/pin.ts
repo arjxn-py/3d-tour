@@ -5,7 +5,7 @@ export function element(className: string, text = ''): HTMLElement {
   const node = document.createElement('div');
   node.className = className
     .split(' ')
-    .map(name => `jp-LineOfSight-${name}`)
+    .map(name => `jp-3DTour-${name}`)
     .join(' ');
   node.textContent = text;
   return node;
@@ -44,7 +44,7 @@ export class Pin {
     this.element = element;
     this.place = place;
     this.behind = behind;
-    element.classList.add('jp-LineOfSight-pin');
+    element.classList.add('jp-3DTour-pin');
     element.addEventListener('mousedown', event => event.stopPropagation());
     element.addEventListener('touchstart', event => event.stopPropagation());
     element.addEventListener('click', event => event.stopPropagation());
@@ -96,7 +96,7 @@ export class Pin {
     const { x, y, shown } = this.view.onScreen(this.place);
     this.element.style.translate = `${x}px ${y}px`;
     this.element.hidden = !shown || this.behind(this.place);
-    const stem = this.element.querySelector<HTMLElement>('.jp-LineOfSight-stem');
+    const stem = this.element.querySelector<HTMLElement>('.jp-3DTour-stem');
     if (stem) {
       const foot = this.view.onScreen({ ...this.place, lift: 0 });
       stem.style.height = `${Math.hypot(foot.x - x, foot.y - y)}px`;

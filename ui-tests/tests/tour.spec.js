@@ -18,9 +18,9 @@ async function newTour(page) {
 }
 
 const highlights = page => page.getByRole('region', { name: 'Highlights' }).getByRole('listitem');
-const myPlaces = page => page.locator('.jp-LineOfSight-mine li');
-const card = page => page.locator('.jp-LineOfSight-visitCard');
-const looking = page => page.locator('.jp-LineOfSight-looking');
+const myPlaces = page => page.locator('.jp-3DTour-mine li');
+const card = page => page.locator('.jp-3DTour-visitCard');
+const looking = page => page.locator('.jp-3DTour-looking');
 
 test.beforeEach(async ({ page }) => {
   await goOffline(page);

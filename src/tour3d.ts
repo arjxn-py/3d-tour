@@ -37,7 +37,7 @@ type Standing = Place & { name: string | null };
 type Start = Standing & { zoom: number };
 type Asked = Omit<LightRequest, 'id' | 'lift' | 'targets'> & { name: string | null };
 
-export interface LineOfSightOptions {
+export interface Tour3DOptions {
   map: MapLibre;
   model: IJupyterGISModel;
   path: string;
@@ -49,7 +49,7 @@ export interface LineOfSightOptions {
   stopped(): void;
 }
 
-export class LineOfSight {
+export class Tour3D {
   private readonly worker = new Worker(new URL('./light.worker.js', import.meta.url), {
     type: 'module'
   });
@@ -82,7 +82,7 @@ export class LineOfSight {
   private slow = 0;
   private turning = 0;
 
-  constructor(options: LineOfSightOptions) {
+  constructor(options: Tour3DOptions) {
     const { map, model, path, serverSettings, imagery, resume, search, touring, stopped } = options;
     this.map = map;
     this.model = model;
@@ -105,7 +105,7 @@ export class LineOfSight {
     model.setUIState({ leftPanelOpen: false, rightPanelOpen: false });
     this.showPanels = () => model.setUIState({ leftPanelOpen, rightPanelOpen });
     this.stopped = stopped;
-    this.storageKey = `jupytergis-line-of-sight:${path}`;
+    this.storageKey = `jupytergis-3d-tour:${path}`;
     const start = this.start(resume);
     this.place = start;
     this.placeName = start.name;

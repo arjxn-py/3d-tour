@@ -14,7 +14,7 @@ import { TILE, TILE_URL } from './terrain';
 import { replaceMonuments } from './tiles';
 import type { View } from './view';
 
-const PREFIX = 'line-of-sight-';
+const PREFIX = '3d-tour-';
 const GROUND = `${PREFIX}ground`;
 const SHADE = `${PREFIX}shade`;
 const OSM = `${PREFIX}osm`;

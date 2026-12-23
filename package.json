@@ -1,5 +1,5 @@
 {
-  "name": "jupytergis-line-of-sight",
+  "name": "jupytergis-3d-tour",
   "version": "0.1.0",
   "description": "Tour famous places in 3D in JupyterGIS, and meet the people you can see across the terrain",
   "keywords": ["jupyter", "jupyterlab", "jupyterlab-extension", "jupytergis"],
@@ -15,7 +15,7 @@
     "build:lib": "tsc --sourceMap",
     "build:labextension": "jupyter-builder build .",
     "build:labextension:dev": "jupyter-builder build --development True .",
-    "clean": "rimraf lib tsconfig.tsbuildinfo jupytergis_line_of_sight/labextension"
+    "clean": "rimraf lib tsconfig.tsbuildinfo jupytergis_3d_tour/labextension"
   },
   "dependencies": {
     "@jupytergis/schema": "^0.19.0",
@@ -43,7 +43,7 @@
   },
   "jupyterlab": {
     "extension": true,
-    "outputDir": "jupytergis_line_of_sight/labextension",
+    "outputDir": "jupytergis_3d_tour/labextension",
     "schemaDir": "schema",
     "sharedPackages": {
       "@jupytergis/schema": { "bundled": false, "singleton": true, "requiredVersion": "^0.19.0" }

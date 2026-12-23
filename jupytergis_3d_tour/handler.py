@@ -17,7 +17,7 @@ from .world import Notes, World
 MAX_MESSAGE_SIZE = 4096
 
 
-class LineOfSightHandler(WebSocketMixin, WebSocketHandler, JupyterHandler):
+class TourHandler(WebSocketMixin, WebSocketHandler, JupyterHandler):
     auth_resource = "contents"
 
     def initialize(self, worlds, terrain, notes):
@@ -65,7 +65,7 @@ class LineOfSightHandler(WebSocketMixin, WebSocketHandler, JupyterHandler):
 
 
 def setup_handlers(web_app):
-    notes = Path(jupyter_data_dir()) / "jupytergis_line_of_sight" / "notes.json"
+    notes = Path(jupyter_data_dir()) / "jupytergis_3d_tour" / "notes.json"
     options = {"worlds": WeakValueDictionary(), "terrain": Terrain(), "notes": Notes(notes)}
-    pattern = url_path_join(web_app.settings["base_url"], "jupytergis-line-of-sight")
-    web_app.add_handlers(".*$", [(pattern, LineOfSightHandler, options)])
+    pattern = url_path_join(web_app.settings["base_url"], "jupytergis-3d-tour")
+    web_app.add_handlers(".*$", [(pattern, TourHandler, options)])

@@ -6,7 +6,7 @@
   "viewState": {},
   "layerTree": [],
   "metadata": {
-    "lineOfSightPlaces": "[{\"name\": \"Everest Base Camp\", \"kind\": \"Viewpoint\", \"title\": \"Everest base camps\", \"text\": \"You came all this way, and you can’t see the summit. The mountain’s own shoulder is in front of it.\", \"bearing\": 108, \"lng\": 86.8575, \"lat\": 28.0058}, {\"name\": \"Kala Patthar\", \"kind\": \"Peak\", \"title\": \"Kala Patthar\", \"text\": \"Walk up this hill instead. The summit comes into view.\", \"bearing\": 95, \"lng\": 86.82842, \"lat\": 27.99583}, {\"name\": \"Mount Everest\", \"kind\": \"Peak\", \"title\": \"Mount Everest\", \"text\": \"8,849 m above the sea. Look back down towards Base Camp.\", \"bearing\": 288, \"lng\": 86.925, \"lat\": 27.98806}]"
+    "tour3dPlaces": "[{\"name\": \"Everest Base Camp\", \"kind\": \"Viewpoint\", \"title\": \"Everest base camps\", \"text\": \"You came all this way, and you can’t see the summit. The mountain’s own shoulder is in front of it.\", \"bearing\": 108, \"lng\": 86.8575, \"lat\": 28.0058}, {\"name\": \"Kala Patthar\", \"kind\": \"Peak\", \"title\": \"Kala Patthar\", \"text\": \"Walk up this hill instead. The summit comes into view.\", \"bearing\": 95, \"lng\": 86.82842, \"lat\": 27.99583}, {\"name\": \"Mount Everest\", \"kind\": \"Peak\", \"title\": \"Mount Everest\", \"text\": \"8,849 m above the sea. Look back down towards Base Camp.\", \"bearing\": 288, \"lng\": 86.925, \"lat\": 27.98806}]"
   },
   "options": {
     "mapAdapter": "maplibre",

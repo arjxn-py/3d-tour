@@ -1,5 +1,5 @@
 {
   "packageManager": "python",
-  "packageName": "jupytergis-line-of-sight",
-  "uninstallInstructions": "Use your Python package manager (pip, conda, etc.) to uninstall the package jupytergis-line-of-sight"
+  "packageName": "jupytergis-3d-tour",
+  "uninstallInstructions": "Use your Python package manager (pip, conda, etc.) to uninstall the package jupytergis-3d-tour"
 }

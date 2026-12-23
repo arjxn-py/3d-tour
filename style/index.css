@@ -1,9 +1,9 @@
-.jp-LineOfSight-sidebar {
+.jp-3DTour-sidebar {
   color: var(--jp-ui-font-color1);
   background: var(--jp-layout-color1);
 }
 
-.jp-LineOfSight-panel {
+.jp-3DTour-panel {
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -11,66 +11,66 @@
   font: var(--jp-ui-font-size1) / 1.4 var(--jp-ui-font-family);
 }
 
-.jp-LineOfSight-panel [hidden],
-.jp-LineOfSight-panel[hidden],
-.jp-LineOfSight-visitCard[hidden],
-.jp-LineOfSight-visitCard [hidden] {
+.jp-3DTour-panel [hidden],
+.jp-3DTour-panel[hidden],
+.jp-3DTour-visitCard[hidden],
+.jp-3DTour-visitCard [hidden] {
   display: none;
 }
 
-.jp-LineOfSight-panel :is(h2, h3, p, ul, ol) {
+.jp-3DTour-panel :is(h2, h3, p, ul, ol) {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.jp-LineOfSight-panel header {
+.jp-3DTour-panel header {
   padding: 14px 16px;
   border-bottom: var(--jp-border-width) solid var(--jp-border-color2);
 }
 
-.jp-LineOfSight-scroll {
+.jp-3DTour-scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   padding: 0 16px 16px;
 }
 
-.jp-LineOfSight-scroll > * {
+.jp-3DTour-scroll > * {
   padding: 14px 0;
   border-bottom: var(--jp-border-width) solid var(--jp-border-color3);
 }
 
-.jp-LineOfSight-scroll > :last-child {
+.jp-3DTour-scroll > :last-child {
   border-bottom: 0;
 }
 
-.jp-LineOfSight-panel h2 {
+.jp-3DTour-panel h2 {
   font-size: var(--jp-ui-font-size3);
   font-weight: 600;
 }
 
-.jp-LineOfSight-panel :is(h3, summary) {
+.jp-3DTour-panel :is(h3, summary) {
   font-size: var(--jp-ui-font-size1);
   font-weight: 600;
 }
 
-.jp-LineOfSight-panel summary {
+.jp-3DTour-panel summary {
   cursor: pointer;
 }
 
-.jp-LineOfSight-panel small,
-.jp-LineOfSight-caption,
-.jp-LineOfSight-height,
-.jp-LineOfSight-hint,
-.jp-LineOfSight-empty,
-.jp-LineOfSight-noPlaces,
-.jp-LineOfSight-hidden,
-.jp-LineOfSight-event {
+.jp-3DTour-panel small,
+.jp-3DTour-caption,
+.jp-3DTour-height,
+.jp-3DTour-hint,
+.jp-3DTour-empty,
+.jp-3DTour-noPlaces,
+.jp-3DTour-hidden,
+.jp-3DTour-event {
   color: var(--jp-ui-font-color2);
 }
 
-.jp-LineOfSight-heading {
+.jp-3DTour-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -78,14 +78,14 @@
   margin-bottom: 6px;
 }
 
-.jp-LineOfSight-actions {
+.jp-3DTour-actions {
   display: flex;
   gap: 8px;
   margin-top: 8px;
 }
 
-.jp-LineOfSight-panel :is(button, select, .jp-LineOfSight-text),
-.jp-LineOfSight-visitCard button {
+.jp-3DTour-panel :is(button, select, .jp-3DTour-text),
+.jp-3DTour-visitCard button {
   min-width: 0;
   padding: 6px 10px;
   border: var(--jp-border-width) solid var(--jp-border-color1);
@@ -95,46 +95,46 @@
   font: inherit;
 }
 
-.jp-LineOfSight-panel :is(button, select),
-.jp-LineOfSight-visitCard button {
+.jp-3DTour-panel :is(button, select),
+.jp-3DTour-visitCard button {
   background: var(--jp-layout-color2);
   cursor: pointer;
 }
 
-.jp-LineOfSight-panel :is(button, select):hover,
-.jp-LineOfSight-visitCard button:hover {
+.jp-3DTour-panel :is(button, select):hover,
+.jp-3DTour-visitCard button:hover {
   background: var(--jp-layout-color3);
 }
 
-.jp-LineOfSight-panel .jp-mod-main,
-.jp-LineOfSight-visitCard .jp-mod-main {
+.jp-3DTour-panel .jp-mod-main,
+.jp-3DTour-visitCard .jp-mod-main {
   border-color: transparent;
   color: var(--jp-ui-inverse-font-color1);
   background: var(--jp-brand-color1);
 }
 
-.jp-LineOfSight-panel .jp-mod-main:hover,
-.jp-LineOfSight-visitCard .jp-mod-main:hover {
+.jp-3DTour-panel .jp-mod-main:hover,
+.jp-3DTour-visitCard .jp-mod-main:hover {
   background: var(--jp-brand-color0);
 }
 
-.jp-LineOfSight-panel .jp-LineOfSight-look {
+.jp-3DTour-panel .jp-3DTour-look {
   width: 100%;
   margin: 10px 0 8px;
 }
 
-.jp-LineOfSight-panel :focus-visible,
-.jp-LineOfSight-visitCard :focus-visible {
+.jp-3DTour-panel :focus-visible,
+.jp-3DTour-visitCard :focus-visible {
   outline: 2px solid var(--jp-brand-color1);
   outline-offset: 1px;
 }
 
-.jp-LineOfSight-panel :is(.jp-LineOfSight-stops, .jp-LineOfSight-mine) li {
+.jp-3DTour-panel :is(.jp-3DTour-stops, .jp-3DTour-mine) li {
   display: flex;
   align-items: center;
 }
 
-.jp-LineOfSight-panel .jp-LineOfSight-visit {
+.jp-3DTour-panel .jp-3DTour-visit {
   flex: 1;
   display: flex;
   align-items: center;
@@ -145,22 +145,22 @@
   text-align: left;
 }
 
-.jp-LineOfSight-visit > :last-child {
+.jp-3DTour-visit > :last-child {
   min-width: 0;
 }
 
-.jp-LineOfSight-visit :is(b, small) {
+.jp-3DTour-visit :is(b, small) {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.jp-LineOfSight-visit b {
+.jp-3DTour-visit b {
   font-weight: 500;
 }
 
-.jp-LineOfSight-photo {
+.jp-3DTour-photo {
   flex: none;
   width: 44px;
   height: 44px;
@@ -168,7 +168,7 @@
   background: var(--jp-layout-color3) center / cover;
 }
 
-.jp-LineOfSight-panel :is(.jp-LineOfSight-star, .jp-LineOfSight-edit) {
+.jp-3DTour-panel :is(.jp-3DTour-star, .jp-3DTour-edit) {
   padding: 4px 6px;
   border: 0;
   background: none;
@@ -176,56 +176,56 @@
   font-size: 16px;
 }
 
-.jp-LineOfSight-editor {
+.jp-3DTour-editor {
   width: 340px;
 }
 
-.jp-LineOfSight-editor label {
+.jp-3DTour-editor label {
   display: block;
   margin-bottom: 12px;
 }
 
-.jp-LineOfSight-editor :is(input, textarea) {
+.jp-3DTour-editor :is(input, textarea) {
   width: 100%;
   box-sizing: border-box;
   resize: vertical;
 }
 
-.jp-LineOfSight-panel :is(.jp-LineOfSight-more, .jp-LineOfSight-add) {
+.jp-3DTour-panel :is(.jp-3DTour-more, .jp-3DTour-add) {
   margin-top: 8px;
 }
 
-.jp-LineOfSight-panel label {
+.jp-3DTour-panel label {
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 4px 0;
 }
 
-.jp-LineOfSight-panel label input {
+.jp-3DTour-panel label input {
   margin: 0;
 }
 
-.jp-LineOfSight-panel .jp-LineOfSight-raise {
+.jp-3DTour-panel .jp-3DTour-raise {
   display: grid;
   grid-template-columns: 1fr auto;
 }
 
-.jp-LineOfSight-lift {
+.jp-3DTour-lift {
   font-variant-numeric: tabular-nums;
 }
 
-.jp-LineOfSight-slider {
+.jp-3DTour-slider {
   grid-column: 1 / -1;
   width: 100%;
 }
 
-.jp-LineOfSight-panel .jp-LineOfSight-goto {
+.jp-3DTour-panel .jp-3DTour-goto {
   flex: 1;
   text-transform: none;
 }
 
-.jp-LineOfSight-panel .jp-LineOfSight-people button {
+.jp-3DTour-panel .jp-3DTour-people button {
   width: 100%;
   display: flex;
   justify-content: space-between;
@@ -235,7 +235,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.jp-LineOfSight-people b::before {
+.jp-3DTour-people b::before {
   content: '';
   display: inline-block;
   width: 9px;
@@ -245,28 +245,28 @@
   background: rgb(251 188 4);
 }
 
-.jp-LineOfSight-panel .jp-LineOfSight-log {
+.jp-3DTour-panel .jp-3DTour-log {
   max-height: 200px;
   overflow-y: auto;
   overflow-wrap: anywhere;
 }
 
-.jp-LineOfSight-log li {
+.jp-3DTour-log li {
   padding: 3px 0;
 }
 
-.jp-LineOfSight-panel form {
+.jp-3DTour-panel form {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: 8px;
 }
 
-.jp-LineOfSight-text {
+.jp-3DTour-text {
   grid-column: 1 / -1;
 }
 
-.jp-LineOfSight-visitCard {
+.jp-3DTour-visitCard {
   position: absolute;
   z-index: 3;
   bottom: 34px;
@@ -283,14 +283,14 @@
   font: var(--jp-ui-font-size1) / 1.45 var(--jp-ui-font-family);
 }
 
-.jp-LineOfSight-looking .jp-LineOfSight-visitCard {
+.jp-3DTour-looking .jp-3DTour-visitCard {
   left: auto;
   right: 10px;
   translate: none;
   width: min(520px, calc(100% - 270px));
 }
 
-.jp-LineOfSight-credits {
+.jp-3DTour-credits {
   position: absolute;
   z-index: 2;
   right: 42px;
@@ -303,43 +303,43 @@
   font: 10px/1.5 var(--jp-ui-font-family);
 }
 
-.jp-LineOfSight-credits:hover {
+.jp-3DTour-credits:hover {
   background: #fff;
 }
 
-.jp-LineOfSight-credits a {
+.jp-3DTour-credits a {
   color: inherit;
 }
 
-.jp-LineOfSight-cardPhoto {
+.jp-3DTour-cardPhoto {
   flex: none;
   width: 150px;
   background: var(--jp-layout-color3) center / cover;
 }
 
 @container (width < 420px) {
-  .jp-LineOfSight-cardPhoto {
+  .jp-3DTour-cardPhoto {
     display: none;
   }
 }
 
-.jp-LineOfSight-cardBody {
+.jp-3DTour-cardBody {
   flex: 1;
   min-width: 0;
   padding: 12px 14px;
 }
 
-.jp-LineOfSight-cardBody h2 {
+.jp-3DTour-cardBody h2 {
   margin: 0 24px 0 0;
   font-size: var(--jp-ui-font-size3);
   font-weight: 600;
 }
 
-.jp-LineOfSight-cardBody small {
+.jp-3DTour-cardBody small {
   color: var(--jp-ui-font-color2);
 }
 
-.jp-LineOfSight-cardText {
+.jp-3DTour-cardText {
   display: -webkit-box;
   margin: 6px 0;
   overflow: hidden;
@@ -347,11 +347,11 @@
   -webkit-line-clamp: 4;
 }
 
-.jp-LineOfSight-cardBody a {
+.jp-3DTour-cardBody a {
   color: var(--jp-content-link-color);
 }
 
-.jp-LineOfSight-cardActions {
+.jp-3DTour-cardActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -360,14 +360,14 @@
   margin-top: 10px;
 }
 
-.jp-LineOfSight-steps {
+.jp-3DTour-steps {
   display: flex;
   align-items: center;
   gap: 6px;
   font-variant-numeric: tabular-nums;
 }
 
-.jp-LineOfSight-visitCard .jp-LineOfSight-close {
+.jp-3DTour-visitCard .jp-3DTour-close {
   position: absolute;
   top: 6px;
   right: 6px;
@@ -377,56 +377,56 @@
   font-size: 20px;
 }
 
-.jp-mod-loading .jp-LineOfSight-height::after {
+.jp-mod-loading .jp-3DTour-height::after {
   content: ' Loading the terrain…';
 }
 
-.jp-mod-offline .jp-LineOfSight-height::after {
+.jp-mod-offline .jp-3DTour-height::after {
   content: ' Offline, reconnecting…';
 }
 
-.jp-LineOfSight-looking > .maplibregl-canvas-container {
+.jp-3DTour-looking > .maplibregl-canvas-container {
   cursor: grab;
   touch-action: none;
 }
 
-.jp-LineOfSight-pin {
+.jp-3DTour-pin {
   position: absolute;
   top: 0;
   left: 0;
   font: 14px/1.3 var(--jp-ui-font-family);
 }
 
-.jp-LineOfSight-looking > .maplibregl-canvas-container > .jp-LineOfSight-me {
+.jp-3DTour-looking > .maplibregl-canvas-container > .jp-3DTour-me {
   display: none;
 }
 
-.jp-LineOfSight-light {
-  --jp-LineOfSight-color: 251 188 4;
+.jp-3DTour-light {
+  --jp-3DTour-color: 251 188 4;
   width: 20px;
   height: 20px;
   margin: -10px 0 0 -10px;
 }
 
-.jp-LineOfSight-light::after {
+.jp-3DTour-light::after {
   content: '';
   position: absolute;
   inset: 0;
   border: 3px solid #fff;
   border-radius: 50%;
   box-sizing: border-box;
-  background: rgb(var(--jp-LineOfSight-color));
+  background: rgb(var(--jp-3DTour-color));
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
 }
 
-.jp-LineOfSight-me {
-  --jp-LineOfSight-color: 66 133 244;
+.jp-3DTour-me {
+  --jp-3DTour-color: 66 133 244;
   z-index: 1;
   cursor: grab;
   touch-action: none;
 }
 
-.jp-LineOfSight-stem {
+.jp-3DTour-stem {
   position: absolute;
   z-index: -1;
   top: 50%;
@@ -438,41 +438,41 @@
   pointer-events: none;
 }
 
-.jp-LineOfSight-ground {
+.jp-3DTour-ground {
   position: absolute;
   z-index: -1;
   inset: -80px;
   pointer-events: none;
-  transform: rotateX(var(--jp-LineOfSight-tilt)) rotateZ(var(--jp-LineOfSight-north));
+  transform: rotateX(var(--jp-3DTour-tilt)) rotateZ(var(--jp-3DTour-north));
 }
 
-.jp-LineOfSight-ground::before {
+.jp-3DTour-ground::before {
   content: '';
   position: absolute;
   inset: 68px;
   border-radius: 50%;
-  background: rgb(var(--jp-LineOfSight-color) / 0.3);
+  background: rgb(var(--jp-3DTour-color) / 0.3);
 }
 
-.jp-LineOfSight-cone {
+.jp-3DTour-cone {
   height: 100%;
   clip-path: polygon(50% 50%, 0 5%, 0 0, 100% 0, 100% 5%);
   background: radial-gradient(
     closest-side,
-    rgb(var(--jp-LineOfSight-color) / 0.85) 15%,
-    rgb(var(--jp-LineOfSight-color) / 0.5) 60%,
+    rgb(var(--jp-3DTour-color) / 0.85) 15%,
+    rgb(var(--jp-3DTour-color) / 0.5) 60%,
     transparent
   );
   mask: conic-gradient(from -38deg, transparent, #000 10deg 66deg, transparent 76deg);
   transition: rotate 0.1s linear;
 }
 
-.jp-LineOfSight-me .jp-LineOfSight-cone {
+.jp-3DTour-me .jp-3DTour-cone {
   transition: none;
   pointer-events: auto;
 }
 
-.jp-LineOfSight-inset {
+.jp-3DTour-inset {
   position: absolute;
   z-index: 1;
   bottom: 34px;
@@ -485,19 +485,19 @@
   box-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
 }
 
-.jp-LineOfSight-insetMap {
+.jp-3DTour-insetMap {
   height: 100%;
 }
 
-.jp-LineOfSight-inset .jp-LineOfSight-tag {
+.jp-3DTour-inset .jp-3DTour-tag {
   display: none;
 }
 
-.jp-LineOfSight-inset .jp-LineOfSight-ground {
+.jp-3DTour-inset .jp-3DTour-ground {
   scale: 0.8;
 }
 
-.jp-LineOfSight-inset button {
+.jp-3DTour-inset button {
   position: absolute;
   bottom: 6px;
   left: 6px;
@@ -513,8 +513,8 @@
   cursor: pointer;
 }
 
-.jp-LineOfSight-tag,
-.jp-LineOfSight-bubble {
+.jp-3DTour-tag,
+.jp-3DTour-bubble {
   position: absolute;
   width: max-content;
   max-width: 220px;
@@ -522,7 +522,7 @@
   border-radius: 6px;
 }
 
-.jp-LineOfSight-tag {
+.jp-3DTour-tag {
   top: 50%;
   left: 24px;
   translate: 0 -50%;
@@ -530,7 +530,7 @@
   background: rgb(31 38 73 / 0.85);
 }
 
-.jp-LineOfSight-bubble {
+.jp-3DTour-bubble {
   bottom: 28px;
   left: 50%;
   translate: -50% 0;
@@ -539,20 +539,20 @@
   overflow-wrap: anywhere;
 }
 
-.jp-LineOfSight-note {
+.jp-3DTour-note {
   width: 26px;
   height: 34px;
   margin: -34px 0 0 -13px;
   cursor: pointer;
 }
 
-.jp-LineOfSight-flag {
+.jp-3DTour-flag {
   position: absolute;
   inset: 0 0 0 12px;
   border-left: 2px solid #f7f1f6;
 }
 
-.jp-LineOfSight-flag::before {
+.jp-3DTour-flag::before {
   content: '';
   position: absolute;
   top: 0;
@@ -563,7 +563,7 @@
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
-.jp-LineOfSight-card {
+.jp-3DTour-card {
   display: none;
   position: absolute;
   bottom: 40px;
@@ -581,16 +581,16 @@
   z-index: 2;
 }
 
-.jp-mod-open .jp-LineOfSight-card {
+.jp-mod-open .jp-3DTour-card {
   display: block;
 }
 
-.jp-LineOfSight-by {
+.jp-3DTour-by {
   margin-top: 6px;
   font-weight: 600;
 }
 
-.jp-LineOfSight-card button {
+.jp-3DTour-card button {
   margin-top: 6px;
   padding: 0;
   border: 0;
@@ -602,20 +602,20 @@
 }
 
 @media (width < 760px) {
-  .jp-LineOfSight-credits {
+  .jp-3DTour-credits {
     max-width: calc(100% - 50px);
     font-size: 8px;
   }
 
-  .jp-LineOfSight-visitCard {
+  .jp-3DTour-visitCard {
     bottom: 48px;
   }
 
-  .jp-LineOfSight-inset {
+  .jp-3DTour-inset {
     display: none;
   }
 
-  .jp-LineOfSight-looking .jp-LineOfSight-visitCard {
+  .jp-3DTour-looking .jp-3DTour-visitCard {
     width: calc(100% - 20px);
   }
 }

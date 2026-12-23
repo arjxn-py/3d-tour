@@ -288,7 +288,7 @@ export class Scene {
       return;
     }
     const node = pin.element;
-    node.querySelector('.jp-LineOfSight-bubble')?.remove();
+    node.querySelector('.jp-3DTour-bubble')?.remove();
     const bubble = element('bubble', text);
     node.append(bubble);
     setTimeout(() => bubble.remove(), 7000);
@@ -419,7 +419,7 @@ export class Scene {
     handlers.forEach(handler => (looking ? handler.disable() : handler.enable()));
     this.map.setMaxPitch(looking ? 179 : this.maxPitch);
     this.map.setVerticalFieldOfView(this.fieldOfView);
-    this.map.getContainer().classList.toggle('jp-LineOfSight-looking', looking);
+    this.map.getContainer().classList.toggle('jp-3DTour-looking', looking);
     if (looking) {
       this.map.getCanvas().focus();
     }
@@ -557,7 +557,7 @@ export class Scene {
 
   private turnWithCone(): void {
     const { me } = this.people;
-    const cone = me.element.querySelector<HTMLElement>('.jp-LineOfSight-cone')!;
+    const cone = me.element.querySelector<HTMLElement>('.jp-3DTour-cone')!;
     const angle = ({ clientX, clientY }: PointerEvent) => {
       const { x, y, width, height } = me.element.getBoundingClientRect();
       const ahead = (y + height / 2 - clientY) / Math.cos((this.people.tilt * Math.PI) / 180);

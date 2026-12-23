@@ -57,7 +57,7 @@ async function load(url: URL): Promise<Model> {
 
 export class Models {
   readonly layer: CustomLayerInterface = {
-    id: 'line-of-sight-models',
+    id: '3d-tour-models',
     type: 'custom',
     renderingMode: '3d',
     onAdd: (map, gl) => {

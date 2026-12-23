@@ -1,7 +1,7 @@
 {
   "ServerApp": {
     "jpserver_extensions": {
-      "jupytergis_line_of_sight": true
+      "jupytergis_3d_tour": true
     }
   }
 }

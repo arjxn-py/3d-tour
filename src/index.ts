@@ -12,14 +12,14 @@ import { ISettingRegistry } from '@jupyterlab/settingregistry';
 import { CommandToolbarButton } from '@jupyterlab/ui-components';
 import type { Map as MapLibre } from 'maplibre-gl';
 
-import type { LineOfSight } from './lineOfSight';
+import type { Tour3D } from './tour3d';
 import { KEY, isTour } from './places';
 import type { Imagery } from './scenery';
 import { Sidebar, icon } from './sidebar';
 
-const PLUGIN = 'jupytergis-line-of-sight:plugin';
-const TOGGLE = 'jupytergis-line-of-sight:toggle';
-const CREATE = 'jupytergis-line-of-sight:create';
+const PLUGIN = 'jupytergis-3d-tour:plugin';
+const TOGGLE = 'jupytergis-3d-tour:toggle';
+const CREATE = 'jupytergis-3d-tour:create';
 const PANELS = 'jupytergis:togglePanel';
 const SEARCH = 'jupytergis:togglePlaceSearch';
 const PATIENCE = 20_000;
@@ -96,7 +96,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
     const { commands, serviceManager, shell } = app;
     const { contents } = serviceManager;
     const sidebar = new Sidebar(shell, tracker);
-    const running = new Map<IJupyterGISModel, LineOfSight>();
+    const running = new Map<IJupyterGISModel, Tour3D>();
     const starting = new Set<IJupyterGISModel>();
     const refresh = () => commands.notifyCommandChanged(TOGGLE);
     const current = () => tracker.currentWidget?.model;
@@ -119,8 +119,8 @@ const plugin: JupyterFrontEndPlugin<void> = {
 
     const start = async (widget: IJupyterGISWidget, resume: boolean): Promise<void> => {
       const { model } = widget;
-      const [{ LineOfSight }, map, custom] = await Promise.all([
-        import('./lineOfSight'),
+      const [{ Tour3D }, map, custom] = await Promise.all([
+        import('./tour3d'),
         waitFor(widget, isLoaded),
         loadedSettings
       ]);
@@ -130,7 +130,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
         });
         return;
       }
-      const started = new LineOfSight({
+      const started = new Tour3D({
         map,
         model,
         path: contents.localPath(model.filePath),
@@ -190,9 +190,9 @@ const plugin: JupyterFrontEndPlugin<void> = {
       isToggled: () => !!current() && running.has(current()!),
       execute: async () => {
         const widget = tracker.currentWidget;
-        const lineOfSight = widget && running.get(widget.model);
-        if (lineOfSight) {
-          lineOfSight.stop();
+        const tour3d = widget && running.get(widget.model);
+        if (tour3d) {
+          tour3d.stop();
         } else if (widget) {
           await open(widget);
         }
@@ -227,7 +227,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
     tracker.widgetAdded.connect((_, widget) => {
       widget.model.sharedOptionsChanged.connect(refresh);
       const button = new CommandToolbarButton({ commands, id: TOGGLE, label: '3D Tour' });
-      widget.toolbar.insertBefore('separator2', 'lineOfSight', button);
+      widget.toolbar.insertBefore('separator2', 'tour3d', button);
     });
   }
 };
