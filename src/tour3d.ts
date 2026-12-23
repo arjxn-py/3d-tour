@@ -116,16 +116,21 @@ export class Tour3D {
       lookAt: id => this.scene.look(this.people.find(person => person.id === id)),
       visit: stop => this.visit(stop),
       goTo: destination => {
-        this.tour.close();
+        this.tour.end();
         this.scene.travel(destination, destination.zoom);
         void this.standAt(destination, destination.name);
       },
       search,
       tour: highlights => {
-        const mine = savedPlaces(this.model);
+        if (this.tour.isPaused) {
+          this.tour.resume();
+          return;
+        }
+        const mine = this.saved();
         const centre = this.map.getCenter().wrap();
         const isHere = mine.some(stop => groundDistance(centre, stop) < RANGE);
-        this.tour.open(mine.length > 1 && (isHere || highlights.length < 2) ? mine : highlights);
+        const isMine = mine.length > 1 && (isHere || highlights.length < 2);
+        this.tour.open(isMine ? this.saved : () => highlights);
       },
       save: stop => this.toggleSaved(stop),
       editPlace: stop => void this.editPlace(stop),
@@ -144,7 +149,7 @@ export class Tour3D {
       canStand: () => model.currentMode === 'panning',
       isGlobe: () => model.getUIState().mapView === 'globe',
       stand: (target, name = null, climb) => {
-        this.tour.close();
+        this.tour.pause();
         void this.standAt(target, name, climb);
       },
       open: (place, name) => void this.openAt(place, name),
@@ -165,13 +170,13 @@ export class Tour3D {
     });
     this.tour = new Tour(map.getContainer(), {
       opened: () => {
-        this.panel.touring = true;
+        this.panel.showTour(true, false);
         touring();
       },
       visit: stop => this.scene.visit(stop),
       look: stop => this.lookFrom(stop),
       closed: () => {
-        this.panel.touring = false;
+        this.panel.showTour(false, this.tour.isPaused);
         void this.findHighlights();
       }
     });
@@ -271,16 +276,15 @@ export class Tour3D {
     if (this.scene.isLooking && this.inSight[seen]) {
       this.scene.look(stop);
     } else {
-      const mine = savedPlaces(this.model);
-      const index = mine.findIndex(place => isSame(place, stop));
-      this.tour.open(index < 0 ? [stop] : mine, Math.max(0, index));
+      const index = this.saved().findIndex(place => isSame(place, stop));
+      this.tour.open(index < 0 ? () => [stop] : this.saved, Math.max(0, index));
     }
   }
 
   private async openAt(place: Place, name: string): Promise<void> {
     const near = await highlightsAround(place, SAME_SPOT);
     const stop = near.find(highlight => highlight.name === name) ?? near[0];
-    this.tour.open([stop ?? { ...place, name, kind: 'Monument' }]);
+    this.tour.open(() => [stop ?? { ...place, name, kind: 'Monument' }]);
   }
 
   private async findHighlights(): Promise<void> {
@@ -321,6 +325,8 @@ export class Tour3D {
       tooFar
     );
   }
+
+  private readonly saved = (): Stop[] => savedPlaces(this.model);
 
   private showSaved(): void {
     this.panel.showPlaces(savedPlaces(this.model));
