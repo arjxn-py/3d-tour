@@ -18,24 +18,26 @@ In 1658 the emperor who built the Taj Mahal was locked up in Agra Fort. What cou
 
 <p align="center"><img src="docs/tour.webp" width="860" alt="The tour of Agra, with the list of places on the left and a card about the Taj Mahal"></p>
 
-<p align="center"><img src="docs/together.webp" width="860" alt="From the Arc de Triomphe, User 10 sees User 9 standing on top of the Eiffel Tower and says hello"></p>
+<p align="center"><img src="docs/together.webp" width="860" alt="From the Arc de Triomphe, User 3 sees User 2 standing on top of the Eiffel Tower and says hello"></p>
 
 ## Why you can’t see Everest from Base Camp
 
 <p align="center"><img src="docs/how-it-works.svg" width="860" alt="From Base Camp the line to the summit of Everest hits a ridge. From Kala Patthar it is clear."></p>
 
-3D Tour draws a line from your eyes to every place nearby, and checks it against the land, the buildings and the curve of the Earth. This picture is made from the same data. Open [`examples/everest.jGIS`](examples/everest.jGIS) and try both spots.
+3D Tour draws a line from your eyes to every place nearby, and checks it against the land, the buildings and the curve of the Earth. This picture is made from the same data, so its heights can differ a little from the official ones. Open [`examples/everest.jGIS`](examples/everest.jGIS) and try both spots.
 
 ## Install
 
-3D Tour is not on PyPI yet, so install it from a copy of this repository. You need Python 3.12 or newer, [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io/installation).
+3D Tour is not on PyPI yet, so install it from this repository. You need Python 3.12 or newer, [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io/installation).
 
 ```bash
-pip install jupyterlab .
+git clone https://github.com/arjxn-py/jupytergis-3d-tour.git
+cd jupytergis-3d-tour
+pip install .
 jupyter lab
 ```
 
-This installs JupyterGIS too.
+This installs JupyterLab and JupyterGIS too.
 
 ## Use it
 
