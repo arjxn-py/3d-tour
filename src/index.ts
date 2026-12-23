@@ -9,9 +9,10 @@ import { ILabShell, type JupyterFrontEnd, type JupyterFrontEndPlugin } from '@ju
 import { Dialog, ICommandPalette, Notification, showDialog } from '@jupyterlab/apputils';
 import { ILauncher } from '@jupyterlab/launcher';
 import { ISettingRegistry } from '@jupyterlab/settingregistry';
-import { CommandToolbarButton } from '@jupyterlab/ui-components';
+import { CommandToolbarButton, LabIcon } from '@jupyterlab/ui-components';
 import type { Map as MapLibre } from 'maplibre-gl';
 
+import logo from '../docs/logo.svg';
 import type { Tour3D } from './tour3d';
 import { KEY, isTour } from './places';
 import type { Imagery } from './scenery';
@@ -24,6 +25,13 @@ const PANELS = 'jupytergis:togglePanel';
 const SEARCH = 'jupytergis:togglePlaceSearch';
 const PATIENCE = 20_000;
 const NARROW = 760;
+
+const logoIcon = new LabIcon({
+  name: 'jupytergis-3d-tour:logo',
+  svgstr: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+    <image width="512" height="512" href="data:image/svg+xml;base64,${btoa(logo)}" />
+  </svg>`
+});
 
 const IMAGERY: Imagery = {
   url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false',
@@ -202,7 +210,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
     commands.addCommand(CREATE, {
       label: args => (args.isPalette ? 'New 3D Tour' : '3D Tour'),
       caption: 'Tour famous places in 3D',
-      icon,
+      icon: logoIcon,
       execute: async ({ cwd }) => {
         const { path } = await contents.newUntitled({
           path: (cwd as string) ?? '',
