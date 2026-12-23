@@ -2,6 +2,7 @@
 <h1 align="center">3D Tour</h1>
 <p align="center"><b>Stand anywhere on Earth and see what you would see.</b></p>
 <p align="center">A free, open source extension for <a href="https://jupyter.org">JupyterLab</a> and <a href="https://github.com/geojupyter/jupytergis">JupyterGIS</a>.</p>
+<p align="center"><b><a href="https://arjxn-py.github.io/3d-tour/lab/index.html?path=agra.jGIS">Try it in your browser</a></b>, nothing to install.</p>
 
 <p align="center"><img src="docs/hero.webp" width="860" alt="From the roof of Agra Fort, the view zooms in on the Taj Mahal, two kilometres away"></p>
 
@@ -24,15 +25,15 @@ In 1658 the emperor who built the Taj Mahal was locked up in Agra Fort. What cou
 
 <p align="center"><img src="docs/how-it-works.svg" width="860" alt="From Base Camp the line to the summit of Everest hits a ridge. From Kala Patthar it is clear."></p>
 
-3D Tour draws a line from your eyes to every place nearby, and checks it against the land, the buildings and the curve of the Earth. This picture is made from the same data, so its heights can differ a little from the official ones. Open [`examples/everest.jGIS`](examples/everest.jGIS) and try both spots.
+3D Tour draws a line from your eyes to every place nearby, and checks it against the land, the buildings and the curve of the Earth. This picture is made from the same data, so its heights can differ a little from the official ones. [Try both spots yourself](https://arjxn-py.github.io/3d-tour/lab/index.html?path=everest.jGIS).
 
 ## Install
 
 3D Tour is not on PyPI yet, so install it from this repository. You need Python 3.12 or newer, [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io/installation).
 
 ```bash
-git clone https://github.com/arjxn-py/jupytergis-3d-tour.git
-cd jupytergis-3d-tour
+git clone https://github.com/arjxn-py/3d-tour.git
+cd 3d-tour
 pip install .
 jupyter lab
 ```
@@ -57,7 +58,7 @@ Three tours are ready to open in [`examples`](examples): [Agra](examples/agra.jG
 - Trees are not part of the data, so a real view can be more blocked than the one you see here.
 - You can stand anywhere between 72° north and 72° south. What is in sight is worked out up to 30 km away.
 - The texts are in English.
-- It also runs in JupyterLite, without a server. There you are on your own, and places you save are lost when you reopen the map.
+- In the browser version you are on your own, and your places are gone when you close the page. Install 3D Tour to keep them and to meet other people.
 
 ## Where the data comes from
 

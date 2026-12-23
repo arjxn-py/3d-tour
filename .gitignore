@@ -9,3 +9,5 @@ __pycache__/
 ui-tests/node_modules/
 ui-tests/test-results/
 .pytest_cache/
+dist/
+lite/.jupyterlite.doit.db
