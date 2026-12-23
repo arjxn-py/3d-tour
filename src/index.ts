@@ -5,7 +5,7 @@ import {
   type IJupyterGISTracker,
   type IJupyterGISWidget
 } from '@jupytergis/schema';
-import { ILabShell, type JupyterFrontEnd, type JupyterFrontEndPlugin } from '@jupyterlab/application';
+import { ILabShell, IRouter, type JupyterFrontEnd, type JupyterFrontEndPlugin } from '@jupyterlab/application';
 import { Dialog, ICommandPalette, Notification, showDialog } from '@jupyterlab/apputils';
 import { ILauncher } from '@jupyterlab/launcher';
 import { ISettingRegistry } from '@jupyterlab/settingregistry';
@@ -89,14 +89,15 @@ const plugin: JupyterFrontEndPlugin<void> = {
   description: 'Tour famous places in 3D, and meet the people you can see across the terrain.',
   autoStart: true,
   requires: [IJupyterGISDocTracker],
-  optional: [ILauncher, ICommandPalette, ISettingRegistry, ILabShell],
+  optional: [ILauncher, ICommandPalette, ISettingRegistry, ILabShell, IRouter],
   activate: (
     app: JupyterFrontEnd,
     tracker: IJupyterGISTracker,
     launcher: ILauncher | null,
     palette: ICommandPalette | null,
     settings: ISettingRegistry | null,
-    labShell: ILabShell | null
+    labShell: ILabShell | null,
+    router: IRouter | null
   ): void => {
     // JupyterGIS only lists its maps here when this object exists.
     window.jupytergisMaps ??= {};
@@ -189,6 +190,16 @@ const plugin: JupyterFrontEndPlugin<void> = {
       }
     };
 
+    // JupyterLite drops the file from the address once it is open.
+    const keepAddress = () => {
+      const model = current();
+      if (model && document.querySelector('[data-jupyter-lite-root]')) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('path', contents.localPath(model.filePath));
+        window.history.replaceState(null, '', url);
+      }
+    };
+
     commands.addCommand(TOGGLE, {
       label: '3D Tour',
       icon,
@@ -232,6 +243,8 @@ const plugin: JupyterFrontEndPlugin<void> = {
 
     tracker.currentChanged.connect(refresh);
     tracker.currentChanged.connect(resume);
+    tracker.currentChanged.connect(keepAddress);
+    router?.routed.connect(keepAddress);
     tracker.widgetAdded.connect((_, widget) => {
       widget.model.sharedOptionsChanged.connect(refresh);
       const button = new CommandToolbarButton({ commands, id: TOGGLE, label: '3D Tour' });

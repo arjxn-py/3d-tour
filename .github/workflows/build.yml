@@ -25,6 +25,7 @@ jobs:
           pip install jupyterlite-core jupyter_server "jupytergis-lite==0.19.*"
           pip install --no-deps ../dist/*.whl
           jupyter lite build --contents ../examples --output-dir dist
+          cp index.html dist/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: lite/dist
