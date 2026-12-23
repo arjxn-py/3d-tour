@@ -14,7 +14,7 @@ import type { Map as MapLibre } from 'maplibre-gl';
 
 import logo from '../docs/logo.svg';
 import type { Tour3D } from './tour3d';
-import { KEY, isTour } from './places';
+import { KEY, PARIS, isTour } from './places';
 import type { Imagery } from './scenery';
 import { Sidebar, icon } from './sidebar';
 
@@ -49,10 +49,10 @@ const NEW_MAP = {
   metadata: { [KEY]: '[]' },
   options: {
     mapAdapter: 'maplibre',
-    latitude: 48.8604,
-    longitude: 2.3125,
-    zoom: 14,
-    bearing: 0,
+    latitude: PARIS.lat,
+    longitude: PARIS.lng,
+    zoom: PARIS.zoom,
+    bearing: PARIS.bearing,
     pitch: 58,
     extent: null,
     projection: 'EPSG:3857'

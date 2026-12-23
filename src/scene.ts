@@ -359,13 +359,15 @@ export class Scene {
     });
   }
 
-  travel(place: Place, zoom = OVERVIEW.zoom): void {
+  travel(place: Place & { bearing?: number }, zoom = OVERVIEW.zoom): void {
     if (this.looking) {
       this.setLooking(false);
     }
     this.flight++;
     this.map.setCenterClampedToGround(true);
-    this.map.jumpTo({ center: place, zoom, pitch: OVERVIEW.pitch });
+    const { bearing = this.map.getBearing() } = place;
+    this.map.jumpTo({ center: place, zoom, bearing, pitch: OVERVIEW.pitch });
+    this.turn(bearing, LEVEL);
   }
 
   visit(stop: Stop): void {

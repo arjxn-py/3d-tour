@@ -10,10 +10,10 @@
   },
   "options": {
     "mapAdapter": "maplibre",
-    "latitude": 27.996,
-    "longitude": 86.88,
-    "zoom": 12.2,
-    "bearing": 60,
+    "latitude": 27.9957,
+    "longitude": 86.8286,
+    "zoom": 11.8,
+    "bearing": 95,
     "pitch": 58,
     "extent": null,
     "projection": "EPSG:3857"
