@@ -15,7 +15,6 @@ import {
 import { covers } from './buildings';
 import { zoomFor, type Climb, type Stop } from './highlights';
 import type { Footing, LightResult } from './light.worker';
-import { showCredits } from './credits';
 import { Inset } from './inset';
 import { Models } from './models';
 import { People } from './people';
@@ -109,7 +108,6 @@ export class Scene {
   private dragging = false;
   private flight = 0;
   private inset?: Inset;
-  private readonly hideCredits: () => void;
   private inSight: Person[] = [];
   private lit?: Lit;
   private heading: { bearing: number; pitch: number };
@@ -128,7 +126,6 @@ export class Scene {
       canRaise: events.canStand,
       isGlobe: events.isGlobe
     });
-    this.hideCredits = showCredits(map);
     showLight(map, false);
     this.people = new People(this.view, place, this.heading.bearing, this.isBehind);
     this.people.me.onDrag({
@@ -197,7 +194,6 @@ export class Scene {
     this.disposed.abort();
     this.listeners.forEach(listener => listener.unsubscribe());
     this.inset?.dispose();
-    this.hideCredits();
     this.people.dispose();
     this.notes.forEach(pin => pin.remove());
   }
