@@ -20,6 +20,7 @@ export class Jupyter {
   private readonly shell: ILabShell;
   private readonly state: IStateDB;
   private readonly toggled: (isHidden: boolean) => void;
+  readonly ready: Promise<void>;
   private widget: IJupyterGISWidget | null = null;
   private mode: ILabShell['mode'];
   private bars: Widget[] = [];
@@ -36,12 +37,13 @@ export class Jupyter {
     this.state = state;
     this.toggled = toggled;
     this.mode = shell.mode;
-    shell.currentChanged.connect(() => {
+    const leave = () => {
       if (this.widget && this.widget !== shell.currentWidget) {
         this.show();
       }
-    });
-    void this.repair();
+    };
+    shell.currentChanged.connect(() => requestAnimationFrame(leave));
+    this.ready = this.repair();
   }
 
   get isHidden(): boolean {
@@ -49,6 +51,7 @@ export class Jupyter {
   }
 
   hide(widget: IJupyterGISWidget): void {
+    this.show();
     const { commands, shell } = this;
     // The mode also goes into the address, where a reload or a shared link would keep it.
     const address = window.location.href;

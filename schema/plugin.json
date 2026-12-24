@@ -5,6 +5,12 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
+    "hideJupyter": {
+      "title": "Hide Jupyter when a tour opens",
+      "description": "The Show Jupyter and Hide Jupyter button on the map changes this too. A map with layers of its own always opens with Jupyter around it.",
+      "type": "boolean",
+      "default": true
+    },
     "imagery": {
       "title": "Satellite photos",
       "description": "Where the satellite photos come from. Use {z}, {x} and {y} in the address, and add your key to it if your provider needs one. Leave this empty to use Esri World Imagery.",
