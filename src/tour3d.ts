@@ -28,6 +28,7 @@ const CLOSE_ZOOM = 8;
 const RESUME_ZOOM = 14;
 const SETTLE = 400;
 const NEAREST = 4000;
+const WIDER = 4;
 const FARTHEST = 200_000;
 const MANY = 40;
 const SAME_SPOT = 150;
@@ -82,7 +83,7 @@ export class Tour3D {
   private asked: Asked | null = null;
   private answering: Asked;
   private highlights: Highlight[] = [];
-  private inSight: (Spot | undefined)[] = [];
+  private inSight = new Map<string, Spot>();
   private area?: { centre: Place; radius: number };
   private arriving = false;
   private lookNext = false;
@@ -331,11 +332,12 @@ export class Tour3D {
   }
 
   private async findHighlights(): Promise<void> {
-    if (this.tour.isOpen || this.scene.isLooking) {
+    const { isLooking } = this.scene;
+    if (this.tour.isOpen && !isLooking) {
       return;
     }
     const zoom = this.map.getZoom();
-    const centre = this.map.getCenter().wrap();
+    const centre = isLooking ? this.place : this.map.getCenter().wrap();
     const metres = metresPerPixel(centre.lat) * 2 ** (ZOOM - zoom);
     const { clientWidth, clientHeight } = this.map.getContainer();
     const radius = Math.max(NEAREST, clientWidth * metres, clientHeight * metres);
@@ -345,15 +347,15 @@ export class Tour3D {
       this.listHighlights(true);
       return;
     }
-    if (!this.scene.isInPicture(this.place)) {
+    if (!isLooking && !this.scene.isInPicture(this.place)) {
       void this.standAt(centre, null, 'roof');
     }
     const { area } = this;
     if (area && radius * 6 > area.radius && groundDistance(area.centre, centre) + radius < area.radius * 1.2) {
       return;
     }
-    this.area = { centre, radius };
-    const found = await highlightsAround(centre, radius);
+    this.area = { centre, radius: isLooking ? radius * WIDER : radius };
+    const found = await highlightsAround(centre, this.area.radius);
     if (this.area.centre === centre) {
       this.highlights = found.slice(0, MANY);
       this.listHighlights();
@@ -367,10 +369,13 @@ export class Tour3D {
   private listHighlights(tooFar = false): void {
     this.scene.showHighlights(this.highlights);
     this.scene.showSeen(
-      this.highlights.flatMap((stop, i) => (this.inSight[i] ? [{ ...stop, ...this.inSight[i] }] : []))
+      this.highlights.flatMap(stop => {
+        const spot = this.inSight.get(stop.title);
+        return spot ? [{ ...stop, ...spot }] : [];
+      })
     );
     this.tray.showHighlights(
-      this.highlights.map((highlight, i) => ({ ...highlight, inSight: !!this.inSight[i] })),
+      this.highlights.map(stop => ({ ...stop, inSight: this.inSight.has(stop.title) })),
       tooFar
     );
     this.showTourButton();
@@ -435,10 +440,7 @@ export class Tour3D {
       this.working = true;
       clearTimeout(this.slow);
       this.slow = window.setTimeout(() => (this.tray.loading = true), SLOW);
-      const targets = this.highlights.map(stop => {
-        const { name, lng, lat } = stop;
-        return { name, lng, lat, climb: climbFor(stop) };
-      });
+      const targets = this.highlights.map(stop => ({ ...stop, climb: climbFor(stop) }));
       const { name: _, ...asked } = this.asked;
       this.answering = this.asked;
       const id = ++this.posted;
@@ -499,10 +501,8 @@ export class Tour3D {
     }
     this.standOn(result);
     this.scene.light(result);
-    if (result.inSight.length === this.highlights.length) {
-      this.inSight = result.inSight;
-      this.listHighlights();
-    }
+    this.inSight = result.inSight;
+    this.listHighlights();
   }
 
   private stand(): void {
