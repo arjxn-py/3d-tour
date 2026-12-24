@@ -9,10 +9,12 @@ import { ILabShell, IRouter, type JupyterFrontEnd, type JupyterFrontEndPlugin } 
 import { Dialog, ICommandPalette, Notification, showDialog } from '@jupyterlab/apputils';
 import { ILauncher } from '@jupyterlab/launcher';
 import { ISettingRegistry } from '@jupyterlab/settingregistry';
+import { IStateDB } from '@jupyterlab/statedb';
 import { CommandToolbarButton, LabIcon } from '@jupyterlab/ui-components';
 import type { Map as MapLibre } from 'maplibre-gl';
 
 import logo from '../docs/logo.svg';
+import { Jupyter } from './jupyter';
 import type { Tour3D } from './tour3d';
 import { KEY, PARIS, isTour } from './places';
 import type { Imagery } from './scenery';
@@ -88,7 +90,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
   description: 'Tour famous places in 3D, and meet the people you can see across the terrain.',
   autoStart: true,
   requires: [IJupyterGISDocTracker],
-  optional: [ILauncher, ICommandPalette, ISettingRegistry, ILabShell, IRouter],
+  optional: [ILauncher, ICommandPalette, ISettingRegistry, ILabShell, IRouter, IStateDB],
   activate: (
     app: JupyterFrontEnd,
     tracker: IJupyterGISTracker,
@@ -96,7 +98,8 @@ const plugin: JupyterFrontEndPlugin<void> = {
     palette: ICommandPalette | null,
     settings: ISettingRegistry | null,
     labShell: ILabShell | null,
-    router: IRouter | null
+    router: IRouter | null,
+    state: IStateDB | null
   ): void => {
     // JupyterGIS only lists its maps here when this object exists.
     window.jupytergisMaps ??= {};
@@ -112,6 +115,13 @@ const plugin: JupyterFrontEndPlugin<void> = {
     const loadedSettings = settings?.load(PLUGIN).catch(error => {
       console.error('The 3D Tour settings did not load.', error);
     });
+
+    const jupyter =
+      labShell &&
+      state &&
+      new Jupyter(commands, labShell, state, isHidden => {
+        running.forEach(({ menus }) => menus.showJupyter(isHidden));
+      });
 
     const makeRoom = () => {
       if (matchMedia(SMALL_SCREEN).matches) {
@@ -151,8 +161,10 @@ const plugin: JupyterFrontEndPlugin<void> = {
         serverSettings: serviceManager.serverSettings,
         imagery: { ...IMAGERY, ...(custom?.get('imagery').composite as Partial<Imagery>) },
         resume,
+        toggleJupyter: jupyter ? () => (jupyter.isHidden ? jupyter.show() : jupyter.hide(widget)) : undefined,
         touring: makeRoom,
         stopped: () => {
+          jupyter?.show();
           running.delete(model);
           sidebar.remove(model);
           refresh();

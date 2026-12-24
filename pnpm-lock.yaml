@@ -29,6 +29,9 @@ importers:
       '@jupyterlab/settingregistry':
         specifier: ^4.6
         version: 4.7.0(react@18.3.1)
+      '@jupyterlab/statedb':
+        specifier: ^4.6
+        version: 4.7.0
       '@jupyterlab/ui-components':
         specifier: ^4.6
         version: 4.7.0(react@18.3.1)

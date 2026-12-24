@@ -46,6 +46,7 @@ This installs JupyterLab and JupyterGIS too.
 2. Click **Paris** at the top left to pick another city or mountain, or to search for a place.
 3. Press **Take the tour**, or click a photo.
 4. Press **Stand here**. Press Esc to go back to the map.
+5. Press **Hide Jupyter** at the top right to give the map the whole window. **Show Jupyter** brings everything back.
 
 Already have a JupyterGIS map? Open it and press **3D Tour** in its toolbar. Your layers stay as they are.
 
