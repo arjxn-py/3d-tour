@@ -62,7 +62,7 @@ const SEE_THROUGH = 0.6;
 const OSM_ATTRIBUTION =
   '<a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const IMAGERY_TILE = 256;
-const STONE = '#ddd6c9';
+const STONE = '#aaa396';
 const COLOURFUL = 0.35;
 const EMPTY = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const NAME: ExpressionSpecification = [
