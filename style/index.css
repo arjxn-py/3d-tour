@@ -32,7 +32,7 @@
   min-width: 0;
   padding: 6px 10px;
   border: var(--jp-border-width) solid var(--jp-border-color1);
-  border-radius: var(--jp-border-radius);
+  border-radius: 8px;
   color: var(--jp-ui-font-color1);
   background: var(--jp-layout-color1);
   font: inherit;
@@ -247,7 +247,6 @@
   flex: none;
   height: 34px;
   border: 0;
-  border-radius: 8px;
   box-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
 }
 
@@ -299,7 +298,6 @@
 .jp-Jupytour-news button {
   overflow-wrap: anywhere;
   border: 0;
-  border-radius: 8px;
   box-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
   text-align: left;
 }
@@ -353,7 +351,7 @@
   gap: 8px;
   padding: 0 10px;
   border: var(--jp-border-width) solid var(--jp-border-color1);
-  border-radius: var(--jp-border-radius);
+  border-radius: 8px;
 }
 
 .jp-Jupytour-search:focus-within {
@@ -487,7 +485,7 @@
 .jp-Jupytour-tabs {
   display: flex;
   padding: 2px;
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--jp-layout-color2);
 }
 
@@ -495,6 +493,7 @@
   flex: 1 0 auto;
   padding: 4px 6px;
   border: 0;
+  border-radius: 6px;
   background: none;
   color: var(--jp-ui-font-color2);
 }
@@ -1013,9 +1012,12 @@
   padding: 0;
   overflow: hidden;
   border: 2px solid #000;
-  border-radius: 10px;
   box-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
   cursor: pointer;
+}
+
+.jp-Jupytour-looking :is(.jp-Jupytour-inset, .jp-Jupytour-sign) {
+  border-radius: 8px;
 }
 
 .jp-Jupytour-insetMap {
@@ -1062,7 +1064,6 @@
   left: 0;
   padding: 3px 9px;
   border: 0;
-  border-radius: 6px;
   color: #f7f1f6;
   background: rgb(31 38 73 / 0.85);
   font: 13px/18px var(--jp-ui-font-family);
@@ -1099,7 +1100,7 @@
   width: max-content;
   max-width: 220px;
   padding: 3px 9px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 .jp-Jupytour-tag {
@@ -1151,7 +1152,7 @@
   translate: -50% 0;
   width: 220px;
   padding: 12px 14px;
-  border-radius: 6px;
+  border-radius: 8px;
   color: #1f2649;
   background: #f7f1f6;
   overflow-wrap: anywhere;
