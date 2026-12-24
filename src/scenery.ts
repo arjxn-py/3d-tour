@@ -53,6 +53,9 @@ const FLAT_ZOOM = 8;
 // JupyterGIS keeps raster tiles at one zoom level, which asks for 100,000 of them when looking at the horizon.
 const ZOOM_LEVELS_ON_SCREEN = 9;
 
+// MapLibre skips a tile when you look up from above its highest point, which is averaged away in less detailed tiles.
+const LOWEST_DETAIL = 5;
+
 // On the map, the light on the ground shows through the buildings.
 const SEE_THROUGH = 0.6;
 
@@ -267,7 +270,7 @@ export function addScenery(
   };
 
   map.setGlyphs('https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf');
-  map.addSource(GROUND, dem);
+  map.addSource(GROUND, { ...dem, minzoom: LOWEST_DETAIL });
   map.addSource(SHADE, dem);
   for (const id of [NEAR, FAR]) {
     map.addSource(id, {
