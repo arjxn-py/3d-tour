@@ -296,6 +296,7 @@ export class Jupytour {
     this.empty = 'loading';
     this.highlights = [];
     this.listHighlights();
+    void highlightsAt(destination);
     this.scene.travel({ bearing: 0, ...destination }, destination.zoom);
     void this.standAt(destination, destination.name);
   }
