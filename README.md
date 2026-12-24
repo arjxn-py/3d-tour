@@ -4,7 +4,7 @@
 <p align="center">A free, open source extension for <a href="https://jupyter.org">JupyterLab</a> and <a href="https://github.com/geojupyter/jupytergis">JupyterGIS</a>.</p>
 <p align="center"><b><a href="https://arjxn-py.github.io/jupytour/lab/index.html?path=agra.jGIS">Try it in your browser</a></b>, nothing to install.</p>
 
-<p align="center"><img src="docs/hero.webp" width="860" alt="From the roof of Agra Fort, the view zooms in on the Taj Mahal, two kilometres away"></p>
+<p align="center"><img src="docs/hero.webp" width="860" alt="A click on Stand here at Agra Fort opens the view from there, and it zooms in on the Taj Mahal, two kilometres away"></p>
 
 In 1658 the emperor who built the Taj Mahal was locked up in Agra Fort. What could he see from there? Pick the fort, press **Stand here**, and look: the Taj, 2 km away, across a bend in the river.
 
@@ -17,9 +17,9 @@ Jupytour turns a map into places you can stand in. It knows about 109,000 famous
 - **Make your own tour.** Star places or add any spot, write what visitors should know, and put the stops in order. The tour is saved inside the map file, so you can share it like any other file.
 - **Go together.** People on the same map see each other only when they really could, and can talk or leave notes.
 
-<p align="center"><img src="docs/tour.webp" width="860" alt="The tour of Agra, with the list of places on the left and a card about the Taj Mahal"></p>
+<p align="center"><img src="docs/tour.webp" width="860" alt="The tour of Agra, with a card about the Taj Mahal and photos of the three stops"></p>
 
-<p align="center"><img src="docs/together.webp" width="860" alt="From the Arc de Triomphe, User 3 sees User 2 standing on top of the Eiffel Tower and says hello"></p>
+<p align="center"><img src="docs/together.webp" width="860" alt="From the Arc de Triomphe, User 3 sees User 2 standing on top of the Eiffel Tower and saying hello"></p>
 
 ## Why you can’t see Everest from Base Camp
 
@@ -73,7 +73,7 @@ Three tours are ready to open in [`examples`](examples): [Agra](examples/agra.jG
 | Satellite photos | [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9), under [Esri’s terms](https://www.esri.com/en-us/legal/terms/full-master-agreement) |
 | Landmark models | [3D Model Repository](https://3dmr.eu), CC0 |
 
-Photos of places in the pictures on this page: [Taj Mahal](https://commons.wikimedia.org/wiki/File:Taj_Mahal_%28Edited%29.jpeg) by Yann, edited by Jim Carter (CC BY-SA 4.0); [Arc de Triomphe](https://commons.wikimedia.org/wiki/File:Arc_de_Triomphe_-_Ao%C3%BBt_2026.jpg) by ZeusUpsistos (CC BY-SA 4.0); [Agra Fort](https://commons.wikimedia.org/wiki/File:Agra_Fort_2.jpg) by Argha1812 (CC BY-SA 3.0); [Itmad Ud Daulah](https://commons.wikimedia.org/wiki/File:I%27tim%C4%81d-ud-Daulah,_Agra.jpg) by Muhammad Mahdi Karim (GFDL 1.2); [Jama Mosque](https://commons.wikimedia.org/wiki/File:Jami_Masjid_-Agra_-Uttar_Pradesh_-IMG_0282.jpg) by Anupam Mukherjee (CC BY-SA 4.0); [Moti Masjid](https://commons.wikimedia.org/wiki/File:Moti_Masjid,Agra.jpg) by Darshanadakane (CC BY-SA 3.0); [Nagina Masjid](https://commons.wikimedia.org/wiki/File:NaginaMasjid.jpg) by China Crisis (CC BY-SA 3.0); [Chini Ka Rauza](https://commons.wikimedia.org/wiki/File:Chini_ki_Rauza_4.jpg) by Rangan Datta Wiki (CC BY-SA 4.0); [Mehtab Bagh](https://commons.wikimedia.org/wiki/File:Mehtab_Bagh_facing_Taj_Mahal.JPG) by g.kaustav (CC BY-SA 3.0).
+Photos of places in the pictures on this page: [Taj Mahal](https://commons.wikimedia.org/wiki/File:Taj_Mahal_%28Edited%29.jpeg) by Yann, edited by Jim Carter (CC BY-SA 4.0); [Agra Fort](https://commons.wikimedia.org/wiki/File:Agra_Fort_2.jpg) by Argha1812 (CC BY-SA 3.0); [Mehtab Bagh](https://commons.wikimedia.org/wiki/File:Mehtab_Bagh_facing_Taj_Mahal.JPG) by g.kaustav (CC BY-SA 3.0).
 
 Your browser asks these services for the parts of the map you look at. To use another source of satellite photos, open **Settings → Jupytour**.
 
