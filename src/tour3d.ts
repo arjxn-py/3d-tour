@@ -4,17 +4,20 @@ import type { ServerConnection } from '@jupyterlab/services';
 import type { CameraOptions, Map as MapLibre } from 'maplibre-gl';
 
 import { Connection } from './connection';
+import { showCredits } from './credits';
 import { edit } from './editor';
 import { climbFor, highlightsAround, type Climb, type Highlight, type Stop } from './highlights';
 import type { Footing, LightRequest, LightResult } from './light.worker';
 import { Panel } from './panel';
 import { PARIS, isSame, nearestDestination, savePlaces, savedPlaces } from './places';
+import { element } from './pin';
 import { hidePosition } from './privacy';
 import type { FromServer, Person } from './protocol';
 import { Scene } from './scene';
 import { hasImagery, type Imagery } from './scenery';
 import { EYE, MAX_LATITUDE, RANGE, bearing, groundDistance, metresPerPixel, moved, ZOOM, type Place } from './terrain';
 import { Tour } from './tour';
+import { Tray } from './tray';
 
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 const SLOW = 700;
@@ -62,6 +65,9 @@ export class Tour3D {
   private readonly stopped: () => void;
   private readonly storageKey: string;
   readonly panel: Panel;
+  private readonly tray: Tray;
+  private readonly bottom = element('bottom');
+  private readonly hideCredits: () => void;
   private readonly scene: Scene;
   private readonly connection: Connection;
   private readonly tour: Tour;
@@ -111,8 +117,12 @@ export class Tour3D {
     this.place = start;
     this.placeName = start.name;
 
-    this.panel = new Panel({
+    map.getContainer().append(this.bottom);
+    this.tray = new Tray(this.bottom, {
       look: () => this.look(),
+      tour: () => this.startTour()
+    });
+    this.panel = new Panel({
       lookAt: id => this.scene.look(this.people.find(person => person.id === id)),
       visit: stop => this.visit(stop),
       goTo: destination => {
@@ -121,17 +131,6 @@ export class Tour3D {
         void this.standAt(destination, destination.name);
       },
       search,
-      tour: highlights => {
-        if (this.tour.isPaused) {
-          this.tour.resume();
-          return;
-        }
-        const mine = this.saved();
-        const centre = this.map.getCenter().wrap();
-        const isHere = mine.some(stop => groundDistance(centre, stop) < RANGE);
-        const isMine = mine.length > 1 && (isHere || highlights.length < 2);
-        this.tour.open(isMine ? this.saved : () => highlights);
-      },
       save: stop => this.toggleSaved(stop),
       editPlace: stop => void this.editPlace(stop),
       raise: (lift, moving) => {
@@ -164,22 +163,28 @@ export class Tour3D {
       },
       removeNote: id => void this.connection.send({ type: 'remove', id }),
       look: looking => {
-        this.panel.looking = looking;
+        this.tray.looking = looking;
         this.tour.looking = looking;
       }
     });
-    this.tour = new Tour(map.getContainer(), {
+    this.tour = new Tour(this.bottom, {
       opened: () => {
-        this.panel.showTour(true, false);
+        this.tray.hidden = true;
         touring();
       },
-      visit: stop => this.scene.visit(stop),
+      visit: stop => {
+        this.panel.markStop(stop);
+        this.scene.visit(stop);
+      },
       look: stop => this.lookFrom(stop),
       closed: () => {
-        this.panel.showTour(false, this.tour.isPaused);
+        this.tray.hidden = false;
+        this.showTourButton();
+        this.panel.markStop();
         void this.findHighlights();
       }
     });
+    this.hideCredits = showCredits(this.bottom, map);
     this.scene.satellite = this.panel.satellite = satellite;
     model.sharedMetadataChanged.connect(this.showSaved, this);
     this.showSaved();
@@ -187,7 +192,10 @@ export class Tour3D {
       serverSettings,
       path,
       message => this.receive(message),
-      online => (this.panel.online = online)
+      online => {
+        this.tray.online = online;
+        this.panel.showCompany();
+      }
     );
     this.worker.onmessage = ({ data }: MessageEvent<LightResult>) => this.lit(data);
     this.scene.travel(start, start.zoom);
@@ -207,6 +215,8 @@ export class Tour3D {
     this.listeners.forEach(listener => listener.unsubscribe());
     this.model.sharedMetadataChanged.disconnect(this.showSaved, this);
     this.tour.dispose();
+    this.hideCredits();
+    this.bottom.remove();
     this.worker.terminate();
     this.connection.close();
     this.scene.dispose();
@@ -250,6 +260,23 @@ export class Tour3D {
     } else {
       this.scene.look(this.bestView());
     }
+  }
+
+  private startTour(): void {
+    if (this.tour.isPaused) {
+      this.tour.resume();
+      return;
+    }
+    const mine = this.saved();
+    const { listed } = this.panel;
+    const centre = this.map.getCenter().wrap();
+    const isHere = mine.some(stop => groundDistance(centre, stop) < RANGE);
+    const isMine = mine.length > 1 && (isHere || listed.length < 2);
+    this.tour.open(isMine ? this.saved : () => listed);
+  }
+
+  private showTourButton(): void {
+    this.tray.showTour(Math.max(this.highlights.length, this.saved().length), this.tour.isPaused);
   }
 
   private lookFrom(stop: Stop): void {
@@ -324,12 +351,14 @@ export class Tour3D {
       this.highlights.map((highlight, i) => ({ ...highlight, inSight: !!this.inSight[i] })),
       tooFar
     );
+    this.showTourButton();
   }
 
   private readonly saved = (): Stop[] => savedPlaces(this.model);
 
   private showSaved(): void {
-    this.panel.showPlaces(savedPlaces(this.model));
+    this.panel.showPlaces(this.saved());
+    this.showTourButton();
   }
 
   private toggleSaved({ name, kind, title, lng, lat }: Stop): void {
@@ -383,7 +412,7 @@ export class Tour3D {
     if (!this.working) {
       this.working = true;
       clearTimeout(this.slow);
-      this.slow = window.setTimeout(() => (this.panel.loading = true), SLOW);
+      this.slow = window.setTimeout(() => (this.tray.loading = true), SLOW);
       const targets = this.highlights.map(({ lng, lat }) => ({ lng, lat }));
       const { name: _, ...asked } = this.asked;
       this.answering = this.asked;
@@ -397,7 +426,7 @@ export class Tour3D {
     const distance = (highlight: Highlight) => groundDistance(this.place, highlight);
     const [nearest] = [...this.highlights].sort((a, b) => distance(a) - distance(b));
     const near = nearest && distance(nearest) < NEARBY ? `Near ${nearest.name}` : 'Open ground';
-    this.panel.showPlace(this.placeName ?? near);
+    this.tray.showPlace(this.placeName ?? near);
   }
 
   private standOn(footing: Footing): void {
@@ -405,7 +434,7 @@ export class Tour3D {
     this.place = footing.place;
     this.placeName = this.answering.name;
     this.showPlace();
-    this.panel.showHeight(footing.height + footing.roof);
+    this.tray.showHeight(footing.height + footing.roof);
     this.stand();
     this.showPeople();
   }
@@ -425,7 +454,7 @@ export class Tour3D {
     }
     this.working = false;
     clearTimeout(this.slow);
-    this.panel.loading = false;
+    this.tray.loading = false;
     if (this.asked) {
       this.light(this.asked);
     }

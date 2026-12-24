@@ -5,9 +5,9 @@ import { element } from './pin';
 
 const sanitizer = new Sanitizer();
 
-export function showCredits(map: MapLibre): () => void {
+export function showCredits(container: HTMLElement, map: MapLibre): () => void {
   const node = element('credits');
-  map.getContainer().append(node);
+  container.append(node);
   const write = () => {
     const { layers, terrain } = map.getStyle();
     const shown = layers.flatMap(layer =>
