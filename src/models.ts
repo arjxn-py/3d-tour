@@ -57,7 +57,7 @@ async function load(url: URL): Promise<Model> {
 
 export class Models {
   readonly layer: CustomLayerInterface = {
-    id: '3d-tour-models',
+    id: 'jupytour-models',
     type: 'custom',
     renderingMode: '3d',
     onAdd: (map, gl) => {

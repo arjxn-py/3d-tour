@@ -1,9 +1,9 @@
 def _jupyter_labextension_paths():
-    return [{"src": "labextension", "dest": "jupytergis-3d-tour"}]
+    return [{"src": "labextension", "dest": "jupytour"}]
 
 
 def _jupyter_server_extension_points():
-    return [{"module": "jupytergis_3d_tour"}]
+    return [{"module": "jupytour"}]
 
 
 def _load_jupyter_server_extension(server_app):

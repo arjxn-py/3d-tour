@@ -8,19 +8,19 @@ export interface CompanyEvents {
 const FRESH = 7000;
 
 export const COMPANY = `
-  <button type="button" class="jp-3DTour-together" title="People here" hidden>${usersIcon.svgstr}<span></span></button>
-  <section class="jp-3DTour-menu jp-3DTour-company" popover autofocus tabindex="-1" data-lm-suppress-shortcuts aria-label="People here">
+  <button type="button" class="jp-Jupytour-together" title="People here" hidden>${usersIcon.svgstr}<span></span></button>
+  <section class="jp-Jupytour-menu jp-Jupytour-company" popover autofocus tabindex="-1" data-lm-suppress-shortcuts aria-label="People here">
     <h3>People here</h3>
-    <ul class="jp-3DTour-people"></ul>
-    <p class="jp-3DTour-hidden">Nobody else is on this map. Share it to explore together.</p>
-    <ol class="jp-3DTour-log" aria-live="polite"></ol>
+    <ul class="jp-Jupytour-people"></ul>
+    <p class="jp-Jupytour-hidden">Nobody else is on this map. Share it to explore together.</p>
+    <ol class="jp-Jupytour-log" aria-live="polite"></ol>
     <form>
-      <input class="jp-3DTour-text" maxlength="280" autocomplete="off" aria-label="Message" />
+      <input class="jp-Jupytour-text" maxlength="280" autocomplete="off" aria-label="Message" />
       <button type="submit" value="say">Say</button>
       <button type="submit" value="leave">Leave a note</button>
     </form>
   </section>
-  <div class="jp-3DTour-news" role="status"><button type="button" hidden></button></div>
+  <div class="jp-Jupytour-news" role="status"><button type="button" hidden></button></div>
 `;
 
 export class Company {
@@ -34,7 +34,7 @@ export class Company {
   constructor(node: HTMLElement, events: CompanyEvents) {
     this.node = node;
     this.events = events;
-    this.news = node.querySelector('.jp-3DTour-news > button')!;
+    this.news = node.querySelector('.jp-Jupytour-news > button')!;
     this.news.onclick = () => this.find('together').click();
     this.find('company').ontoggle = () => (this.news.hidden = true);
     this.find('company').querySelector('form')!.onsubmit = event => {
@@ -104,7 +104,7 @@ export class Company {
       who.textContent = speaker;
       line.append(who, ' ');
     } else {
-      line.className = 'jp-3DTour-event';
+      line.className = 'jp-Jupytour-event';
     }
     line.append(message);
     log.append(line);
@@ -122,6 +122,6 @@ export class Company {
   }
 
   private find<T extends HTMLElement>(name: string): T {
-    return this.node.querySelector<T>(`.jp-3DTour-${name}`)!;
+    return this.node.querySelector<T>(`.jp-Jupytour-${name}`)!;
   }
 }

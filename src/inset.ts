@@ -21,7 +21,7 @@ export class Inset {
   constructor(main: MapLibre, place: Place, bearing: number, expand: () => void) {
     const frame = element('insetMap');
     this.node.type = 'button';
-    this.node.className = 'jp-3DTour-inset';
+    this.node.className = 'jp-Jupytour-inset';
     this.node.title = this.node.ariaLabel = 'Back to the map';
     this.node.innerHTML = EXPAND;
     this.node.onclick = expand;

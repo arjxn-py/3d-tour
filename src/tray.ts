@@ -17,29 +17,29 @@ export interface ListedStop extends Stop {
 }
 
 const FEW = 8;
-const SEEN = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="jp-3DTour-seen">
+const SEEN = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="jp-Jupytour-seen">
   <path fill="#fff" d="M12 5C6 5 2.5 9.5 1 12c1.5 2.5 5 7 11 7s9.5-4.5 11-7c-1.5-2.5-5-7-11-7z" />
   <circle cx="12" cy="12" r="4" fill="#222" />
 </svg>`;
 const TEMPLATE = `
-  <div class="jp-3DTour-where">
-    <h2 class="jp-3DTour-place">Loading…</h2>
-    <p class="jp-3DTour-height"></p>
-    <p class="jp-3DTour-hint">Drag to turn, scroll to zoom in, walk with the arrow keys or WASD. Esc goes back.</p>
+  <div class="jp-Jupytour-where">
+    <h2 class="jp-Jupytour-place">Loading…</h2>
+    <p class="jp-Jupytour-height"></p>
+    <p class="jp-Jupytour-hint">Drag to turn, scroll to zoom in, walk with the arrow keys or WASD. Esc goes back.</p>
   </div>
-  <div class="jp-3DTour-choices">
-    <button type="button" class="jp-3DTour-look jp-mod-main"></button>
-    <button type="button" class="jp-3DTour-tour"></button>
+  <div class="jp-Jupytour-choices">
+    <button type="button" class="jp-Jupytour-look jp-mod-main"></button>
+    <button type="button" class="jp-Jupytour-tour"></button>
   </div>
-  <div class="jp-3DTour-tabs">
-    <button type="button" class="jp-3DTour-around">Around you</button>
-    <button type="button" class="jp-3DTour-mine">My tour</button>
+  <div class="jp-Jupytour-tabs">
+    <button type="button" class="jp-Jupytour-around">Around you</button>
+    <button type="button" class="jp-Jupytour-mine">My tour</button>
   </div>
-  <section class="jp-3DTour-places">
-    <ul class="jp-3DTour-stops"></ul>
-    <p class="jp-3DTour-empty"></p>
-    <button type="button" class="jp-3DTour-more"></button>
-    <button type="button" class="jp-3DTour-add"><span class="jp-3DTour-photo">+</span><b>Add this spot</b></button>
+  <section class="jp-Jupytour-places">
+    <ul class="jp-Jupytour-stops"></ul>
+    <p class="jp-Jupytour-empty"></p>
+    <button type="button" class="jp-Jupytour-more"></button>
+    <button type="button" class="jp-Jupytour-add"><span class="jp-Jupytour-photo">+</span><b>Add this spot</b></button>
   </section>
 `;
 
@@ -167,11 +167,11 @@ export class Tray {
     const photo = document.createElement('span');
     const name = document.createElement('b');
     visit.type = 'button';
-    visit.className = 'jp-3DTour-visit';
+    visit.className = 'jp-Jupytour-visit';
     visit.title = `${stop.name}, ${stop.kind}${inSight ? '. You can see it from here.' : ''}`;
     visit.ariaCurrent = this.current && isSame(this.current, stop) ? 'step' : null;
     visit.onclick = () => this.events.visit(stop, isMine);
-    photo.className = 'jp-3DTour-photo';
+    photo.className = 'jp-Jupytour-photo';
     photo.innerHTML = inSight ? SEEN : '';
     name.textContent = isMine ? `${index + 1}. ${stop.name}` : stop.name;
     visit.append(photo, name);
@@ -186,7 +186,7 @@ export class Tray {
     const button = (className: string, text: string, title: string, click: () => void) => {
       const node = document.createElement('button');
       node.type = 'button';
-      node.className = `jp-3DTour-${className}`;
+      node.className = `jp-Jupytour-${className}`;
       node.textContent = text;
       node.title = title;
       node.ariaLabel = `${title}: ${stop.name}`;
@@ -205,6 +205,6 @@ export class Tray {
   }
 
   private find(name: string): HTMLElement {
-    return this.node.querySelector<HTMLElement>(`.jp-3DTour-${name}`)!;
+    return this.node.querySelector<HTMLElement>(`.jp-Jupytour-${name}`)!;
   }
 }

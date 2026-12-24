@@ -4,7 +4,7 @@ import logging
 
 import pytest
 
-from jupytergis_3d_tour.world import Notes, World
+from jupytour.world import Notes, World
 
 VIEW = {"type": "stand", "lng": 2.2945, "lat": 48.8584, "bearing": 0, "lift": 10}
 

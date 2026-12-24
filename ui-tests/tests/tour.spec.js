@@ -13,14 +13,14 @@ async function goOffline(page) {
 
 async function newTour(page) {
   await page.goto('/lab?reset');
-  await page.getByRole('button', { name: '3D Tour' }).click();
+  await page.getByRole('button', { name: 'Jupytour' }).click();
   await expect(highlights(page).first()).toContainText('Eiffel Tower', { timeout: 60_000 });
 }
 
 const highlights = page => page.getByRole('region', { name: 'Places around you' }).getByRole('listitem');
 const myPlaces = page => page.getByRole('region', { name: 'My tour' }).getByRole('listitem');
-const card = page => page.locator('.jp-3DTour-visitCard');
-const looking = page => page.locator('.jp-3DTour-looking');
+const card = page => page.locator('.jp-Jupytour-visitCard');
+const looking = page => page.locator('.jp-Jupytour-looking');
 
 test.beforeEach(async ({ page }) => {
   await goOffline(page);

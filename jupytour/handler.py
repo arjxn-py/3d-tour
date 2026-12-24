@@ -65,7 +65,7 @@ class TourHandler(WebSocketMixin, WebSocketHandler, JupyterHandler):
 
 
 def setup_handlers(web_app):
-    notes = Path(jupyter_data_dir()) / "jupytergis_3d_tour" / "notes.json"
+    notes = Path(jupyter_data_dir()) / "jupytour" / "notes.json"
     options = {"worlds": WeakValueDictionary(), "terrain": Terrain(), "notes": Notes(notes)}
-    pattern = url_path_join(web_app.settings["base_url"], "jupytergis-3d-tour")
+    pattern = url_path_join(web_app.settings["base_url"], "jupytour")
     web_app.add_handlers(".*$", [(pattern, TourHandler, options)])

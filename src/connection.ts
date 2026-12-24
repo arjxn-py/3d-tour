@@ -25,7 +25,7 @@ export class Connection {
   ) {
     const query = settings.appendToken && settings.token ? { path, token: settings.token } : { path };
     this.url =
-      URLExt.join(settings.wsUrl, 'jupytergis-3d-tour') + URLExt.objectToQueryString(query);
+      URLExt.join(settings.wsUrl, 'jupytour') + URLExt.objectToQueryString(query);
     this.settings = settings;
     this.receive = receive;
     this.status = status;

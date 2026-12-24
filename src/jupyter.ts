@@ -13,7 +13,7 @@ const SIDES: Side[] = [
   { command: 'application:toggle-down-area' }
 ];
 const BARS = ['top', 'menu', 'bottom'] as const;
-const OPEN_SIDES = 'jupytergis-3d-tour:open-sides';
+const OPEN_SIDES = 'jupytour:open-sides';
 
 export class Jupyter {
   private readonly commands: JupyterFrontEnd['commands'];
