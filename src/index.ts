@@ -160,7 +160,17 @@ const plugin: JupyterFrontEndPlugin<void> = {
         serverSettings: serviceManager.serverSettings,
         imagery: { ...IMAGERY, ...(custom?.get('imagery').composite as Partial<Imagery>) },
         resume,
-        toggleJupyter: jupyter ? () => (jupyter.isHidden ? jupyter.show() : jupyter.hide(widget)) : undefined,
+        toggleJupyter:
+          jupyter ?
+            () => {
+              if (jupyter.isHidden) {
+                jupyter.show();
+              } else {
+                jupyter.hide(widget);
+              }
+              void custom?.set('hideJupyter', jupyter.isHidden);
+            }
+          : undefined,
         touring: makeRoom,
         stopped: () => {
           jupyter?.show();
@@ -170,8 +180,17 @@ const plugin: JupyterFrontEndPlugin<void> = {
         }
       });
       running.set(model, started);
-      makeRoom();
+      started.menus.showJupyter(!!jupyter?.isHidden);
       commands.notifyCommandChanged(PANELS);
+    };
+
+    const hideJupyter = async (widget: IJupyterGISWidget): Promise<void> => {
+      const custom = await loadedSettings;
+      await jupyter?.ready;
+      const hasLayers = Object.keys(widget.model.getLayers()).length > 0;
+      if (custom?.get('hideJupyter').composite && !hasLayers && tracker.currentWidget === widget) {
+        jupyter?.hide(widget);
+      }
     };
 
     const open = async (widget: IJupyterGISWidget, resume = false): Promise<void> => {
@@ -183,10 +202,17 @@ const plugin: JupyterFrontEndPlugin<void> = {
       try {
         await waitFor(widget, isAny);
         if (resume ? isTour(model) && isMapLibre(model) : isMapLibre(model) || (await switchRenderer(model))) {
+          makeRoom();
+          if (resume) {
+            await hideJupyter(widget);
+          }
           await start(widget, resume);
         }
       } finally {
         starting.delete(model);
+        if (!running.has(model)) {
+          jupyter?.show();
+        }
         refresh();
       }
     };
