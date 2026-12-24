@@ -10,7 +10,7 @@ import { climbFor, highlightsAround, highlightsAt, type Climb, type Highlight, t
 import type { Footing, LightRequest, LightResult } from './light.worker';
 import { Menus } from './menus';
 import { Message } from './message';
-import { PARIS, isSame, nearestDestination, savePlaces, savedPlaces, type Destination } from './places';
+import { KEEPS_PLACES, PARIS, isSame, nearestDestination, savePlaces, savedPlaces, type Destination } from './places';
 import { element } from './pin';
 import { hidePosition } from './privacy';
 import type { FromServer, Person } from './protocol';
@@ -441,6 +441,7 @@ export class Jupytour {
     const index = places.findIndex(place => isSame(place, stop));
     if (index < 0) {
       savePlaces(this.model, [...places, stop]);
+      this.warn();
       return;
     }
     savePlaces(this.model, places.toSpliced(index, 1));
@@ -466,6 +467,13 @@ export class Jupytour {
       const { position, ...changes } = edited;
       const others = savedPlaces(this.model).filter(place => !isSame(place, spot));
       savePlaces(this.model, others.toSpliced(position, 0, { ...spot, ...changes }));
+      this.warn();
+    }
+  }
+
+  private warn(): void {
+    if (!KEEPS_PLACES) {
+      this.message.show('Your tour will be gone when you close this page.');
     }
   }
 

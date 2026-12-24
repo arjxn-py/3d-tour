@@ -1,7 +1,7 @@
 import type { Stop } from './highlights';
 import { icon } from './icon';
 import { element } from './pin';
-import { isSame } from './places';
+import { KEEPS_PLACES, isSame } from './places';
 import { read, type Article } from './wikipedia';
 
 export interface TrayEvents {
@@ -20,6 +20,7 @@ export interface ListedStop extends Stop {
 
 const FEW = 8;
 const EMPTY = {
+  mine: `Star a place, or add this spot, to make your own tour. ${KEEPS_PLACES ? 'It is saved in this map.' : 'It will be gone when you close this page.'}`,
   loading: 'Looking for famous places…',
   failed: 'The famous places here did not load. Check your internet, then move the map.',
   far: 'Zoom in to a city or a mountain range to see its famous places.',
@@ -182,8 +183,7 @@ export class Tray {
     this.node.classList.toggle('jp-mod-expanded', this.expanded && !isMine);
     this.find('stops').replaceChildren(...stops.map((stop, i) => this.tile(stop, i, articles[i])));
     this.find('empty').hidden = stops.length > 0;
-    this.find('empty').textContent =
-      isMine ? 'Star a place, or add this spot, to make your own tour. It is saved in this map.' : EMPTY[this.empty];
+    this.find('empty').textContent = EMPTY[isMine ? 'mine' : this.empty];
     this.find('more').hidden = isMine || highlights.length <= FEW;
     this.find('more').textContent = this.expanded ? 'Show fewer' : `All ${highlights.length}`;
     this.find('add').hidden = !isMine && !this.isLooking;
