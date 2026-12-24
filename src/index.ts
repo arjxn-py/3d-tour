@@ -24,7 +24,7 @@ const CREATE = 'jupytergis-3d-tour:create';
 const PANELS = 'jupytergis:togglePanel';
 const SEARCH = 'jupytergis:togglePlaceSearch';
 const PATIENCE = 20_000;
-const NARROW = 760;
+const SMALL_SCREEN = '(width < 760px) or (height < 500px)';
 
 const logoIcon = new LabIcon({
   name: 'jupytergis-3d-tour:logo',
@@ -114,11 +114,17 @@ const plugin: JupyterFrontEndPlugin<void> = {
       console.error('The 3D Tour settings did not load.', error);
     });
 
+    const makeRoom = () => {
+      if (matchMedia(SMALL_SCREEN).matches) {
+        labShell?.collapseLeft();
+      }
+    };
+
     const switchRenderer = async (model: IJupyterGISModel): Promise<boolean> => {
       const { button } = await showDialog({
-        title: 'Switch this map to 3D?',
-        body: 'The 3D Tour needs the MapLibre renderer. You can switch back from the bottom bar of the map.',
-        buttons: [Dialog.cancelButton(), Dialog.okButton({ label: 'Switch' })]
+        title: 'This map is flat',
+        body: 'Show it in 3D? You can switch back from the bottom bar of the map.',
+        buttons: [Dialog.cancelButton(), Dialog.okButton({ label: 'Show in 3D' })]
       });
       if (button.accept) {
         model.setOptions({ ...model.getOptions(), mapAdapter: 'maplibre' });
@@ -147,11 +153,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
         imagery: { ...IMAGERY, ...(custom?.get('imagery').composite as Partial<Imagery>) },
         resume,
         search: () => void commands.execute(SEARCH),
-        touring: () => {
-          if (window.innerWidth < NARROW) {
-            labShell?.collapseLeft();
-          }
-        },
+        touring: makeRoom,
         stopped: () => {
           running.delete(model);
           sidebar.remove(model);
@@ -161,6 +163,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
       });
       running.set(model, started);
       sidebar.add(model, started.panel);
+      makeRoom();
       commands.notifyCommandChanged(PANELS);
     };
 

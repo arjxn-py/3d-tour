@@ -14,9 +14,9 @@ import {
 } from './terrain';
 import { covers } from './buildings';
 import { zoomFor, type Climb, type Stop } from './highlights';
-import type { Footing, LightResult } from './light.worker';
-import { showCredits } from './credits';
+import { Horizon, type Seen } from './horizon';
 import { Inset } from './inset';
+import type { Footing, LightResult } from './light.worker';
 import { Models } from './models';
 import { People } from './people';
 import { Pin, element, sync } from './pin';
@@ -28,6 +28,7 @@ import {
   addScenery,
   shine,
   showHighlights,
+  showLandmarks,
   showLight,
   showSatellite,
   type Imagery,
@@ -109,7 +110,8 @@ export class Scene {
   private dragging = false;
   private flight = 0;
   private inset?: Inset;
-  private readonly hideCredits: () => void;
+  private horizon?: Horizon;
+  private seen: Seen[] = [];
   private inSight: Person[] = [];
   private lit?: Lit;
   private heading: { bearing: number; pitch: number };
@@ -128,7 +130,6 @@ export class Scene {
       canRaise: events.canStand,
       isGlobe: events.isGlobe
     });
-    this.hideCredits = showCredits(map);
     showLight(map, false);
     this.people = new People(this.view, place, this.heading.bearing, this.isBehind);
     this.people.me.onDrag({
@@ -197,7 +198,7 @@ export class Scene {
     this.disposed.abort();
     this.listeners.forEach(listener => listener.unsubscribe());
     this.inset?.dispose();
-    this.hideCredits();
+    this.horizon?.dispose();
     this.people.dispose();
     this.notes.forEach(pin => pin.remove());
   }
@@ -323,6 +324,11 @@ export class Scene {
     showHighlights(this.map, highlights);
   }
 
+  showSeen(seen: Seen[]): void {
+    this.seen = seen;
+    this.horizon?.show(this.place, seen);
+  }
+
   get isAway(): boolean {
     const { clientWidth } = this.map.getContainer();
     const reach = (clientWidth / 2) * metresPerPixelAt(this.place.lat, this.map.getZoom());
@@ -418,6 +424,10 @@ export class Scene {
     if (looking !== this.looking) {
       this.inset?.dispose();
       this.inset = looking ? this.openInset() : undefined;
+      this.horizon?.dispose();
+      this.horizon = this.inset && new Horizon(this.view, this.inset.node, place => this.look(place));
+      this.horizon?.show(this.place, this.seen);
+      showLandmarks(this.map, !looking);
     }
     this.looking = looking;
     this.shade();

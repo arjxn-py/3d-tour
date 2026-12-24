@@ -17,7 +17,7 @@ async function newTour(page) {
   await expect(highlights(page).first()).toContainText('Eiffel Tower', { timeout: 60_000 });
 }
 
-const highlights = page => page.getByRole('region', { name: 'Highlights' }).getByRole('listitem');
+const highlights = page => page.getByRole('region', { name: 'Places around you' }).getByRole('listitem');
 const myPlaces = page => page.locator('.jp-3DTour-mine li');
 const card = page => page.locator('.jp-3DTour-visitCard');
 const looking = page => page.locator('.jp-3DTour-looking');
@@ -28,7 +28,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('goes through the stops of a tour', async ({ page }) => {
-  await page.getByRole('button', { name: 'Start tour' }).first().click();
+  await page.getByRole('button', { name: 'Take the tour' }).click();
   await expect(card(page)).toContainText('Eiffel Tower');
   await expect(card(page)).toContainText('1 of 8');
   await page.getByRole('button', { name: 'Next stop' }).click();
@@ -38,7 +38,7 @@ test('goes through the stops of a tour', async ({ page }) => {
 });
 
 test('looks around and comes back with Escape', async ({ page }) => {
-  await page.getByRole('button', { name: 'Look around from here' }).click();
+  await page.getByRole('button', { name: 'Stand here' }).first().click();
   await expect(looking(page)).toHaveCount(1);
   await page.keyboard.press('Escape');
   await expect(looking(page)).toHaveCount(0);

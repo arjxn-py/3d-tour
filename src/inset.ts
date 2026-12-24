@@ -8,24 +8,24 @@ import type { Place } from './terrain';
 import { View } from './view';
 
 const ZOOM = 10.5;
-const EXPAND = `<svg xmlns="http://www.w3.org/2000/svg" width="18" viewBox="0 0 24 24" fill="#666">
+const EXPAND = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#666">
   <path d="M4 4h6v3H7v3H4zM14 4h6v6h-3V7h-3zM4 14h3v3h3v3H4zM17 14h3v6h-6v-3h3z" />
 </svg>`;
 
 export class Inset {
-  private readonly node = element('inset');
+  readonly node = document.createElement('button');
   private readonly map: MapLibre;
   private readonly people: People;
   private lit?: Lights;
 
   constructor(main: MapLibre, place: Place, bearing: number, expand: () => void) {
     const frame = element('insetMap');
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.title = 'Back to the map';
-    button.innerHTML = EXPAND;
-    button.onclick = expand;
-    this.node.append(frame, button);
+    this.node.type = 'button';
+    this.node.className = 'jp-3DTour-inset';
+    this.node.title = this.node.ariaLabel = 'Back to the map';
+    this.node.innerHTML = EXPAND;
+    this.node.onclick = expand;
+    this.node.prepend(frame);
     main.getContainer().append(this.node);
 
     const { terrain, sky, projection, ...style } = main.getStyle();
