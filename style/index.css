@@ -15,9 +15,10 @@
 .jp-3DTour-panel[hidden],
 .jp-3DTour-tray[hidden],
 .jp-3DTour-tray [hidden],
+.jp-3DTour-menus [hidden],
 .jp-3DTour-visitCard[hidden],
 .jp-3DTour-visitCard [hidden] {
-  display: none;
+  display: none !important;
 }
 
 :is(.jp-3DTour-panel, .jp-3DTour-tray, .jp-3DTour-menus) :is(h2, h3, p, ul, ol) {
@@ -264,11 +265,53 @@
   }
 }
 
-.jp-3DTour-menus .jp-3DTour-search {
-  width: 100%;
+.jp-3DTour-search {
   display: flex;
+  align-items: center;
   gap: 8px;
+  padding: 0 10px;
+  border: var(--jp-border-width) solid var(--jp-border-color1);
+  border-radius: var(--jp-border-radius);
+}
+
+.jp-3DTour-search:focus-within {
+  outline: 2px solid var(--jp-brand-color1);
+}
+
+.jp-3DTour-menus .jp-3DTour-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 0;
+  border: 0;
+  outline: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+}
+
+@media (pointer: coarse) {
+  .jp-3DTour-menus .jp-3DTour-search input {
+    font-size: 16px;
+  }
+}
+
+.jp-3DTour-menus .jp-3DTour-answer {
+  margin-top: 12px;
+}
+
+.jp-3DTour-menus .jp-3DTour-found button {
+  width: 100%;
+  display: grid;
+  margin-top: 4px;
+  border: 0;
+  text-align: left;
+}
+
+.jp-3DTour-found small {
+  overflow: hidden;
   color: var(--jp-ui-font-color2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .jp-3DTour-menus .jp-3DTour-destinations {

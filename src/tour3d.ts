@@ -49,7 +49,6 @@ export interface Tour3DOptions {
   serverSettings: ServerConnection.ISettings;
   imagery: Imagery;
   resume: boolean;
-  search(): void;
   touring(): void;
   stopped(): void;
 }
@@ -76,6 +75,7 @@ export class Tour3D {
   private readonly tour: Tour;
   private place: Place;
   private placeName: string | null;
+  private going?: Place;
   private people: Person[] = [];
   private asked: Asked | null = null;
   private answering: Asked;
@@ -93,7 +93,7 @@ export class Tour3D {
   private turning = 0;
 
   constructor(options: Tour3DOptions) {
-    const { map, model, path, serverSettings, imagery, resume, search, touring, stopped } = options;
+    const { map, model, path, serverSettings, imagery, resume, touring, stopped } = options;
     this.map = map;
     this.model = model;
     this.camera = {
@@ -133,10 +133,9 @@ export class Tour3D {
     this.menus = new Menus(this.controls, {
       goTo: destination => {
         this.tour.end();
-        this.scene.travel(destination, destination.zoom);
+        this.scene.travel({ bearing: 0, ...destination }, destination.zoom);
         void this.standAt(destination, destination.name);
-      },
-      search
+      }
     });
     this.panel = new Panel({
       lookAt: id => this.scene.look(this.people.find(person => person.id === id)),
@@ -247,7 +246,11 @@ export class Tour3D {
   ): Promise<void> {
     this.arriving = true;
     this.facing = place.bearing;
+    this.going = place;
     const name = known ?? (await highlightsAround(place, SAME_SPOT))[0]?.name ?? null;
+    if (this.going !== place) {
+      return;
+    }
     this.working = false;
     this.light({ place, name, climb, cell: SHARP });
   }
@@ -257,7 +260,7 @@ export class Tour3D {
       this.scene.leaveLook();
     } else if (this.arriving) {
       this.lookNext = true;
-    } else if (this.scene.isAway) {
+    } else if (!this.scene.isInPicture(this.place)) {
       this.lookNext = true;
       void this.standAt(this.map.getCenter().wrap(), null, 'roof');
     } else {
@@ -334,6 +337,9 @@ export class Tour3D {
       this.highlights = [];
       this.listHighlights(true);
       return;
+    }
+    if (!this.scene.isInPicture(this.place)) {
+      void this.standAt(centre, null, 'roof');
     }
     const { area } = this;
     if (area && radius * 6 > area.radius && groundDistance(area.centre, centre) + radius < area.radius * 1.2) {
