@@ -1,4 +1,5 @@
 import type { Stop } from './highlights';
+import type { People } from './people';
 import { element } from './pin';
 import { bearing, groundDistance, type Place } from './terrain';
 import type { Spot, View } from './view';
@@ -38,16 +39,18 @@ function away(metres: number): string {
 export class Horizon {
   private readonly view: View;
   private readonly inset: HTMLElement;
+  private readonly people: People;
   private readonly look: (place: Place) => void;
   private readonly node = element('horizon');
   private readonly rendering: { unsubscribe(): void };
   private signs: Sign[] = [];
 
-  constructor(view: View, inset: HTMLElement, look: (place: Place) => void) {
+  constructor(view: View, inset: HTMLElement, people: People, look: (place: Place) => void) {
     this.view = view;
     this.inset = inset;
+    this.people = people;
     this.look = look;
-    view.map.getCanvasContainer().append(this.node);
+    view.map.getCanvas().after(this.node);
     this.rendering = view.map.on('render', this.lay);
   }
 
@@ -88,7 +91,13 @@ export class Horizon {
     const { clientWidth, clientHeight } = map.getContainer();
     const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = this.inset;
     const under = offsetTop + offsetHeight;
-    const taken: Box[] = [];
+    const frame = map.getContainer().getBoundingClientRect();
+    const taken: Box[] = this.people.boxes.map(({ left, right, top, bottom }) => ({
+      left: left - frame.left,
+      right: right - frame.left,
+      top: top - frame.top,
+      bottom: bottom - frame.top
+    }));
 
     const hang = (sign: Sign, x: number, y: number, side = 0): void => {
       const { node } = sign;

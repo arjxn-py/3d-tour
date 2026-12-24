@@ -44,6 +44,12 @@ export class People {
     return Math.min(FLATTEST, this.view.map.getPitch());
   }
 
+  get boxes(): DOMRect[] {
+    return [...this.others.values()]
+      .flatMap(({ element }) => [element, ...element.querySelectorAll('.jp-Jupytour-tag, .jp-Jupytour-bubble')])
+      .map(node => node.getBoundingClientRect());
+  }
+
   find(id: string): Pin | undefined {
     return this.others.get(id);
   }

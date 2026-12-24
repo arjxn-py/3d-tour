@@ -262,6 +262,7 @@ export class Scene {
     this.inSight = people;
     this.people.show(people);
     this.inset?.show(people);
+    this.map.triggerRepaint();
   }
 
   showNotes(notes: Note[]): void {
@@ -303,6 +304,7 @@ export class Scene {
     node.querySelector('.jp-Jupytour-bubble')?.remove();
     const bubble = element('bubble', text);
     node.append(bubble);
+    this.map.triggerRepaint();
     setTimeout(() => bubble.remove(), 7000);
   }
 
@@ -438,7 +440,7 @@ export class Scene {
       this.inset?.dispose();
       this.inset = looking ? this.openInset() : undefined;
       this.horizon?.dispose();
-      this.horizon = this.inset && new Horizon(this.view, this.inset.node, place => this.look(place));
+      this.horizon = this.inset && new Horizon(this.view, this.inset.node, this.people, place => this.look(place));
       this.horizon?.show(this.place, this.seen);
       showLandmarks(this.map, !looking);
     }
