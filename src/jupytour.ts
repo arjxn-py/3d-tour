@@ -51,6 +51,7 @@ export interface JupytourOptions {
   serverSettings: ServerConnection.ISettings;
   imagery: Imagery;
   resume: boolean;
+  inView: boolean;
   toggleJupyter?(): void;
   touring(): void;
   stopped(): void;
@@ -97,7 +98,7 @@ export class Jupytour {
   private turning = 0;
 
   constructor(options: JupytourOptions) {
-    const { map, model, path, serverSettings, imagery, resume, toggleJupyter, touring, stopped } = options;
+    const { map, model, path, serverSettings, imagery, resume, inView, toggleJupyter, touring, stopped } = options;
     this.map = map;
     this.model = model;
     this.camera = {
@@ -120,7 +121,8 @@ export class Jupytour {
     this.showPanels = () => model.setUIState({ leftPanelOpen, rightPanelOpen });
     this.stopped = stopped;
     this.storageKey = `jupytour:${path}`;
-    const start = this.start(resume);
+    const isNew = !localStorage.getItem(this.storageKey);
+    const start = this.start(resume, inView);
     this.place = this.going = start;
     this.placeName = start.name;
 
@@ -177,6 +179,7 @@ export class Jupytour {
       },
       removeNote: id => void this.connection.send({ type: 'remove', id }),
       look: looking => {
+        this.lookNext &&= looking;
         this.tray.looking = looking;
         this.tour.looking = looking;
       }
@@ -209,6 +212,13 @@ export class Jupytour {
     );
     this.worker.onmessage = ({ data }: MessageEvent<LightResult>) => this.lit(data);
     this.scene.travel(start, start.zoom);
+    if (inView) {
+      this.lookNext = true;
+      this.scene.look(undefined, 0);
+      if (isNew) {
+        this.tray.welcome();
+      }
+    }
     void this.standAt(start, start.name, start.climb);
   }
 
@@ -235,7 +245,7 @@ export class Jupytour {
     this.stopped();
   }
 
-  private start(resume: boolean): Start {
+  private start(resume: boolean, inView: boolean): Start {
     const zoom = this.map.getZoom();
     const { lng, lat } = this.map.getCenter();
     const saved = localStorage.getItem(this.storageKey);
@@ -244,7 +254,14 @@ export class Jupytour {
     }
     return zoom < WORLD_ZOOM ? PARIS
       : zoom < CLOSE_ZOOM ? nearestDestination({ lng, lat })
-      : { lng, lat, zoom, name: null, climb: resume ? undefined : 'roof' };
+      : {
+          lng,
+          lat,
+          zoom,
+          name: null,
+          bearing: inView ? this.map.getBearing() : undefined,
+          climb: resume ? undefined : 'roof'
+        };
   }
 
   private async standAt(
