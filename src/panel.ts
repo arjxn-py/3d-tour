@@ -1,10 +1,7 @@
-import { DESTINATIONS, type Destination } from './places';
 import { EYE, MAX_LIFT } from './terrain';
 
 export interface PanelEvents {
   lookAt(id: string): void;
-  goTo(destination: Destination): void;
-  search(): void;
   raise(lift: number, moving: boolean): void;
   showSatellite(shown: boolean): void;
   showSight(shown: boolean): void;
@@ -13,15 +10,6 @@ export interface PanelEvents {
 
 const TEMPLATE = `
   <div class="jp-3DTour-scroll">
-    <section aria-label="Where next?">
-      <h3>Where next?</h3>
-      <div class="jp-3DTour-actions">
-        <select class="jp-3DTour-goto" aria-label="Go to a famous area">
-          <option value="">Pick an area…</option>
-        </select>
-        <button type="button" class="jp-3DTour-search">Search</button>
-      </div>
-    </section>
     <section aria-label="Map style">
       <h3>Map style</h3>
       <label><input type="checkbox" class="jp-3DTour-satellite" /> Satellite photos</label>
@@ -56,25 +44,8 @@ export class Panel {
     this.element.className = 'jp-3DTour-panel';
     this.element.innerHTML = TEMPLATE;
 
-    this.find('search').onclick = () => events.search();
     this.check('satellite').onchange = () => events.showSatellite(this.check('satellite').checked);
     this.check('sight').onchange = () => events.showSight(this.check('sight').checked);
-
-    const goTo = this.find<HTMLSelectElement>('goto');
-    for (const [region, destinations] of Object.entries(DESTINATIONS)) {
-      const group = document.createElement('optgroup');
-      group.label = region;
-      group.append(...destinations.map(({ name }) => new Option(name)));
-      goTo.append(group);
-    }
-    goTo.onchange = () => {
-      const destinations = Object.values(DESTINATIONS).flat();
-      const destination = destinations.find(({ name }) => name === goTo.value);
-      goTo.value = '';
-      if (destination) {
-        events.goTo(destination);
-      }
-    };
 
     const slider = this.find<HTMLInputElement>('slider');
     const raise = (moving: boolean) => {

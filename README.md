@@ -43,7 +43,7 @@ This installs JupyterLab and JupyterGIS too.
 ## Use it
 
 1. In the JupyterLab launcher, click **3D Tour**. It opens in Paris.
-2. Under **Where next?**, pick a city or search for a place.
+2. Click **Paris** at the top left to pick another city or mountain, or to search for a place.
 3. Press **Take the tour**, or click a photo.
 4. Press **Stand here**. Press Esc to go back to the map.
 
