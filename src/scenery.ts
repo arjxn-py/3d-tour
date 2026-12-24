@@ -56,6 +56,11 @@ const ZOOM_LEVELS_ON_SCREEN = 9;
 // MapLibre skips a tile when you look up from above its highest point, which is averaged away in less detailed tiles.
 const LOWEST_DETAIL = 5;
 
+// From this zoom level on, Esri has other photos with other colours, so the two should not meet close by.
+// The distance is a part of the world's width: up to the horizon would take thousands of tiles.
+const DETAILED = 12;
+const CLOSE_BY = 0.002;
+
 // On the map, the light on the ground shows through the buildings.
 const SEE_THROUGH = 0.6;
 
@@ -307,6 +312,14 @@ export function addScenery(
   LAYERS.forEach(layer => map.addLayer(layer, TOP.includes(layer.id) ? undefined : lowest));
   map.addLayer(models.layer, TOWNS);
   settle();
+  const satellite = map.getSource(SATELLITE)!;
+  const tileZoom = satellite.calculateTileZoom!;
+  satellite.calculateTileZoom = (centre, distance, ...rest) => {
+    const zoom = tileZoom(centre, distance, ...rest);
+    return Math.round(centre) < DETAILED ? Math.min(zoom, DETAILED - 1)
+      : distance < CLOSE_BY ? Math.max(zoom, DETAILED)
+      : zoom;
+  };
   flatten();
   map.setTerrain({ source: GROUND, exaggeration: 1 });
   map.setSky({
