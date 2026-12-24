@@ -594,6 +594,55 @@
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
 }
 
+.jp-3DTour-horizon {
+  position: absolute;
+  z-index: 0;
+  animation: jp-3DTour-appear 0.6s 1.6s both;
+}
+
+@keyframes jp-3DTour-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.jp-3DTour-sign {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 6px;
+  color: #f7f1f6;
+  background: rgb(31 38 73 / 0.85);
+  font: 13px/18px var(--jp-ui-font-family);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.jp-3DTour-sign::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: var(--jp-3DTour-foot);
+  width: 1px;
+  height: var(--jp-3DTour-post);
+  background: rgb(255 255 255 / 0.8);
+}
+
+.jp-3DTour-sign.jp-mod-left::before {
+  content: '‹ ';
+}
+
+.jp-3DTour-sign.jp-mod-right::after {
+  content: ' ›';
+}
+
+.jp-3DTour-sign:is(.jp-mod-left, .jp-mod-right)::after {
+  position: static;
+  background: none;
+}
+
 .jp-3DTour-tag,
 .jp-3DTour-bubble {
   position: absolute;

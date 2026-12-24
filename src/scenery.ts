@@ -193,6 +193,10 @@ export function showLight(map: MapLibre, shown: boolean): void {
   map.setPaintProperty(BUILDINGS, 'fill-extrusion-opacity', shown ? SEE_THROUGH : 1);
 }
 
+export function showLandmarks(map: MapLibre, shown: boolean): void {
+  map.setPaintProperty(LANDMARKS, 'text-opacity', shown ? 1 : 0);
+}
+
 export function showHighlights(map: MapLibre, highlights: Stop[]): void {
   map.getSource<GeoJSONSource>(LANDMARKS)?.setData({
     type: 'FeatureCollection',
