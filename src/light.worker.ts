@@ -20,6 +20,7 @@ import {
   type Point,
   type TileWindow
 } from './terrain';
+import type { Spot } from './view';
 import { lookFrom, type Sight, type Viewshed } from './viewshed';
 
 export interface LightRequest {
@@ -28,7 +29,7 @@ export interface LightRequest {
   lift: number;
   cell: number;
   climb?: Climb;
-  targets: Place[];
+  targets: (Place & { name: string; climb?: Climb })[];
 }
 
 export interface Footing {
@@ -41,7 +42,7 @@ export type LightResult = { id: number } & (
   | Footing
   | (Footing & {
       hiddenMonuments: string[];
-      inSight: boolean[];
+      inSight: (Spot | undefined)[];
       near: Light;
       far: Light;
     })
@@ -76,7 +77,8 @@ const AHEAD = 10_000;
 const REACH = { peak: 150, rim: 2500 };
 const ROOF_REACH = 70;
 const ROOF_PATIENCE = { climbing: 6000, standing: 600 };
-const AROUND = [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40]];
+const TOP_REACH = 25;
+const AROUND: [number, number][] = [[TOP_REACH, 0], [-TOP_REACH, 0], [0, TOP_REACH], [0, -TOP_REACH]];
 
 function shade(distance: number): number {
   return Math.min(1, Math.max(0, (1 - distance) / (1 - FADE)));
@@ -116,17 +118,20 @@ async function light(shed: Viewshed, inner?: Viewshed): Promise<Light> {
   };
 }
 
-function sees({ size, cell, left, top, visible }: Viewshed, { x, y }: Point): boolean {
+function sees({ size, cell, left, top, visible }: Viewshed, { x, y }: Point): boolean | undefined {
   const column = Math.floor((x - left) / cell);
   const row = Math.floor((y - top) / cell);
   const isInside = Math.min(column, row) >= 0 && Math.max(column, row) < size;
-  return !isInside || visible[row * size + column] === 1;
+  return isInside ? visible[row * size + column] === 1 : undefined;
 }
 
-function isSeen({ far }: Sight, place: Place, spots: number[][]): boolean {
+function isSeen({ near, far }: Sight, place: Place, footprint: [number, number][] = []): boolean {
   const { x, y } = project(place);
   const scale = metresPerPixel(place.lat);
-  return spots.some(([east, north]) => sees(far, { x: x + east / scale, y: y - north / scale }));
+  return [[0, 0], ...footprint].some(([east, north]) => {
+    const spot = { x: x + east / scale, y: y - north / scale };
+    return sees(near, spot) ?? sees(far, spot) ?? true;
+  });
 }
 
 async function roofsAround(place: Place, reach: number, patience: number) {
@@ -145,14 +150,17 @@ async function stand(place: Place, climb?: Climb): Promise<Place> {
   return roofs ? highest(place, ROOF_REACH, FINE, roofs) : place;
 }
 
-async function footing(place: Place): Promise<Footing> {
+function roofAt(place: Place, roofs?: TileWindow): number {
   const { x, y } = project(place);
+  return roofs?.cell(Math.floor(x * FINE), Math.floor(y * FINE)) ?? 0;
+}
+
+async function footing(place: Place): Promise<Footing> {
   const [height, roofs] = await Promise.all([
     terrain.height(place),
     roofsAround(place, 0, ROOF_PATIENCE.standing)
   ]);
-  const roof = roofs?.cell(Math.floor(x * FINE), Math.floor(y * FINE)) ?? 0;
-  return { place, height, roof };
+  return { place, height, roof: roofAt(place, roofs) };
 }
 
 async function show(
@@ -166,11 +174,22 @@ async function show(
   const far = await light(sight.far, sight.near);
   const { height, roof } = sight;
   const hiddenMonuments = MONUMENTS.filter(
-    monument => !isSeen(sight, monument, [[0, 0], ...monument.footprint])
+    monument => !isSeen(sight, monument, monument.footprint)
   ).map(({ name }) => name);
-  const inSight = targets.map(
-    target => groundDistance(place, target) < RANGE && isSeen(sight, target, AROUND)
-  );
+  const inSight = targets.map(({ name, climb, ...target }) => {
+    if (groundDistance(place, target) > RANGE - REACH.peak) {
+      return undefined;
+    }
+    const monument = MONUMENTS.find(monument => monument.name === name);
+    const summit = climb === 'peak' ? highest(target, REACH.peak, 1, ground) : target;
+    const { lng, lat } = monument ?? summit;
+    const spot = { lng, lat };
+    const isBuilt = roofs && groundDistance(place, spot) < BUILT_RANGE - TOP_REACH;
+    const top = isBuilt ? highest(spot, TOP_REACH, FINE, roofs) : spot;
+    return isSeen(sight, top) || isSeen(sight, spot, monument?.footprint ?? AROUND)
+      ? { ...spot, roof: monument?.height ?? (isBuilt ? roofAt(top, roofs) : 0) }
+      : undefined;
+  });
   const result: LightResult = { id, place, height, roof, hiddenMonuments, inSight, near, far };
   self.postMessage(result, { transfer: [near.image, far.image] });
 }
