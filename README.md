@@ -68,6 +68,7 @@ Three tours are ready to open in [`examples`](examples): [Agra](examples/agra.jG
 | Texts and photos of places | [Wikipedia](https://en.wikipedia.org), credited on each card |
 | Land | [Mapterhorn](https://mapterhorn.com/attribution) |
 | Buildings, names and water | [OpenStreetMap](https://www.openstreetmap.org/copyright), through [OpenFreeMap](https://openfreemap.org) |
+| Search | [OpenStreetMap](https://www.openstreetmap.org/copyright), through [Nominatim](https://nominatim.org) |
 | Satellite photos | [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9), under [Esri’s terms](https://www.esri.com/en-us/legal/terms/full-master-agreement) |
 | Landmark models | [3D Model Repository](https://3dmr.eu), CC0 |
 
