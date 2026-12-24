@@ -137,6 +137,8 @@ export class Tour3D {
         this.scene.travel({ bearing: 0, ...destination }, destination.zoom);
         void this.standAt(destination, destination.name);
       },
+      showSatellite: shown => (this.scene.satellite = shown),
+      showSight: shown => (this.scene.shaded = shown),
       toggleJupyter
     });
     this.panel = new Panel({
@@ -146,8 +148,6 @@ export class Tour3D {
         this.scene.raise(lift);
         this.light({ place: this.place, name: this.placeName, cell: moving ? MOVING : SHARP });
       },
-      showSatellite: shown => (this.scene.satellite = shown),
-      showSight: shown => (this.scene.shaded = shown),
       send: (type, text) => this.send(type, text)
     });
 
@@ -189,7 +189,7 @@ export class Tour3D {
       }
     });
     this.hideCredits = showCredits(this.controls, map);
-    this.scene.satellite = this.panel.satellite = satellite;
+    this.scene.satellite = this.menus.satellite = satellite;
     model.sharedMetadataChanged.connect(this.showSaved, this);
     this.showSaved();
     this.connection = new Connection(
