@@ -1,3 +1,4 @@
+import { monumentAt } from './monuments';
 import { groundDistance, type Place } from './terrain';
 
 export interface Stop extends Place {
@@ -13,7 +14,7 @@ export interface Highlight extends Stop {
   fame: number;
 }
 
-export type Climb = 'peak' | 'rim' | 'roof' | 'street';
+export type Climb = 'peak' | 'rim' | 'roof' | 'street' | 'front';
 
 type Row = [title: string, kind: string, lng: number, lat: number, fame: number];
 
@@ -28,9 +29,10 @@ const ZOOMS: Record<string, number> = {
 };
 const PEAKS = ['Peak', 'Cliff'];
 const RIMS = ['Canyon', 'Fjord', 'Glacier', 'Lake', 'National park', 'Waterfall'];
-const ROOFS = [
-  'Tower', 'Arch', 'Castle', 'Palace', 'Church', 'Mosque', 'Temple', 'Monastery', 'Place of worship', 'Tomb', 'Lighthouse', 'Museum', 'Theatre', 'Landmark'
+const BUILT = [
+  'Tower', 'Arch', 'Castle', 'Palace', 'Church', 'Mosque', 'Temple', 'Monastery', 'Place of worship', 'Tomb', 'Lighthouse', 'Museum', 'Theatre', 'Landmark', 'Monument'
 ];
+const STREETS = ['Street', 'Square'];
 
 const tiles = new Map<string, Promise<Highlight[]>>();
 
@@ -38,10 +40,12 @@ export function zoomFor({ kind }: Stop): number {
   return ZOOMS[kind] ?? CLOSE;
 }
 
-export function climbFor({ kind }: Stop): Climb | undefined {
+export function climbFor(stop: Stop): Climb | undefined {
+  const { kind, bearing } = stop;
   return PEAKS.includes(kind) ? 'peak'
     : RIMS.includes(kind) ? 'rim'
-    : ROOFS.includes(kind) ? 'roof'
+    : BUILT.includes(kind) || monumentAt(stop) ? (bearing === undefined ? 'front' : 'roof')
+    : STREETS.includes(kind) ? 'street'
     : undefined;
 }
 

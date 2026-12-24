@@ -499,11 +499,12 @@ export class Jupytour {
       return;
     }
     if ('place' in result && !('near' in result)) {
+      this.facing ??= result.bearing;
       this.standOn(result);
       this.scene.stand(result);
       if (this.lookNext && !this.asked) {
         this.lookNext = false;
-        this.scene.look(this.bestView());
+        this.scene.look(result.towards ?? this.bestView());
       }
       return;
     }
