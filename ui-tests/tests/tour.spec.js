@@ -45,7 +45,8 @@ test('looks around and comes back with Escape', async ({ page }) => {
 });
 
 test('goes to another city', async ({ page }) => {
-  await page.getByLabel('Go to a famous area').selectOption('Agra');
+  await page.getByRole('button', { name: 'Paris', exact: true }).click();
+  await page.getByRole('button', { name: 'Agra', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Agra' })).toBeVisible();
   await expect(highlights(page).first()).toContainText('Taj Mahal');
 });

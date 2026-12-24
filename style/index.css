@@ -20,7 +20,7 @@
   display: none;
 }
 
-:is(.jp-3DTour-panel, .jp-3DTour-tray) :is(h2, h3, p, ul, ol) {
+:is(.jp-3DTour-panel, .jp-3DTour-tray, .jp-3DTour-menus) :is(h2, h3, p, ul, ol) {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -69,14 +69,9 @@
   margin-bottom: 6px;
 }
 
-.jp-3DTour-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.jp-3DTour-panel :is(button, select, .jp-3DTour-text),
+.jp-3DTour-panel :is(button, .jp-3DTour-text),
 .jp-3DTour-tray button,
+.jp-3DTour-menus button,
 .jp-3DTour-visitCard button {
   min-width: 0;
   padding: 6px 10px;
@@ -87,15 +82,16 @@
   font: inherit;
 }
 
-.jp-3DTour-panel :is(button, select),
+.jp-3DTour-panel button,
 .jp-3DTour-tray button,
 .jp-3DTour-visitCard button {
   background: var(--jp-layout-color2);
   cursor: pointer;
 }
 
-.jp-3DTour-panel :is(button, select):hover,
+.jp-3DTour-panel button:hover,
 .jp-3DTour-tray button:hover,
+.jp-3DTour-menus button:hover,
 .jp-3DTour-visitCard button:hover {
   background: var(--jp-layout-color3);
 }
@@ -114,6 +110,7 @@
 
 .jp-3DTour-panel :focus-visible,
 .jp-3DTour-tray :focus-visible,
+.jp-3DTour-menus :focus-visible,
 .jp-3DTour-visitCard :focus-visible {
   outline: 2px solid var(--jp-brand-color1);
   outline-offset: 1px;
@@ -157,11 +154,6 @@
 .jp-3DTour-slider {
   grid-column: 1 / -1;
   width: 100%;
-}
-
-.jp-3DTour-panel .jp-3DTour-goto {
-  flex: 1;
-  text-transform: none;
 }
 
 .jp-3DTour-panel .jp-3DTour-people button {
@@ -215,6 +207,75 @@
   justify-content: end;
   gap: 8px;
   pointer-events: none;
+}
+
+.jp-3DTour-menus {
+  order: -1;
+  display: flex;
+  gap: 8px;
+  margin: 10px 10px auto;
+  font: var(--jp-ui-font-size1) / 1.45 var(--jp-ui-font-family);
+}
+
+.jgis-narrow .jp-3DTour-menus {
+  margin-top: 32px;
+}
+
+@container (height < 300px) {
+  .jgis-narrow .jp-3DTour-menus {
+    margin: 4px 40px auto 130px;
+  }
+}
+
+.jp-3DTour-controls:has(:popover-open),
+.jp-3DTour-menus > * {
+  pointer-events: auto;
+}
+
+.jp-3DTour-menus > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
+}
+
+.jp-3DTour-menus .jp-3DTour-menu {
+  width: 560px;
+  max-width: calc(100% - 10px);
+  max-height: calc(100% - 20px);
+  box-sizing: border-box;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  outline: 0;
+  color: var(--jp-ui-font-color1);
+  background: var(--jp-layout-color1);
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.45);
+}
+
+@supports (position-area: bottom) {
+  .jp-3DTour-menu {
+    inset: auto;
+    margin: 6px 0;
+    position-area: bottom span-right;
+  }
+}
+
+.jp-3DTour-menus .jp-3DTour-search {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  color: var(--jp-ui-font-color2);
+}
+
+.jp-3DTour-menus .jp-3DTour-destinations {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(110px, 30%), 1fr));
+  gap: 10px 8px;
+  margin-top: 12px;
 }
 
 .jp-3DTour-bar {
@@ -335,7 +396,7 @@
   width: var(--jp-3DTour-tile);
 }
 
-.jp-3DTour-tray :is(.jp-3DTour-visit, .jp-3DTour-add, .jp-3DTour-more) {
+:is(.jp-3DTour-tray, .jp-3DTour-menus) :is(.jp-3DTour-visit, .jp-3DTour-add, .jp-3DTour-more) {
   flex: none;
   width: 100%;
   padding: 0;
@@ -343,7 +404,7 @@
   background: none;
 }
 
-.jp-3DTour-tray :is(.jp-3DTour-visit, .jp-3DTour-add, .jp-3DTour-more):hover {
+:is(.jp-3DTour-tray, .jp-3DTour-menus) :is(.jp-3DTour-visit, .jp-3DTour-add, .jp-3DTour-more):hover {
   background: none;
   text-decoration: underline;
 }
@@ -358,7 +419,7 @@
   padding: 0 6px;
 }
 
-.jp-3DTour-places b {
+:is(.jp-3DTour-visit, .jp-3DTour-add) b {
   display: -webkit-box;
   overflow: hidden;
   margin-top: 4px;
@@ -955,7 +1016,7 @@
 
 @media (width < 760px) and (height >= 500px) {
   .jp-3DTour-inset {
-    inset: 36px auto auto 10px;
+    inset: 74px auto auto 10px;
   }
 
   .jp-3DTour-looking .jp-3DTour-bar {
