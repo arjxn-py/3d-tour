@@ -18,6 +18,7 @@ import { hasImagery, type Imagery } from './scenery';
 import { EYE, MAX_LATITUDE, RANGE, bearing, groundDistance, metresPerPixel, moved, ZOOM, type Place } from './terrain';
 import { Tour } from './tour';
 import { Tray } from './tray';
+import type { Spot } from './view';
 
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 const SLOW = 700;
@@ -77,7 +78,7 @@ export class Tour3D {
   private asked: Asked | null = null;
   private answering: Asked;
   private highlights: Highlight[] = [];
-  private inSight: boolean[] = [];
+  private inSight: (Spot | undefined)[] = [];
   private area?: { centre: Place; radius: number };
   private arriving = false;
   private lookNext = false;
@@ -347,6 +348,9 @@ export class Tour3D {
 
   private listHighlights(tooFar = false): void {
     this.scene.showHighlights(this.highlights);
+    this.scene.showSeen(
+      this.highlights.flatMap((stop, i) => (this.inSight[i] ? [{ ...stop, ...this.inSight[i] }] : []))
+    );
     this.panel.showHighlights(
       this.highlights.map((highlight, i) => ({ ...highlight, inSight: !!this.inSight[i] })),
       tooFar
@@ -413,7 +417,10 @@ export class Tour3D {
       this.working = true;
       clearTimeout(this.slow);
       this.slow = window.setTimeout(() => (this.tray.loading = true), SLOW);
-      const targets = this.highlights.map(({ lng, lat }) => ({ lng, lat }));
+      const targets = this.highlights.map(stop => {
+        const { name, lng, lat } = stop;
+        return { name, lng, lat, climb: climbFor(stop) };
+      });
       const { name: _, ...asked } = this.asked;
       this.answering = this.asked;
       const id = ++this.posted;

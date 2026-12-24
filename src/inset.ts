@@ -13,7 +13,7 @@ const EXPAND = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill
 </svg>`;
 
 export class Inset {
-  private readonly node = document.createElement('button');
+  readonly node = document.createElement('button');
   private readonly map: MapLibre;
   private readonly people: People;
   private lit?: Lights;
