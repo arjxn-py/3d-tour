@@ -666,7 +666,6 @@
 }
 
 @container (width < 600px) or (height < 420px) {
-  .jp-Jupytour-hint,
   .jp-Jupytour-heights svg {
     display: none;
   }

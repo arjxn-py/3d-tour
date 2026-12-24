@@ -26,7 +26,7 @@ const TEMPLATE = `
     <p class="jp-Jupytour-welcome">Stand anywhere on Earth and see what you would see.</p>
     <h2 class="jp-Jupytour-place">Loading…</h2>
     <p class="jp-Jupytour-height"></p>
-    <p class="jp-Jupytour-hint">Drag to turn, scroll to zoom in, walk with the arrow keys or WASD. Esc goes back.</p>
+    <p class="jp-Jupytour-hint">Drag to look around.</p>
   </div>
   <div class="jp-Jupytour-choices">
     <button type="button" class="jp-Jupytour-look"></button>
@@ -82,6 +82,10 @@ export class Tray {
 
   set loading(loading: boolean) {
     this.node.classList.toggle('jp-mod-loading', loading);
+  }
+
+  set hint(shown: boolean) {
+    this.find('hint').hidden = !shown;
   }
 
   set online(online: boolean) {

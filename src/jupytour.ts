@@ -37,6 +37,7 @@ const BESIDE = 50;
 const FACE_FROM = 300;
 const FACE_WITHIN = 12_000;
 const WORLD_ZOOM = 2;
+const LEARNED = 'jupytour:learned';
 const SHARP = 1;
 const MOVING = 3;
 
@@ -146,6 +147,7 @@ export class Jupytour {
       save: stop => this.toggleSaved(stop),
       editPlace: stop => void this.editPlace(stop)
     });
+    this.tray.hint = !localStorage.getItem(LEARNED);
     this.menus = new Menus(this.controls, {
       goTo: destination => {
         this.tour.end();
@@ -182,6 +184,15 @@ export class Jupytour {
         this.lookNext &&= looking;
         this.tray.looking = looking;
         this.tour.looking = looking;
+      },
+      lookAround: () => {
+        if (!localStorage.getItem(LEARNED)) {
+          localStorage.setItem(LEARNED, 'yes');
+          this.tray.hint = false;
+          if (matchMedia('(hover: hover)').matches) {
+            this.message.show('Scroll to zoom in, and walk with the arrow keys.');
+          }
+        }
       }
     });
     this.tour = new Tour(bar, {

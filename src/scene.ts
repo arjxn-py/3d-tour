@@ -85,6 +85,7 @@ export interface SceneEvents {
   turn(): void;
   removeNote(id: string): void;
   look(looking: boolean): void;
+  lookAround(): void;
 }
 
 export class Scene {
@@ -630,6 +631,7 @@ export class Scene {
         Math.min(130, Math.max(40, pitch + event.movementY * 0.1 * speed))
       );
       this.aim();
+      this.events.lookAround();
     };
     const zoom = (event: WheelEvent) => {
       if (this.looking) {
