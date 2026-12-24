@@ -49,6 +49,7 @@ export interface Tour3DOptions {
   serverSettings: ServerConnection.ISettings;
   imagery: Imagery;
   resume: boolean;
+  toggleJupyter?(): void;
   touring(): void;
   stopped(): void;
 }
@@ -66,8 +67,8 @@ export class Tour3D {
   private readonly stopped: () => void;
   private readonly storageKey: string;
   readonly panel: Panel;
+  readonly menus: Menus;
   private readonly tray: Tray;
-  private readonly menus: Menus;
   private readonly controls = element('controls');
   private readonly hideCredits: () => void;
   private readonly scene: Scene;
@@ -93,7 +94,7 @@ export class Tour3D {
   private turning = 0;
 
   constructor(options: Tour3DOptions) {
-    const { map, model, path, serverSettings, imagery, resume, touring, stopped } = options;
+    const { map, model, path, serverSettings, imagery, resume, toggleJupyter, touring, stopped } = options;
     this.map = map;
     this.model = model;
     this.camera = {
@@ -135,7 +136,8 @@ export class Tour3D {
         this.tour.end();
         this.scene.travel({ bearing: 0, ...destination }, destination.zoom);
         void this.standAt(destination, destination.name);
-      }
+      },
+      toggleJupyter
     });
     this.panel = new Panel({
       lookAt: id => this.scene.look(this.people.find(person => person.id === id)),

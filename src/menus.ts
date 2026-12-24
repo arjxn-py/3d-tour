@@ -1,4 +1,4 @@
-import { caretDownEmptyIcon, searchIcon } from '@jupyterlab/ui-components';
+import { caretDownEmptyIcon, jupyterFaviconIcon, searchIcon } from '@jupyterlab/ui-components';
 
 import { element } from './pin';
 import { DESTINATIONS, nearestDestination, type Destination } from './places';
@@ -7,6 +7,7 @@ import { RANGE, groundDistance, type Place } from './terrain';
 
 export interface MenuEvents {
   goTo(destination: Destination): void;
+  toggleJupyter?(): void;
 }
 
 const POSTCARDS = DESTINATIONS.map(({ name }) => {
@@ -28,6 +29,7 @@ const TEMPLATE = `
     <ul class="jp-3DTour-found"></ul>
     <ul class="jp-3DTour-destinations">${POSTCARDS.join('')}</ul>
   </section>
+  <button type="button" class="jp-3DTour-jupyter">${jupyterFaviconIcon.svgstr}<span>Hide Jupyter</span></button>
 `;
 
 export class Menus {
@@ -60,6 +62,12 @@ export class Menus {
     this.postcards.forEach((postcard, i) => {
       postcard.onclick = () => this.goTo(DESTINATIONS[i]);
     });
+    this.find('jupyter').hidden = !events.toggleJupyter;
+    this.find('jupyter').onclick = () => events.toggleJupyter?.();
+  }
+
+  showJupyter(isHidden: boolean): void {
+    this.find('jupyter').querySelector('span')!.textContent = isHidden ? 'Show Jupyter' : 'Hide Jupyter';
   }
 
   showPlace(place: Place): void {
