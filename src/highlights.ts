@@ -13,7 +13,7 @@ export interface Highlight extends Stop {
   fame: number;
 }
 
-export type Climb = 'peak' | 'rim' | 'roof';
+export type Climb = 'peak' | 'rim' | 'roof' | 'street';
 
 type Row = [title: string, kind: string, lng: number, lat: number, fame: number];
 

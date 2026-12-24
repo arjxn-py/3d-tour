@@ -18,7 +18,7 @@ async function newTour(page) {
 }
 
 const highlights = page => page.getByRole('region', { name: 'Places around you' }).getByRole('listitem');
-const myPlaces = page => page.locator('.jp-3DTour-mine li');
+const myPlaces = page => page.getByRole('region', { name: 'My tour' }).getByRole('listitem');
 const card = page => page.locator('.jp-3DTour-visitCard');
 const looking = page => page.locator('.jp-3DTour-looking');
 
@@ -45,12 +45,14 @@ test('looks around and comes back with Escape', async ({ page }) => {
 });
 
 test('goes to another city', async ({ page }) => {
-  await page.getByLabel('Go to a famous area').selectOption('Agra');
+  await page.getByRole('button', { name: 'Paris', exact: true }).click();
+  await page.getByRole('button', { name: 'Agra', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Agra' })).toBeVisible();
   await expect(highlights(page).first()).toContainText('Taj Mahal');
 });
 
 test('keeps my places in the map', async ({ page }) => {
+  await page.getByRole('button', { name: 'My tour', exact: true }).click();
   await page.getByRole('button', { name: 'Add this spot' }).click();
   await page.getByLabel('Name').fill('<b>My roof</b>');
   await page.getByLabel('What should visitors know?').fill('Come at sunset.');
@@ -61,5 +63,6 @@ test('keeps my places in the map', async ({ page }) => {
   await page.waitForTimeout(3000);
 
   await page.reload();
-  await expect(myPlaces(page)).toContainText('<b>My roof</b>', { timeout: 60_000 });
+  await page.getByRole('button', { name: 'My tour', exact: true }).click({ timeout: 60_000 });
+  await expect(myPlaces(page)).toContainText('<b>My roof</b>');
 });

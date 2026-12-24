@@ -43,6 +43,7 @@ const LONGEST_FLIGHT = 60_000;
 const ORBIT = { degrees: 70, duration: 24_000 };
 const CLIMB = 6;
 const LEVEL = 88;
+const TILT = 8;
 const WIDEST = 60;
 const NARROWEST = 8;
 const LOOK_ZOOM = 15;
@@ -78,7 +79,7 @@ function metresPerPixelAt(lat: number, zoom: number): number {
 export interface SceneEvents {
   canStand(): boolean;
   isGlobe(): boolean;
-  stand(place: Place, name?: string | null, climb?: Climb): void;
+  stand(place: Spot, name?: string | null, climb?: Climb): void;
   open(place: Place, name: string): void;
   drag(place: Place): void;
   turn(): void;
@@ -109,6 +110,7 @@ export class Scene {
   private before = OVERVIEW;
   private dragging = false;
   private flight = 0;
+  private flying = 0;
   private inset?: Inset;
   private horizon?: Horizon;
   private seen: Seen[] = [];
@@ -137,7 +139,7 @@ export class Scene {
       move: target => events.drag(target),
       end: target => {
         this.dragging = false;
-        events.stand(target);
+        events.stand({ ...target, lift: this.lift });
       }
     });
     const stand = (event: MapMouseEvent) => {
@@ -211,21 +213,25 @@ export class Scene {
     this.removeScenery();
   }
 
-  stand({ place, height, roof }: Footing): void {
+  stand({ place, bearing = this.heading.bearing, height, roof, lift }: Footing): void {
     if (this.dragging || this.held.size) {
       return;
     }
+    const tilt = Math.sign(this.lift - lift) * TILT;
     this.place = place;
     this.height = height;
     this.roof = this.roofBelow = roof;
+    this.lift = lift;
     this.moveMe();
     if (this.looking) {
-      this.aim();
+      this.turn(bearing, this.heading.pitch + tilt);
+      void this.fly(this.camera(), () => this.eye());
     }
   }
 
   light(result: Lit): void {
     const moving = this.dragging || this.held.size > 0;
+    const isNewRoof = this.roof !== result.roof;
     this.roofBelow = result.roof;
     if (!this.held.size) {
       this.roof = result.roof;
@@ -243,7 +249,11 @@ export class Scene {
     this.inset?.light(result);
     this.shade();
     if (this.looking && !moving) {
-      this.aim();
+      if (isNewRoof) {
+        void this.fly(this.camera(), () => this.eye());
+      } else if (this.flying !== this.flight) {
+        this.aim();
+      }
     }
   }
 
@@ -329,14 +339,14 @@ export class Scene {
     this.horizon?.show(this.place, seen);
   }
 
-  get isAway(): boolean {
-    const { clientWidth } = this.map.getContainer();
-    const reach = (clientWidth / 2) * metresPerPixelAt(this.place.lat, this.map.getZoom());
-    return groundDistance(this.map.getCenter(), this.place) > reach;
+  isInPicture(place: Place): boolean {
+    const { clientWidth, clientHeight } = this.map.getContainer();
+    const { x, y, shown } = this.view.onScreen(place);
+    return shown && x >= 0 && x <= clientWidth && y >= 0 && y <= clientHeight;
   }
 
   look(towards?: Spot): void {
-    const from = this.looking ? this.eye() : this.camera();
+    const from = this.camera();
     if (!this.looking) {
       this.before = {
         zoom: Math.max(this.map.getZoom(), OVERVIEW.zoom),
@@ -350,14 +360,16 @@ export class Scene {
     } else {
       this.turn(this.heading.bearing, LEVEL);
     }
-    void this.fly(from, this.eye());
+    void this.fly(from, () => this.eye());
   }
 
   leaveLook(): void {
+    const from = this.camera();
     this.setLooking(false);
     const { before } = this;
     const { bearing } = this.heading;
-    void this.fly(this.eye(), this.overview(this.place, before, bearing)).then(arrived => {
+    const camera = this.overview(this.place, before, bearing);
+    void this.fly(from, () => camera).then(arrived => {
       if (arrived) {
         this.map.setCenterClampedToGround(true);
         this.map.jumpTo({ center: this.place, ...before, bearing });
@@ -489,7 +501,7 @@ export class Scene {
   private camera(): Camera {
     const { map } = this;
     const view = { zoom: map.getZoom(), pitch: map.getPitch() };
-    return this.overview(map.getCenter(), view, map.getBearing());
+    return this.overview(map.getCenter(), view, map.getBearing(), map.getCenterElevation());
   }
 
   private roofAt(clicked: LngLat, building: MapGeoJSONFeature): Place {
@@ -512,12 +524,17 @@ export class Scene {
     return clicked;
   }
 
-  private overview(centre: Place, { zoom, pitch }: typeof OVERVIEW, bearing: number): Camera {
+  private overview(
+    centre: Place,
+    { zoom, pitch }: typeof OVERVIEW,
+    bearing: number,
+    ground = this.map.queryTerrainElevation(centre) ?? this.height
+  ): Camera {
     const metres = this.distance(centre, zoom);
     const tilt = (pitch * Math.PI) / 180;
     return {
       place: moved(centre, bearing + 180, metres * Math.sin(tilt)),
-      altitude: (this.map.queryTerrainElevation(centre) ?? this.height) + metres * Math.cos(tilt),
+      altitude: ground + metres * Math.cos(tilt),
       bearing,
       pitch,
       zoom
@@ -542,12 +559,11 @@ export class Scene {
     });
   }
 
-  private fly(from: Camera, to: Camera): Promise<boolean> {
+  private fly(from: Camera, target: () => Camera): Promise<boolean> {
     const flight = ++this.flight;
+    this.flying = flight;
     const duration = isStill() ? 0 : FLIGHT;
     const start = project(from.place);
-    const end = project(to.place);
-    const turn = ((to.bearing - from.bearing + 540) % 360) - 180;
     const began = performance.now();
     return new Promise(resolve => {
       const step = (now: number) => {
@@ -558,6 +574,9 @@ export class Scene {
         const t = duration ? Math.min(1, Math.max(0, (now - began) / duration)) : 1;
         const eased = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
         const mix = (a: number, b: number) => a + (b - a) * eased;
+        const to = target();
+        const end = project(to.place);
+        const turn = ((to.bearing - from.bearing + 540) % 360) - 180;
         this.put({
           place: unproject({ x: mix(start.x, end.x), y: mix(start.y, end.y) }),
           altitude: mix(from.altitude, to.altitude),
@@ -568,6 +587,7 @@ export class Scene {
         if (t < 1) {
           requestAnimationFrame(step);
         } else {
+          this.flying = 0;
           resolve(true);
         }
       };
@@ -632,7 +652,7 @@ export class Scene {
     const step = (now: number) => {
       if (!this.held.size) {
         walking = false;
-        this.events.stand(this.place);
+        this.events.stand({ ...this.place, lift: this.lift });
         return;
       }
       const seconds = Math.min(0.1, (now - last) / 1000);
@@ -649,8 +669,11 @@ export class Scene {
       requestAnimationFrame(step);
     };
     const { signal } = this.disposed;
+    const container = this.map.getContainer();
     const press = (event: KeyboardEvent) => {
-      if (!this.looking || event.metaKey || event.ctrlKey) {
+      const inMenu = container.querySelector(':popover-open');
+      const isSliding = event.target instanceof HTMLInputElement && event.key.startsWith('Arrow');
+      if (!this.looking || event.metaKey || event.ctrlKey || inMenu || isSliding) {
         return;
       }
       if (event.key === 'Escape') {
@@ -670,7 +693,7 @@ export class Scene {
         requestAnimationFrame(step);
       }
     };
-    this.map.getCanvas().addEventListener('keydown', press, { signal });
+    container.addEventListener('keydown', press, { signal });
     window.addEventListener('keyup', event => this.held.delete(event.code), { signal });
     window.addEventListener('blur', () => this.held.clear(), { signal });
   }

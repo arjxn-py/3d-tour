@@ -13,7 +13,7 @@ In 1658 the emperor who built the Taj Mahal was locked up in Agra Fort. What cou
 ## What you can do
 
 - **Take a tour.** Go anywhere on the map and the famous places around you are listed, with photos and a short text. Press **Take the tour**.
-- **See the real view.** Stand on a peak, a roof or a street. Drag to look around, scroll to zoom in, walk with the arrow keys. The list marks the famous places in sight.
+- **See the real view.** Stand on a peak, a roof or a street. Drag to look around, scroll to zoom in, walk with the arrow keys. The famous places in sight have a name and a distance.
 - **Make your own tour.** Star places or add any spot, write what visitors should know, and put the stops in order. The tour is saved inside the map file, so you can share it like any other file.
 - **Go together.** People on the same map see each other only when they really could, and can talk or leave notes.
 
@@ -43,9 +43,10 @@ This installs JupyterLab and JupyterGIS too.
 ## Use it
 
 1. In the JupyterLab launcher, click **3D Tour**. It opens in Paris.
-2. Under **Where next?**, pick a city or search for a place.
-3. Press **Take the tour**, or click a place in the list.
+2. Click **Paris** at the top left to pick another city or mountain, or to search for a place.
+3. Press **Take the tour**, or click a photo.
 4. Press **Stand here**. Press Esc to go back to the map.
+5. Press **Hide Jupyter** at the top right to give the map the whole window. **Show Jupyter** brings everything back.
 
 Already have a JupyterGIS map? Open it and press **3D Tour** in its toolbar. Your layers stay as they are.
 
@@ -68,6 +69,7 @@ Three tours are ready to open in [`examples`](examples): [Agra](examples/agra.jG
 | Texts and photos of places | [Wikipedia](https://en.wikipedia.org), credited on each card |
 | Land | [Mapterhorn](https://mapterhorn.com/attribution) |
 | Buildings, names and water | [OpenStreetMap](https://www.openstreetmap.org/copyright), through [OpenFreeMap](https://openfreemap.org) |
+| Search | [OpenStreetMap](https://www.openstreetmap.org/copyright), through [Nominatim](https://nominatim.org) |
 | Satellite photos | [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9), under [Esri’s terms](https://www.esri.com/en-us/legal/terms/full-master-agreement) |
 | Landmark models | [3D Model Repository](https://3dmr.eu), CC0 |
 

@@ -26,7 +26,6 @@ export interface Sight {
   near: Viewshed;
   far: Viewshed;
   height: number;
-  roof: number;
 }
 
 interface Eye extends Point {
@@ -101,10 +100,9 @@ export function lookFrom(
   const roofAt = (x: number, y: number) =>
     roofs ? roofs.cell(Math.floor(x * FINE), Math.floor(y * FINE)) : 0;
   const height = ground.at(x, y);
-  const roof = roofAt(x, y);
-  const eye = { x, y, scale: metresPerPixel(place.lat), altitude: height + roof + lift };
+  const eye = { x, y, scale: metresPerPixel(place.lat), altitude: height + lift };
   const near = sweep(eye, (x, y) => ground.at(x, y) + roofAt(x, y), BUILT_RANGE, cell / FINE);
   const far = sweep(eye, (x, y) => ground.at(x, y), RANGE, cell, near);
   copyInner(far, near);
-  return { near, far, height, roof };
+  return { near, far, height };
 }

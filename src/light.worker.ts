@@ -1,5 +1,5 @@
 import { BUILT_RANGE, Buildings, FINE } from './buildings';
-import type { Climb } from './highlights';
+import type { Climb, Highlight } from './highlights';
 import { MONUMENTS } from './monuments';
 import type { Light } from './scenery';
 import {
@@ -13,6 +13,7 @@ import {
   groundDistance,
   highest,
   metresPerPixel,
+  moved,
   project,
   tileUrl,
   unproject,
@@ -27,22 +28,26 @@ export interface LightRequest {
   id: number;
   place: Place;
   lift: number;
+  bearing: number;
   cell: number;
   climb?: Climb;
-  targets: (Place & { name: string; climb?: Climb })[];
+  targets: (Highlight & { climb?: Climb })[];
 }
 
 export interface Footing {
   place: Place;
+  bearing?: number;
   height: number;
   roof: number;
+  hasRoof: boolean;
+  lift: number;
 }
 
 export type LightResult = { id: number } & (
   | Footing
   | (Footing & {
       hiddenMonuments: string[];
-      inSight: (Spot | undefined)[];
+      inSight: Map<string, Spot>;
       near: Light;
       far: Light;
     })
@@ -76,6 +81,10 @@ const FADE = 0.85;
 const AHEAD = 10_000;
 const REACH = { peak: 150, rim: 2500 };
 const ROOF_REACH = 70;
+const STREET = { reach: 300, view: 150 };
+const STEP = 5;
+const SIDES = [0, 30, -30, 60, -60, 90, -90];
+const TURNS = [0, 15, -15, 30, -30, 45, -45, 60, -60];
 const ROOF_PATIENCE = { climbing: 6000, standing: 600 };
 const TOP_REACH = 25;
 const AROUND: [number, number][] = [[TOP_REACH, 0], [-TOP_REACH, 0], [0, TOP_REACH], [0, -TOP_REACH]];
@@ -139,15 +148,43 @@ async function roofsAround(place: Place, reach: number, patience: number) {
   return Promise.race([buildings.around(place, reach).catch(() => undefined), late]);
 }
 
-async function stand(place: Place, climb?: Climb): Promise<Place> {
+async function stand({ place, bearing, climb }: LightRequest): Promise<{ place: Place; bearing?: number }> {
   if (!climb) {
-    return place;
+    return { place };
   }
-  if (climb !== 'roof') {
-    return terrain.summitNear(place, REACH[climb]);
+  if (climb === 'peak' || climb === 'rim') {
+    return { place: await terrain.summitNear(place, REACH[climb]) };
   }
-  const roofs = await roofsAround(place, ROOF_REACH, ROOF_PATIENCE.climbing);
-  return roofs ? highest(place, ROOF_REACH, FINE, roofs) : place;
+  const reach = climb === 'roof' ? ROOF_REACH : STREET.reach + STREET.view + STEP;
+  const roofs = await roofsAround(place, reach, ROOF_PATIENCE.climbing);
+  if (!roofs) {
+    return { place };
+  }
+  return climb === 'roof'
+    ? { place: highest(place, reach, FINE, roofs) }
+    : streetNear(place, bearing, roofs);
+}
+
+function streetNear(place: Place, bearing: number, roofs: TileWindow) {
+  const isFree = (spot: Place) =>
+    !roofAt(spot, roofs) && [0, 90, 180, 270].every(side => !roofAt(moved(spot, side, STEP), roofs));
+  let best = { place, bearing, score: STREET.view - STREET.reach };
+  for (let metres = 0; STREET.view - metres > best.score; metres += STEP) {
+    for (const side of SIDES) {
+      const spot = moved(place, bearing + side, metres);
+      for (const turn of TURNS) {
+        let view = 0;
+        while (view < STREET.view && isFree(moved(spot, bearing + turn, view))) {
+          view += STEP;
+        }
+        const score = view - metres - Math.abs(turn);
+        if (view && score > best.score) {
+          best = { place: spot, bearing: bearing + turn, score };
+        }
+      }
+    }
+  }
+  return best;
 }
 
 function roofAt(place: Place, roofs?: TileWindow): number {
@@ -155,12 +192,20 @@ function roofAt(place: Place, roofs?: TileWindow): number {
   return roofs?.cell(Math.floor(x * FINE), Math.floor(y * FINE)) ?? 0;
 }
 
-async function footing(place: Place): Promise<Footing> {
+let above = { roof: 0, hasRoof: false };
+
+function lookUp(place: Place, roofs?: TileWindow): void {
+  const top = roofs ? highest(place, ROOF_REACH, FINE, roofs) : place;
+  above = { roof: roofAt(place, roofs), hasRoof: roofAt(top, roofs) > 0 };
+}
+
+async function land(place: Place, lift: number, bearing?: number): Promise<Footing> {
   const [height, roofs] = await Promise.all([
     terrain.height(place),
-    roofsAround(place, 0, ROOF_PATIENCE.standing)
+    roofsAround(place, ROOF_REACH, ROOF_PATIENCE.standing)
   ]);
-  return { place, height, roof: roofAt(place, roofs) };
+  lookUp(place, roofs);
+  return { place, bearing, height, ...above, lift };
 }
 
 async function show(
@@ -169,28 +214,33 @@ async function show(
   ground: TileWindow,
   roofs?: TileWindow
 ) {
-  const sight = lookFrom(place, lift, cell, ground, roofs);
+  if (roofs) {
+    lookUp(place, roofs);
+  }
+  const sight = lookFrom(place, above.roof + lift, cell, ground, roofs);
+  const footing = { place, height: sight.height, ...above, lift };
   const near = await light(sight.near);
   const far = await light(sight.far, sight.near);
-  const { height, roof } = sight;
   const hiddenMonuments = MONUMENTS.filter(
     monument => !isSeen(sight, monument, monument.footprint)
   ).map(({ name }) => name);
-  const inSight = targets.map(({ name, climb, ...target }) => {
+  const inSight = new Map<string, Spot>();
+  for (const target of targets) {
     if (groundDistance(place, target) > RANGE - REACH.peak) {
-      return undefined;
+      continue;
     }
+    const { name, title, climb } = target;
     const monument = MONUMENTS.find(monument => monument.name === name);
     const summit = climb === 'peak' ? highest(target, REACH.peak, 1, ground) : target;
     const { lng, lat } = monument ?? summit;
     const spot = { lng, lat };
     const isBuilt = roofs && groundDistance(place, spot) < BUILT_RANGE - TOP_REACH;
     const top = isBuilt ? highest(spot, TOP_REACH, FINE, roofs) : spot;
-    return isSeen(sight, top) || isSeen(sight, spot, monument?.footprint ?? AROUND)
-      ? { ...spot, roof: monument?.height ?? (isBuilt ? roofAt(top, roofs) : 0) }
-      : undefined;
-  });
-  const result: LightResult = { id, place, height, roof, hiddenMonuments, inSight, near, far };
+    if (isSeen(sight, top) || isSeen(sight, spot, monument?.footprint ?? AROUND)) {
+      inSight.set(title, { ...spot, roof: monument?.height ?? (isBuilt ? roofAt(top, roofs) : 0) });
+    }
+  }
+  const result: LightResult = { id, ...footing, hiddenMonuments, inSight, near, far };
   self.postMessage(result, { transfer: [near.image, far.image] });
 }
 
@@ -204,14 +254,15 @@ function fail(id: number, missing: 'terrain' | 'buildings', error: unknown): voi
 }
 
 self.onmessage = async ({ data }: MessageEvent<LightRequest>) => {
-  const { id, cell, climb } = data;
+  const { id, lift, cell } = data;
   latest = id;
   let place: Place;
   let ground: TileWindow;
   try {
-    place = await stand(data.place, climb);
+    const spot = await stand(data);
+    place = spot.place;
     if (cell === 1) {
-      self.postMessage({ id, ...(await footing(place)) } satisfies LightResult);
+      self.postMessage({ id, ...(await land(place, lift, spot.bearing)) } satisfies LightResult);
     }
     ground = await terrain.around(place, RANGE);
   } catch (error) {
