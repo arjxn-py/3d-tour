@@ -228,6 +228,8 @@ export class Jupytour {
       if (isNew) {
         this.tray.welcome();
       }
+    } else if (isNew && this.camera.zoom! < CLOSE_ZOOM) {
+      this.message.show('Your map was zoomed out, so this starts at a famous place. To stand on your own map, zoom in first.');
     }
     void this.standAt(start, start.name, start.climb);
   }
