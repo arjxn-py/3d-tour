@@ -8,6 +8,7 @@ import { showCredits } from './credits';
 import { edit } from './editor';
 import { climbFor, highlightsAround, type Climb, type Highlight, type Stop } from './highlights';
 import type { Footing, LightRequest, LightResult } from './light.worker';
+import { Menus } from './menus';
 import { Panel } from './panel';
 import { PARIS, isSame, nearestDestination, savePlaces, savedPlaces } from './places';
 import { element } from './pin';
@@ -67,6 +68,7 @@ export class Tour3D {
   private readonly storageKey: string;
   readonly panel: Panel;
   private readonly tray: Tray;
+  private readonly menus: Menus;
   private readonly controls = element('controls');
   private readonly hideCredits: () => void;
   private readonly scene: Scene;
@@ -128,14 +130,16 @@ export class Tour3D {
       save: stop => this.toggleSaved(stop),
       editPlace: stop => void this.editPlace(stop)
     });
-    this.panel = new Panel({
-      lookAt: id => this.scene.look(this.people.find(person => person.id === id)),
+    this.menus = new Menus(this.controls, {
       goTo: destination => {
         this.tour.end();
         this.scene.travel(destination, destination.zoom);
         void this.standAt(destination, destination.name);
       },
-      search,
+      search
+    });
+    this.panel = new Panel({
+      lookAt: id => this.scene.look(this.people.find(person => person.id === id)),
       raise: (lift, moving) => {
         this.lift = lift;
         this.scene.raise(lift);
@@ -435,6 +439,7 @@ export class Tour3D {
     const [nearest] = [...this.highlights].sort((a, b) => distance(a) - distance(b));
     const near = nearest && distance(nearest) < NEARBY ? `Near ${nearest.name}` : 'Open ground';
     this.tray.showPlace(this.placeName ?? near);
+    this.menus.showPlace(this.place);
   }
 
   private standOn(footing: Footing): void {

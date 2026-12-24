@@ -5,7 +5,7 @@
   "keywords": ["jupyter", "jupyterlab", "jupyterlab-extension", "jupytergis"],
   "license": "BSD-3-Clause",
   "private": true,
-  "files": ["docs/logo.svg", "highlights/*.json", "lib/**/*.{d.ts,js,js.map}", "models/*.glb", "schema/*.json", "style/*.css"],
+  "files": ["docs/logo.svg", "highlights/*.json", "lib/**/*.{d.ts,js,js.map}", "models/*.glb", "postcards/*.webp", "schema/*.json", "style/*.css"],
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
   "style": "style/index.css",
