@@ -60,7 +60,6 @@
 .jp-3DTour-height,
 .jp-3DTour-hint,
 .jp-3DTour-empty,
-.jp-3DTour-noPlaces,
 .jp-3DTour-hidden,
 .jp-3DTour-event {
   color: var(--jp-ui-font-color2);
@@ -120,62 +119,6 @@
   outline-offset: 1px;
 }
 
-.jp-3DTour-panel :is(.jp-3DTour-stops, .jp-3DTour-mine) li {
-  display: flex;
-  align-items: center;
-}
-
-.jp-3DTour-panel .jp-3DTour-visit {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 5px;
-  border: 0;
-  background: none;
-  text-align: left;
-}
-
-.jp-3DTour-visit > :last-child {
-  min-width: 0;
-}
-
-.jp-3DTour-visit :is(b, small) {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.jp-3DTour-visit b {
-  font-weight: 500;
-}
-
-.jp-3DTour-photo {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 6px;
-  background: var(--jp-layout-color3) center / cover;
-}
-
-.jp-3DTour-visit[aria-current] .jp-3DTour-photo {
-  outline: 3px solid var(--jp-brand-color1);
-}
-
-.jp-3DTour-visit[aria-current] b {
-  color: var(--jp-brand-color1);
-  font-weight: 600;
-}
-
-.jp-3DTour-panel :is(.jp-3DTour-star, .jp-3DTour-edit) {
-  padding: 4px 6px;
-  border: 0;
-  background: none;
-  color: var(--jp-ui-font-color2);
-  font-size: 16px;
-}
-
 .jp-3DTour-editor {
   width: 340px;
 }
@@ -189,10 +132,6 @@
   width: 100%;
   box-sizing: border-box;
   resize: vertical;
-}
-
-.jp-3DTour-panel :is(.jp-3DTour-more, .jp-3DTour-add) {
-  margin-top: 8px;
 }
 
 .jp-3DTour-panel label {
@@ -266,26 +205,35 @@
   grid-column: 1 / -1;
 }
 
-.jp-3DTour-bottom {
+.jp-3DTour-controls {
   position: absolute;
   z-index: 3;
-  inset: auto 0 0;
-  max-height: 100%;
+  inset: 0;
+  container-type: size;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  justify-content: end;
   gap: 8px;
   pointer-events: none;
 }
 
-.jp-3DTour-bottom > * {
+.jp-3DTour-bar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 10px;
+}
+
+.jp-3DTour-bar > *,
+.jp-3DTour-credits {
   pointer-events: auto;
 }
 
 .jp-3DTour-tray,
 .jp-3DTour-visitCard {
   position: relative;
-  width: min(520px, calc(100% - 20px));
+  max-height: calc(100cqh - 40px);
   box-sizing: border-box;
   display: flex;
   overflow: hidden;
@@ -297,29 +245,264 @@
 }
 
 .jp-3DTour-tray {
-  flex-wrap: wrap;
+  flex: 0 1 1260px;
+  margin: 0 auto;
+  display: grid;
   align-items: center;
-  gap: 10px 16px;
+  gap: 10px 18px;
   padding: 12px 14px;
 }
 
 .jp-3DTour-where {
-  flex: 999 1 220px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
 }
 
 .jp-3DTour-choices {
-  flex: 1 1 130px;
-  align-self: end;
+  order: 1;
   display: flex;
-  flex-wrap: wrap;
   gap: 8px;
 }
 
 .jp-3DTour-choices button {
-  flex: 1 1 120px;
+  flex: 1;
+}
+
+.jp-3DTour-tabs {
+  display: flex;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--jp-layout-color2);
+}
+
+.jp-3DTour-tabs button {
+  flex: 1 0 auto;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--jp-ui-font-color2);
+}
+
+.jp-3DTour-tabs [aria-pressed='true'],
+.jp-3DTour-tabs [aria-pressed='true']:hover {
+  color: var(--jp-ui-font-color1);
+  background: var(--jp-layout-color1);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+}
+
+.jp-3DTour-places {
+  --jp-3DTour-tile: 76px;
+  min-width: 0;
+  min-height: calc(var(--jp-3DTour-tile) + 14px);
+  display: flex;
+  align-items: start;
+  gap: 8px;
+}
+
+.jp-3DTour-empty {
+  align-self: center;
+}
+
+.jp-3DTour-tray .jp-3DTour-stops {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  margin: -3px;
+  padding: 3px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.jp-3DTour-tray.jp-mod-expanded {
+  align-items: end;
+}
+
+.jp-mod-expanded .jp-3DTour-stops {
+  flex-wrap: wrap;
+  max-height: 45cqh;
+}
+
+.jp-mod-expanded .jp-3DTour-more {
+  align-self: end;
+  margin-bottom: calc(var(--jp-3DTour-tile) / 3 + 14px);
+}
+
+.jp-3DTour-stops li {
+  position: relative;
+  flex: none;
+  width: var(--jp-3DTour-tile);
+}
+
+.jp-3DTour-tray :is(.jp-3DTour-visit, .jp-3DTour-add, .jp-3DTour-more) {
+  flex: none;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.jp-3DTour-tray :is(.jp-3DTour-visit, .jp-3DTour-add, .jp-3DTour-more):hover {
+  background: none;
+  text-decoration: underline;
+}
+
+.jp-3DTour-tray .jp-3DTour-add {
+  width: var(--jp-3DTour-tile);
+}
+
+.jp-3DTour-tray .jp-3DTour-more {
+  width: min-content;
+  height: calc(var(--jp-3DTour-tile) * 2 / 3);
+  padding: 0 6px;
+}
+
+.jp-3DTour-places b {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 4px;
+  font-size: var(--jp-ui-font-size0);
+  font-weight: 500;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.jp-3DTour-photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--jp-layout-color3) center / cover;
+}
+
+.jp-3DTour-photo svg {
+  width: 26px;
+}
+
+.jp-3DTour-photo .jp-3DTour-seen {
+  position: absolute;
+  bottom: 3px;
+  left: 5px;
+  width: 18px;
+  filter: drop-shadow(0 0 2px #000);
+}
+
+.jp-3DTour-add .jp-3DTour-photo {
+  border: 1px dashed var(--jp-border-color1);
+  background: none;
+  font-size: 20px;
+}
+
+.jp-3DTour-visit[aria-current] .jp-3DTour-photo {
+  border: 3px solid var(--jp-brand-color1);
+}
+
+.jp-3DTour-visit[aria-current] b {
+  color: var(--jp-brand-color1);
+  font-weight: 600;
+}
+
+.jp-3DTour-tray :is(.jp-3DTour-star, .jp-3DTour-edit) {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--jp-layout-color1);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.jp-3DTour-tray .jp-3DTour-edit {
+  right: auto;
+  left: 4px;
+}
+
+@container (width >= 600px) {
+  .jp-3DTour-tray {
+    grid-template: 1fr auto / clamp(150px, 20cqw, 190px) minmax(0, 1fr) clamp(124px, 15cqw, 140px);
+  }
+
+  .jp-3DTour-where {
+    align-self: end;
+  }
+
+  .jp-3DTour-tabs {
+    grid-area: 2 / 1;
+    align-self: start;
+  }
+
+  .jp-3DTour-places {
+    grid-area: 1 / 2 / 3;
+  }
+
+  .jp-3DTour-choices {
+    grid-area: 1 / 3 / 3;
+    flex-direction: column;
+  }
+}
+
+@container (width >= 720px) and (height >= 420px) {
+  .jp-3DTour-places {
+    --jp-3DTour-tile: 94px;
+  }
+}
+
+.jp-3DTour-tray.jp-mod-touring {
+  order: 1;
+  flex: 0 999 auto;
+  margin: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.jp-mod-touring .jp-3DTour-places {
+  grid-area: auto;
+  min-height: 0;
+}
+
+:not(.jp-3DTour-looking) > .jp-3DTour-controls .jp-3DTour-hint,
+.jp-mod-touring :is(.jp-3DTour-where, .jp-3DTour-tabs, .jp-3DTour-choices, .jp-3DTour-star, .jp-3DTour-edit, .jp-3DTour-add, .jp-3DTour-more),
+.jp-3DTour-looking :is(.jp-mod-touring, .jp-3DTour-tabs, .jp-3DTour-stops, .jp-3DTour-empty, .jp-3DTour-more, .jp-3DTour-add .jp-3DTour-photo) {
+  display: none;
+}
+
+@container (width < 860px) or (height < 420px) {
+  .jp-mod-touring {
+    display: none;
+  }
+}
+
+.jp-3DTour-looking .jp-3DTour-places {
+  min-height: 0;
+}
+
+.jp-3DTour-looking .jp-3DTour-add {
+  width: auto;
+  text-decoration: underline;
+}
+
+@container (width >= 600px) {
+  .jp-3DTour-looking .jp-3DTour-tray {
+    grid-template-columns: minmax(0, 1fr) clamp(124px, 15cqw, 140px);
+  }
+
+  .jp-3DTour-looking .jp-3DTour-places {
+    grid-area: 2 / 1;
+  }
+
+  .jp-3DTour-looking .jp-3DTour-choices {
+    grid-area: 1 / 2 / 3;
+  }
 }
 
 .jp-3DTour-visitCard {
+  flex: 0 1 520px;
   flex-wrap: wrap;
   overflow-y: auto;
 }
@@ -335,10 +518,13 @@
   }
 }
 
+.jp-3DTour-looking .jp-3DTour-bar {
+  padding-left: 260px;
+}
+
 .jp-3DTour-looking :is(.jp-3DTour-tray, .jp-3DTour-visitCard) {
-  align-self: end;
-  margin-right: 10px;
-  width: min(520px, calc(100% - 270px));
+  flex-basis: 520px;
+  margin: 0 0 0 auto;
 }
 
 .jp-3DTour-credits {
@@ -733,7 +919,7 @@
 
 @media (width < 760px) or (height < 500px) {
   .jp-3DTour-visitCard {
-    width: min(680px, calc(100% - 20px));
+    flex-basis: 680px;
   }
 
   .jp-3DTour-visitCard :is(h2, .jp-3DTour-unfold) {
@@ -762,8 +948,8 @@
     height: 100px;
   }
 
-  .jp-3DTour-looking :is(.jp-3DTour-tray, .jp-3DTour-visitCard) {
-    width: calc(100% - 160px);
+  .jp-3DTour-looking .jp-3DTour-bar {
+    padding-left: 150px;
   }
 }
 
@@ -772,8 +958,8 @@
     inset: 36px auto auto 10px;
   }
 
-  .jp-3DTour-looking :is(.jp-3DTour-tray, .jp-3DTour-visitCard) {
-    width: calc(100% - 20px);
+  .jp-3DTour-looking .jp-3DTour-bar {
+    padding-left: 10px;
   }
 }
 
