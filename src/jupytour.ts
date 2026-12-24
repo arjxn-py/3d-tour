@@ -1,5 +1,4 @@
 import type { IJupyterGISModel } from '@jupytergis/schema';
-import { Notification } from '@jupyterlab/apputils';
 import type { ServerConnection } from '@jupyterlab/services';
 import type { CameraOptions, Map as MapLibre } from 'maplibre-gl';
 
@@ -10,6 +9,7 @@ import { Heights } from './heights';
 import { climbFor, highlightsAround, type Climb, type Highlight, type Stop } from './highlights';
 import type { Footing, LightRequest, LightResult } from './light.worker';
 import { Menus } from './menus';
+import { Message } from './message';
 import { PARIS, isSame, nearestDestination, savePlaces, savedPlaces } from './places';
 import { element } from './pin';
 import { hidePosition } from './privacy';
@@ -72,6 +72,7 @@ export class Jupytour {
   private readonly heights: Heights;
   private readonly tray: Tray;
   private readonly controls = element('controls');
+  private readonly message = new Message(this.controls);
   private readonly hideCredits: () => void;
   private readonly scene: Scene;
   private readonly connection: Connection;
@@ -402,10 +403,7 @@ export class Jupytour {
       const others = savedPlaces(this.model).filter(place => !isSame(place, stop));
       savePlaces(this.model, others.toSpliced(index, 0, places[index]));
     };
-    Notification.info(`Removed ${name} from your tour.`, {
-      autoClose: 8000,
-      actions: [{ label: 'Undo', callback: undo }]
-    });
+    this.message.show(`Removed ${name} from your tour.`, undo);
   }
 
   private async editPlace(stop?: Stop): Promise<void> {
@@ -428,9 +426,7 @@ export class Jupytour {
 
   private light(request: Asked): void {
     if (Math.abs(request.place.lat) > MAX_LATITUDE) {
-      Notification.warning('That is too close to the pole. Pick somewhere further away.', {
-        autoClose: 6000
-      });
+      this.message.show('That is too close to the pole. Pick somewhere further away.');
       return;
     }
     this.asked = request;
@@ -492,11 +488,10 @@ export class Jupytour {
     if ('missing' in result) {
       this.arriving = false;
       this.lookNext = false;
-      Notification.warning(
+      this.message.show(
         result.missing === 'terrain'
           ? 'The terrain here did not load. Try again.'
-          : 'The buildings here did not load, so you can see through them.',
-        { autoClose: 6000 }
+          : 'The buildings here did not load, so you can see through them.'
       );
       return;
     }

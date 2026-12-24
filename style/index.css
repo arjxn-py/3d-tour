@@ -383,10 +383,22 @@
 }
 
 .jp-Jupytour-bar > *,
+.jp-Jupytour-message,
 .jp-Jupytour-credits {
   pointer-events: auto;
 }
 
+.jp-Jupytour-message:not(:empty) {
+  align-self: center;
+  max-width: calc(100% - 20px);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+}
+
+.jp-Jupytour-message:not(:empty),
 .jp-Jupytour-tray,
 .jp-Jupytour-visitCard,
 .jp-Jupytour-heights {
