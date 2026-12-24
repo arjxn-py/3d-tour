@@ -136,9 +136,7 @@ export class Jupytour {
       climb: climb => void this.standAt({ ...this.going, lift: EYE }, this.placeName, climb),
       raise: (lift, moving) => {
         this.lift = lift;
-        if (moving) {
-          this.scene.raise(lift);
-        }
+        this.scene.raise(lift, moving);
         this.light({ place: this.place, name: this.placeName, cell: moving ? MOVING : SHARP });
       }
     });
@@ -286,6 +284,7 @@ export class Jupytour {
     this.facing = place.bearing;
     this.going = place;
     this.lift = place.lift ?? EYE;
+    this.scene.raise(this.lift, false);
     this.tray.hideHeight();
     const name = known ?? (await highlightsAt(place))[0]?.name ?? null;
     if (this.going !== place) {
@@ -520,7 +519,7 @@ export class Jupytour {
     this.placeName = this.answering.name;
     this.showPlace();
     this.tray.showHeight(footing.height + footing.roof);
-    this.heights.show(footing);
+    this.heights.show(footing, this.lift);
     this.stand();
     this.showPeople();
   }

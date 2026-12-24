@@ -46,7 +46,6 @@ export interface Footing extends Standpoint {
   height: number;
   roof: number;
   hasRoof: boolean;
-  lift: number;
 }
 
 export type LightResult = { id: number } & (
@@ -297,14 +296,14 @@ function lookUp(place: Place, roofs?: TileWindow): void {
   above = { roof: roofAt(place, roofs), hasRoof: isFront || roofAt(top, roofs) > 0 };
 }
 
-async function land(standpoint: Standpoint, lift: number): Promise<Footing> {
+async function land(standpoint: Standpoint): Promise<Footing> {
   const { place } = standpoint;
   const [height, roofs] = await Promise.all([
     terrain.height(place),
     roofsAround(place, ROOF_REACH, ROOF_PATIENCE.standing)
   ]);
   lookUp(place, roofs);
-  return { ...standpoint, height, ...above, lift };
+  return { ...standpoint, height, ...above };
 }
 
 async function show(
@@ -317,7 +316,7 @@ async function show(
     lookUp(place, roofs);
   }
   const sight = lookFrom(place, above.roof + lift, cell, ground, roofs);
-  const footing = { place, height: sight.height, ...above, lift };
+  const footing = { place, height: sight.height, ...above };
   const near = await light(sight.near);
   const far = await light(sight.far, sight.near);
   const hiddenMonuments = MONUMENTS.filter(
@@ -353,7 +352,7 @@ function fail(id: number, missing: 'terrain' | 'buildings', error: unknown): voi
 }
 
 self.onmessage = async ({ data }: MessageEvent<LightRequest>) => {
-  const { id, lift, cell } = data;
+  const { id, cell } = data;
   latest = id;
   let place: Place;
   let ground: TileWindow;
@@ -361,7 +360,7 @@ self.onmessage = async ({ data }: MessageEvent<LightRequest>) => {
     const spot = await stand(data);
     place = spot.place;
     if (cell === 1) {
-      self.postMessage({ id, ...(await land(spot, lift)) } satisfies LightResult);
+      self.postMessage({ id, ...(await land(spot)) } satisfies LightResult);
     }
     ground = await terrain.around(place, RANGE);
   } catch (error) {
@@ -381,8 +380,13 @@ self.onmessage = async ({ data }: MessageEvent<LightRequest>) => {
   if (!roofs) {
     try {
       const late = await loading;
+      const spot = await stand(data);
+      if (id === latest && groundDistance(place, spot.place) > 1) {
+        self.postMessage({ id, ...(await land(spot)) } satisfies LightResult);
+        ground = await terrain.around(spot.place, RANGE);
+      }
       if (id === latest) {
-        await show(data, place, ground, late);
+        await show(data, spot.place, ground, late);
       }
     } catch (error) {
       fail(id, 'buildings', error);
