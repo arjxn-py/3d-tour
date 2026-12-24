@@ -6,10 +6,10 @@ import type { CameraOptions, Map as MapLibre } from 'maplibre-gl';
 import { Connection } from './connection';
 import { showCredits } from './credits';
 import { edit } from './editor';
+import { Heights } from './heights';
 import { climbFor, highlightsAround, type Climb, type Highlight, type Stop } from './highlights';
 import type { Footing, LightRequest, LightResult } from './light.worker';
 import { Menus } from './menus';
-import { Panel } from './panel';
 import { PARIS, isSame, nearestDestination, savePlaces, savedPlaces } from './places';
 import { element } from './pin';
 import { hidePosition } from './privacy';
@@ -41,7 +41,7 @@ const MOVING = 3;
 
 type Standing = Place & { name: string | null; bearing?: number };
 type Start = Standing & { zoom: number; climb?: Climb };
-type Asked = Omit<LightRequest, 'id' | 'lift' | 'targets'> & { name: string | null };
+type Asked = Omit<LightRequest, 'id' | 'lift' | 'bearing' | 'targets'> & { name: string | null };
 
 export interface Tour3DOptions {
   map: MapLibre;
@@ -67,8 +67,8 @@ export class Tour3D {
   private readonly showPanels: () => void;
   private readonly stopped: () => void;
   private readonly storageKey: string;
-  readonly panel: Panel;
   readonly menus: Menus;
+  private readonly heights: Heights;
   private readonly tray: Tray;
   private readonly controls = element('controls');
   private readonly hideCredits: () => void;
@@ -77,7 +77,7 @@ export class Tour3D {
   private readonly tour: Tour;
   private place: Place;
   private placeName: string | null;
-  private going?: Place;
+  private going: Spot & { bearing?: number };
   private people: Person[] = [];
   private asked: Asked | null = null;
   private answering: Asked;
@@ -119,12 +119,22 @@ export class Tour3D {
     this.stopped = stopped;
     this.storageKey = `jupytergis-3d-tour:${path}`;
     const start = this.start(resume);
-    this.place = start;
+    this.place = this.going = start;
     this.placeName = start.name;
 
     const bar = element('bar');
     this.controls.append(bar);
     map.getContainer().append(this.controls);
+    this.heights = new Heights(bar, {
+      climb: climb => void this.standAt({ ...this.going, lift: EYE }, this.placeName, climb),
+      raise: (lift, moving) => {
+        this.lift = lift;
+        if (moving) {
+          this.scene.raise(lift);
+        }
+        this.light({ place: this.place, name: this.placeName, cell: moving ? MOVING : SHARP });
+      }
+    });
     this.tray = new Tray(bar, {
       look: () => this.look(),
       tour: () => this.startTour(),
@@ -143,13 +153,6 @@ export class Tour3D {
       showSatellite: shown => (this.scene.satellite = shown),
       showSight: shown => (this.scene.shaded = shown),
       toggleJupyter
-    });
-    this.panel = new Panel({
-      raise: (lift, moving) => {
-        this.lift = lift;
-        this.scene.raise(lift);
-        this.light({ place: this.place, name: this.placeName, cell: moving ? MOVING : SHARP });
-      }
     });
 
     const satellite = !hasImagery(map);
@@ -243,13 +246,14 @@ export class Tour3D {
   }
 
   private async standAt(
-    place: Place & { bearing?: number },
+    place: Spot & { bearing?: number },
     known: string | null,
     climb?: Climb
   ): Promise<void> {
     this.arriving = true;
     this.facing = place.bearing;
     this.going = place;
+    this.lift = place.lift ?? EYE;
     const name = known ?? (await highlightsAround(place, SAME_SPOT))[0]?.name ?? null;
     if (this.going !== place) {
       return;
@@ -438,7 +442,8 @@ export class Tour3D {
       const { name: _, ...asked } = this.asked;
       this.answering = this.asked;
       const id = ++this.posted;
-      this.worker.postMessage({ id, ...asked, lift: this.lift, targets } satisfies LightRequest);
+      const { lift, scene: { bearing } } = this;
+      this.worker.postMessage({ id, ...asked, lift, bearing, targets } satisfies LightRequest);
       this.asked = null;
     }
   }
@@ -457,6 +462,7 @@ export class Tour3D {
     this.placeName = this.answering.name;
     this.showPlace();
     this.tray.showHeight(footing.height + footing.roof);
+    this.heights.show(footing);
     this.stand();
     this.showPeople();
   }
@@ -500,10 +506,10 @@ export class Tour3D {
   }
 
   private stand(): void {
-    const standing: Standing = { ...this.place, name: this.placeName, bearing: this.facing };
+    const { place: { lng, lat }, lift } = this;
+    const standing: Standing = { lng, lat, name: this.placeName, bearing: this.facing };
     localStorage.setItem(this.storageKey, JSON.stringify(standing));
-    const { place, lift } = this;
-    this.connection.send({ type: 'stand', ...place, bearing: this.scene.bearing, lift });
+    this.connection.send({ type: 'stand', lng, lat, bearing: this.scene.bearing, lift });
   }
 
   private send(type: 'say' | 'leave', text: string): boolean {

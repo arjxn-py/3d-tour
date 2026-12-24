@@ -1,7 +1,7 @@
 import type { Stop } from './highlights';
+import { icon } from './icon';
 import { element } from './pin';
 import { isSame } from './places';
-import { icon } from './sidebar';
 import { read, type Article } from './wikipedia';
 
 export interface TrayEvents {
