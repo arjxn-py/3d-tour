@@ -1,40 +1,18 @@
-import type { Stop } from './highlights';
-import { DESTINATIONS, isSame, type Destination } from './places';
+import { DESTINATIONS, type Destination } from './places';
 import { EYE, MAX_LIFT } from './terrain';
-import { read, type Article } from './wikipedia';
 
 export interface PanelEvents {
   lookAt(id: string): void;
-  visit(stop: Stop): void;
   goTo(destination: Destination): void;
   search(): void;
-  save(stop: Stop): void;
-  editPlace(stop?: Stop): void;
   raise(lift: number, moving: boolean): void;
   showSatellite(shown: boolean): void;
   showSight(shown: boolean): void;
   send(type: 'say' | 'leave', text: string): boolean;
 }
 
-export interface ListedStop extends Stop {
-  inSight: boolean;
-}
-
-const FEW = 8;
 const TEMPLATE = `
   <div class="jp-3DTour-scroll">
-    <section class="jp-3DTour-highlights" aria-label="Places around you">
-      <h3>Places around you</h3>
-      <ul class="jp-3DTour-stops"></ul>
-      <p class="jp-3DTour-empty"></p>
-      <button type="button" class="jp-3DTour-more">Show more</button>
-    </section>
-    <section aria-label="My tour">
-      <h3>My tour</h3>
-      <ul class="jp-3DTour-mine"></ul>
-      <p class="jp-3DTour-noPlaces">Star a place, or add this spot, to make your own tour. It is saved in this map.</p>
-      <button type="button" class="jp-3DTour-add">Add this spot</button>
-    </section>
     <section aria-label="Where next?">
       <h3>Where next?</h3>
       <div class="jp-3DTour-actions">
@@ -71,10 +49,6 @@ export class Panel {
   readonly element = document.createElement('div');
   private readonly events: PanelEvents;
   private readonly sightings = new Map<string, HTMLElement>();
-  private highlights: ListedStop[] = [];
-  private mine: Stop[] = [];
-  private current?: Stop;
-  private expanded = false;
   private shown = '';
 
   constructor(events: PanelEvents) {
@@ -82,12 +56,7 @@ export class Panel {
     this.element.className = 'jp-3DTour-panel';
     this.element.innerHTML = TEMPLATE;
 
-    this.find('add').onclick = () => events.editPlace();
     this.find('search').onclick = () => events.search();
-    this.find('more').onclick = () => {
-      this.expanded = !this.expanded;
-      this.listHighlights();
-    };
     this.check('satellite').onchange = () => events.showSatellite(this.check('satellite').checked);
     this.check('sight').onchange = () => events.showSight(this.check('sight').checked);
 
@@ -124,7 +93,6 @@ export class Panel {
         input.value = '';
       }
     };
-    this.showPlaces([]);
     this.showPeople([]);
   }
 
@@ -134,86 +102,6 @@ export class Panel {
 
   set satellite(shown: boolean) {
     this.check('satellite').checked = shown;
-  }
-
-  showHighlights(highlights: ListedStop[], tooFar: boolean): void {
-    this.highlights = highlights;
-    this.find('empty').textContent = tooFar
-      ? 'Zoom in to a city or a mountain range to see its famous places.'
-      : highlights.length
-        ? ''
-        : 'No famous places here. Zoom out a little, or go somewhere else.';
-    this.listHighlights();
-  }
-
-  showPlaces(places: Stop[]): void {
-    this.mine = places;
-    this.find('noPlaces').hidden = places.length > 0;
-    const rows = this.rows(places.map(place => ({ ...place, inSight: false })));
-    rows.forEach((row, i) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'jp-3DTour-edit';
-      button.textContent = '✎';
-      button.title = 'Edit this stop';
-      button.ariaLabel = `${button.title}: ${places[i].name}`;
-      button.onclick = () => this.events.editPlace(places[i]);
-      row.querySelector('.jp-3DTour-star')!.before(button);
-    });
-    this.find('mine').replaceChildren(...rows);
-    this.listHighlights();
-  }
-
-  markStop(stop?: Stop): void {
-    this.current = stop;
-    this.showPlaces(this.mine);
-  }
-
-  get listed(): ListedStop[] {
-    return this.highlights.slice(0, this.expanded ? undefined : FEW);
-  }
-
-  private listHighlights(): void {
-    this.find('more').hidden = this.highlights.length <= FEW;
-    this.find('more').textContent = this.expanded ? 'Show fewer' : `Show all ${this.highlights.length}`;
-    this.find('stops').replaceChildren(...this.rows(this.listed));
-  }
-
-  private rows(stops: ListedStop[]): HTMLElement[] {
-    const articles = read(stops.map(({ title }) => title));
-    return stops.map((stop, i) => this.row(stop, articles[i]));
-  }
-
-  private row({ inSight, ...stop }: ListedStop, article: Promise<Article | undefined>): HTMLElement {
-    const item = document.createElement('li');
-    const visit = document.createElement('button');
-    const photo = document.createElement('span');
-    const text = document.createElement('span');
-    const name = document.createElement('b');
-    const kind = document.createElement('small');
-    visit.type = 'button';
-    visit.className = 'jp-3DTour-visit';
-    visit.ariaCurrent = this.current && isSame(this.current, stop) ? 'step' : null;
-    photo.className = 'jp-3DTour-photo';
-    name.textContent = stop.name;
-    kind.textContent = inSight ? `${stop.kind} · you can see it` : stop.kind;
-    text.append(name, kind);
-    visit.append(photo, text);
-    visit.onclick = () => this.events.visit(stop);
-    void article.then(found => {
-      photo.style.backgroundImage = found?.photo ? `url("${found.photo.url}")` : '';
-    });
-
-    const saved = this.mine.some(place => isSame(place, stop));
-    const star = document.createElement('button');
-    star.type = 'button';
-    star.className = 'jp-3DTour-star';
-    star.textContent = saved ? '★' : '☆';
-    star.title = saved ? 'Remove from my tour' : 'Add to my tour';
-    star.ariaLabel = `${star.title}: ${stop.name}`;
-    star.onclick = () => this.events.save(stop);
-    item.append(visit, star);
-    return item;
   }
 
   showPeople(people: { id: string; name: string; where: string }[]): void {
