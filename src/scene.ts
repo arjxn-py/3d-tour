@@ -109,6 +109,7 @@ export class Scene {
   private before = OVERVIEW;
   private dragging = false;
   private flight = 0;
+  private flying = 0;
   private inset?: Inset;
   private horizon?: Horizon;
   private seen: Seen[] = [];
@@ -242,7 +243,7 @@ export class Scene {
     shine(this.map, result);
     this.inset?.light(result);
     this.shade();
-    if (this.looking && !moving) {
+    if (this.looking && !moving && this.flying !== this.flight) {
       this.aim();
     }
   }
@@ -350,14 +351,15 @@ export class Scene {
     } else {
       this.turn(this.heading.bearing, LEVEL);
     }
-    void this.fly(from, this.eye());
+    void this.fly(from, () => this.eye());
   }
 
   leaveLook(): void {
     this.setLooking(false);
     const { before } = this;
     const { bearing } = this.heading;
-    void this.fly(this.eye(), this.overview(this.place, before, bearing)).then(arrived => {
+    const camera = this.overview(this.place, before, bearing);
+    void this.fly(this.eye(), () => camera).then(arrived => {
       if (arrived) {
         this.map.setCenterClampedToGround(true);
         this.map.jumpTo({ center: this.place, ...before, bearing });
@@ -542,12 +544,11 @@ export class Scene {
     });
   }
 
-  private fly(from: Camera, to: Camera): Promise<boolean> {
+  private fly(from: Camera, target: () => Camera): Promise<boolean> {
     const flight = ++this.flight;
+    this.flying = flight;
     const duration = isStill() ? 0 : FLIGHT;
     const start = project(from.place);
-    const end = project(to.place);
-    const turn = ((to.bearing - from.bearing + 540) % 360) - 180;
     const began = performance.now();
     return new Promise(resolve => {
       const step = (now: number) => {
@@ -558,6 +559,9 @@ export class Scene {
         const t = duration ? Math.min(1, Math.max(0, (now - began) / duration)) : 1;
         const eased = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
         const mix = (a: number, b: number) => a + (b - a) * eased;
+        const to = target();
+        const end = project(to.place);
+        const turn = ((to.bearing - from.bearing + 540) % 360) - 180;
         this.put({
           place: unproject({ x: mix(start.x, end.x), y: mix(start.y, end.y) }),
           altitude: mix(from.altitude, to.altitude),
@@ -568,6 +572,7 @@ export class Scene {
         if (t < 1) {
           requestAnimationFrame(step);
         } else {
+          this.flying = 0;
           resolve(true);
         }
       };
