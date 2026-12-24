@@ -329,8 +329,20 @@ export class Tour3D {
   private toggleSaved({ name, kind, title, lng, lat }: Stop): void {
     const places = savedPlaces(this.model);
     const stop = { name, kind, title, lng, lat };
-    const others = places.filter(place => !isSame(place, stop));
-    savePlaces(this.model, others.length < places.length ? others : [...places, stop]);
+    const index = places.findIndex(place => isSame(place, stop));
+    if (index < 0) {
+      savePlaces(this.model, [...places, stop]);
+      return;
+    }
+    savePlaces(this.model, places.toSpliced(index, 1));
+    const undo = () => {
+      const others = savedPlaces(this.model).filter(place => !isSame(place, stop));
+      savePlaces(this.model, others.toSpliced(index, 0, places[index]));
+    };
+    Notification.info(`Removed ${name} from your tour.`, {
+      autoClose: 8000,
+      actions: [{ label: 'Undo', callback: undo }]
+    });
   }
 
   private async editPlace(stop?: Stop): Promise<void> {
