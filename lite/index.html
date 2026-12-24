@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>3D Tour</title>
+<!-- JupyterLite does not start without this block. -->
+<script id="jupyter-config-data" type="application/json">
+  {}
+</script>
+<script>
+  const params = new URLSearchParams(location.search);
+  if (!params.has('path')) {
+    params.set('path', 'agra.jGIS');
+  }
+  location.replace(`lab/index.html?${params}`);
+</script>
