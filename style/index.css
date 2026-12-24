@@ -44,6 +44,10 @@
   cursor: pointer;
 }
 
+.jp-Jupytour-controls button > svg {
+  vertical-align: middle;
+}
+
 @media (hover: hover) {
   .jp-Jupytour-controls button:hover {
     background: var(--jp-layout-color3);
@@ -589,6 +593,7 @@
 
 .jp-Jupytour-photo svg {
   width: 26px;
+  height: auto;
 }
 
 .jp-Jupytour-photo .jp-Jupytour-seen {
@@ -602,7 +607,6 @@
 .jp-Jupytour-add .jp-Jupytour-photo {
   border: 1px dashed var(--jp-border-color1);
   background: none;
-  font-size: 20px;
 }
 
 .jp-Jupytour-visit[aria-current] .jp-Jupytour-photo {
@@ -624,8 +628,6 @@
   border: 0;
   border-radius: 50%;
   background: var(--jp-layout-color1);
-  font-size: 15px;
-  line-height: 1;
 }
 
 .jp-Jupytour-tray .jp-Jupytour-edit {
@@ -878,14 +880,25 @@
   font-variant-numeric: tabular-nums;
 }
 
+.jp-Jupytour-steps button {
+  padding-inline: 8px;
+}
+
+.jp-Jupytour-previous svg {
+  rotate: 90deg;
+}
+
+.jp-Jupytour-next svg {
+  rotate: -90deg;
+}
+
 .jp-Jupytour-visitCard .jp-Jupytour-close {
   position: absolute;
   top: 6px;
   right: 6px;
-  padding: 0 8px;
+  padding: 4px 6px;
   border: 0;
   background: var(--jp-layout-color1);
-  font-size: 20px;
 }
 
 .jp-Jupytour-looking .jp-Jupytour-close {

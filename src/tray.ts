@@ -1,3 +1,5 @@
+import { addIcon, editIcon } from '@jupyterlab/ui-components';
+
 import type { Stop } from './highlights';
 import { icon } from './icon';
 import { element } from './pin';
@@ -30,6 +32,9 @@ const SEEN = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class=
   <path fill="#fff" d="M12 5C6 5 2.5 9.5 1 12c1.5 2.5 5 7 11 7s9.5-4.5 11-7c-1.5-2.5-5-7-11-7z" />
   <circle cx="12" cy="12" r="4" fill="#222" />
 </svg>`;
+const star = (fill: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="16" viewBox="0 0 24 24">
+  <path fill="${fill}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 17.3 18.2 21l-1.7-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.5 14l-1.7 7z" />
+</svg>`;
 const TEMPLATE = `
   <div class="jp-Jupytour-where">
     <p class="jp-Jupytour-welcome">Stand anywhere on Earth and see what you would see.</p>
@@ -49,7 +54,7 @@ const TEMPLATE = `
     <ul class="jp-Jupytour-stops"></ul>
     <p class="jp-Jupytour-empty"></p>
     <button type="button" class="jp-Jupytour-more"></button>
-    <button type="button" class="jp-Jupytour-add"><span class="jp-Jupytour-photo">+</span><b>Add this spot</b></button>
+    <button type="button" class="jp-Jupytour-add"><span class="jp-Jupytour-photo">${addIcon.svgstr}</span><b>Add this spot</b></button>
   </section>
 `;
 
@@ -216,11 +221,11 @@ export class Tray {
       }
     });
 
-    const button = (className: string, text: string, title: string, click: () => void) => {
+    const button = (className: string, svg: string, title: string, click: () => void) => {
       const node = document.createElement('button');
       node.type = 'button';
       node.className = `jp-Jupytour-${className}`;
-      node.textContent = text;
+      node.innerHTML = svg;
       node.title = title;
       node.ariaLabel = `${title}: ${stop.name}`;
       node.onclick = click;
@@ -228,10 +233,10 @@ export class Tray {
     };
     item.append(visit);
     if (isMine) {
-      button('edit', '✎', 'Edit this stop', () => this.events.editPlace(stop));
+      button('edit', editIcon.svgstr, 'Edit this stop', () => this.events.editPlace(stop));
     }
     const isSaved = this.mine.some(place => isSame(place, stop));
-    button('star', isSaved ? '★' : '☆', isSaved ? 'Remove from my tour' : 'Add to my tour', () =>
+    button('star', star(isSaved ? 'currentColor' : 'none'), isSaved ? 'Remove from my tour' : 'Add to my tour', () =>
       this.events.save(stop)
     );
     return item;

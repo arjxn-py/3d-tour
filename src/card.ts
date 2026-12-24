@@ -1,3 +1,5 @@
+import { caretDownEmptyIcon, closeIcon } from '@jupyterlab/ui-components';
+
 import type { Stop } from './highlights';
 import { element } from './pin';
 import { DESTINATIONS, destinationAt, type Destination } from './places';
@@ -26,14 +28,14 @@ const TEMPLATE = `
     <div class="jp-Jupytour-cardActions">
       <button type="button" class="jp-Jupytour-cardLook jp-mod-main">Stand here</button>
       <span class="jp-Jupytour-steps">
-        <button type="button" class="jp-Jupytour-previous" title="Previous stop" aria-label="Previous stop">‹</button>
+        <button type="button" class="jp-Jupytour-previous" title="Previous stop" aria-label="Previous stop">${caretDownEmptyIcon.svgstr}</button>
         <output class="jp-Jupytour-step"></output>
-        <button type="button" class="jp-Jupytour-next" title="Next stop" aria-label="Next stop">›</button>
+        <button type="button" class="jp-Jupytour-next" title="Next stop" aria-label="Next stop"></button>
         <button type="button" class="jp-Jupytour-play">Play</button>
       </span>
     </div>
   </div>
-  <button type="button" class="jp-Jupytour-close" title="Close" aria-label="Close">×</button>
+  <button type="button" class="jp-Jupytour-close" title="Close" aria-label="Close">${closeIcon.svgstr}</button>
   <section class="jp-Jupytour-ending" tabindex="-1">
     <h2></h2>
     <ul class="jp-Jupytour-destinations"></ul>
@@ -76,7 +78,7 @@ export class Card {
     (this.find('previous') as HTMLButtonElement).disabled = index === 0;
     const isLast = index === count - 1;
     const next = this.find('next');
-    next.textContent = isLast ? 'Finish' : '›';
+    next.innerHTML = isLast ? 'Finish' : caretDownEmptyIcon.svgstr;
     next.title = next.ariaLabel = isLast ? 'Finish the tour' : 'Next stop';
     this.fill();
     this.find('cardText').textContent = stop.text ?? '';
