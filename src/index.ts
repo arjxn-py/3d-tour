@@ -14,11 +14,11 @@ import { CommandToolbarButton, LabIcon } from '@jupyterlab/ui-components';
 import type { Map as MapLibre } from 'maplibre-gl';
 
 import logo from '../docs/logo.svg';
+import { icon } from './icon';
 import { Jupyter } from './jupyter';
 import type { Tour3D } from './tour3d';
 import { KEY, PARIS, isTour } from './places';
 import type { Imagery } from './scenery';
-import { Sidebar, icon } from './sidebar';
 
 const PLUGIN = 'jupytergis-3d-tour:plugin';
 const TOGGLE = 'jupytergis-3d-tour:toggle';
@@ -104,9 +104,8 @@ const plugin: JupyterFrontEndPlugin<void> = {
     // JupyterGIS only lists its maps here when this object exists.
     window.jupytergisMaps ??= {};
 
-    const { commands, serviceManager, shell } = app;
+    const { commands, serviceManager } = app;
     const { contents } = serviceManager;
-    const sidebar = new Sidebar(shell, tracker);
     const running = new Map<IJupyterGISModel, Tour3D>();
     const starting = new Set<IJupyterGISModel>();
     const refresh = () => commands.notifyCommandChanged(TOGGLE);
@@ -166,13 +165,11 @@ const plugin: JupyterFrontEndPlugin<void> = {
         stopped: () => {
           jupyter?.show();
           running.delete(model);
-          sidebar.remove(model);
           refresh();
           commands.notifyCommandChanged(PANELS);
         }
       });
       running.set(model, started);
-      sidebar.add(model, started.panel);
       makeRoom();
       commands.notifyCommandChanged(PANELS);
     };

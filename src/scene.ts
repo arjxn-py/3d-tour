@@ -43,6 +43,7 @@ const LONGEST_FLIGHT = 60_000;
 const ORBIT = { degrees: 70, duration: 24_000 };
 const CLIMB = 6;
 const LEVEL = 88;
+const TILT = 8;
 const WIDEST = 60;
 const NARROWEST = 8;
 const LOOK_ZOOM = 15;
@@ -78,7 +79,7 @@ function metresPerPixelAt(lat: number, zoom: number): number {
 export interface SceneEvents {
   canStand(): boolean;
   isGlobe(): boolean;
-  stand(place: Place, name?: string | null, climb?: Climb): void;
+  stand(place: Spot, name?: string | null, climb?: Climb): void;
   open(place: Place, name: string): void;
   drag(place: Place): void;
   turn(): void;
@@ -138,7 +139,7 @@ export class Scene {
       move: target => events.drag(target),
       end: target => {
         this.dragging = false;
-        events.stand(target);
+        events.stand({ ...target, lift: this.lift });
       }
     });
     const stand = (event: MapMouseEvent) => {
@@ -212,16 +213,20 @@ export class Scene {
     this.removeScenery();
   }
 
-  stand({ place, height, roof }: Footing): void {
+  stand({ place, bearing = this.heading.bearing, height, roof, lift }: Footing): void {
     if (this.dragging || this.held.size) {
       return;
     }
+    const from = this.eye();
+    const tilt = Math.sign(this.lift - lift) * TILT;
     this.place = place;
     this.height = height;
     this.roof = this.roofBelow = roof;
+    this.lift = lift;
     this.moveMe();
     if (this.looking) {
-      this.aim();
+      this.turn(bearing, this.heading.pitch + tilt);
+      void this.fly(from, () => this.eye());
     }
   }
 
@@ -637,7 +642,7 @@ export class Scene {
     const step = (now: number) => {
       if (!this.held.size) {
         walking = false;
-        this.events.stand(this.place);
+        this.events.stand({ ...this.place, lift: this.lift });
         return;
       }
       const seconds = Math.min(0.1, (now - last) / 1000);
@@ -654,8 +659,11 @@ export class Scene {
       requestAnimationFrame(step);
     };
     const { signal } = this.disposed;
+    const container = this.map.getContainer();
     const press = (event: KeyboardEvent) => {
-      if (!this.looking || event.metaKey || event.ctrlKey) {
+      const inMenu = container.querySelector(':popover-open');
+      const isSliding = event.target instanceof HTMLInputElement && event.key.startsWith('Arrow');
+      if (!this.looking || event.metaKey || event.ctrlKey || inMenu || isSliding) {
         return;
       }
       if (event.key === 'Escape') {
@@ -675,7 +683,7 @@ export class Scene {
         requestAnimationFrame(step);
       }
     };
-    this.map.getCanvas().addEventListener('keydown', press, { signal });
+    container.addEventListener('keydown', press, { signal });
     window.addEventListener('keyup', event => this.held.delete(event.code), { signal });
     window.addEventListener('blur', () => this.held.clear(), { signal });
   }

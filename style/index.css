@@ -1,46 +1,11 @@
-.jp-3DTour-sidebar {
-  color: var(--jp-ui-font-color1);
-  background: var(--jp-layout-color1);
-}
-
-.jp-3DTour-panel {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  font: var(--jp-ui-font-size1) / 1.4 var(--jp-ui-font-family);
-}
-
-.jp-3DTour-panel [hidden],
-.jp-3DTour-panel[hidden],
-.jp-3DTour-tray[hidden],
-.jp-3DTour-tray [hidden],
-.jp-3DTour-menus [hidden],
-.jp-3DTour-visitCard[hidden],
-.jp-3DTour-visitCard [hidden] {
+.jp-3DTour-controls [hidden] {
   display: none !important;
 }
 
-:is(.jp-3DTour-panel, .jp-3DTour-tray, .jp-3DTour-menus) :is(h2, h3, p, ul, ol) {
+:is(.jp-3DTour-tray, .jp-3DTour-menus) :is(h2, h3, p, ul, ol) {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.jp-3DTour-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 0 16px 16px;
-}
-
-.jp-3DTour-scroll > * {
-  padding: 14px 0;
-  border-bottom: var(--jp-border-width) solid var(--jp-border-color3);
-}
-
-.jp-3DTour-scroll > :last-child {
-  border-bottom: 0;
 }
 
 .jp-3DTour-tray h2 {
@@ -63,9 +28,7 @@
 }
 
 .jp-3DTour-text,
-.jp-3DTour-tray button,
-.jp-3DTour-menus button,
-.jp-3DTour-visitCard button {
+.jp-3DTour-controls button {
   min-width: 0;
   padding: 6px 10px;
   border: var(--jp-border-width) solid var(--jp-border-color1);
@@ -81,9 +44,7 @@
   cursor: pointer;
 }
 
-.jp-3DTour-tray button:hover,
-.jp-3DTour-menus button:hover,
-.jp-3DTour-visitCard button:hover {
+.jp-3DTour-controls button:hover {
   background: var(--jp-layout-color3);
 }
 
@@ -99,10 +60,7 @@
   background: var(--jp-brand-color0);
 }
 
-.jp-3DTour-panel :focus-visible,
-.jp-3DTour-tray :focus-visible,
-.jp-3DTour-menus :focus-visible,
-.jp-3DTour-visitCard :focus-visible {
+.jp-3DTour-controls :focus-visible {
   outline: 2px solid var(--jp-brand-color1);
   outline-offset: 1px;
 }
@@ -133,19 +91,43 @@
   margin: 0;
 }
 
-.jp-3DTour-raise {
-  display: grid;
-  grid-template-columns: 1fr auto;
+.jp-3DTour-heights {
+  flex: none;
+  flex-direction: column;
   gap: 6px;
+  width: 190px;
+  margin: 0 auto;
+  padding: 6px;
 }
 
-.jp-3DTour-lift {
+.jp-3DTour-heights .jp-3DTour-tabs {
+  align-self: stretch;
+}
+
+.jp-3DTour-heights button {
+  display: grid;
+  justify-items: center;
+}
+
+.jp-3DTour-heights svg {
+  width: 18px;
+}
+
+.jp-3DTour-raise {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+}
+
+.jp-3DTour-raise input {
+  flex: 1;
+  min-width: 0;
+}
+
+.jp-3DTour-raise output {
+  width: 60px;
+  text-align: right;
   font-variant-numeric: tabular-nums;
-}
-
-.jp-3DTour-slider {
-  grid-column: 1 / -1;
-  width: 100%;
 }
 
 .jp-3DTour-menus .jp-3DTour-people button {
@@ -406,7 +388,8 @@
 }
 
 .jp-3DTour-tray,
-.jp-3DTour-visitCard {
+.jp-3DTour-visitCard,
+.jp-3DTour-heights {
   position: relative;
   max-height: calc(100cqh - 40px);
   box-sizing: border-box;
@@ -641,15 +624,28 @@
   min-height: 0;
 }
 
-:not(.jp-3DTour-looking) > .jp-3DTour-controls .jp-3DTour-hint,
+:not(.jp-3DTour-looking) > .jp-3DTour-controls :is(.jp-3DTour-hint, .jp-3DTour-heights),
 .jp-mod-touring :is(.jp-3DTour-where, .jp-3DTour-tabs, .jp-3DTour-choices, .jp-3DTour-star, .jp-3DTour-edit, .jp-3DTour-add, .jp-3DTour-more),
-.jp-3DTour-looking :is(.jp-mod-touring, .jp-3DTour-tabs, .jp-3DTour-stops, .jp-3DTour-empty, .jp-3DTour-more, .jp-3DTour-add .jp-3DTour-photo) {
+.jp-3DTour-looking :is(.jp-mod-touring, .jp-3DTour-tray .jp-3DTour-tabs, .jp-3DTour-stops, .jp-3DTour-empty, .jp-3DTour-more, .jp-3DTour-add .jp-3DTour-photo) {
   display: none;
 }
 
 @container (width < 860px) or (height < 420px) {
   .jp-mod-touring {
     display: none;
+  }
+}
+
+@container (width < 600px) or (height < 420px) {
+  .jp-3DTour-hint,
+  .jp-3DTour-heights svg {
+    display: none;
+  }
+}
+
+@container (width < 600px) {
+  .jp-3DTour-looking .jp-3DTour-bar {
+    flex-wrap: wrap;
   }
 }
 
