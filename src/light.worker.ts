@@ -155,12 +155,15 @@ function roofAt(place: Place, roofs?: TileWindow): number {
   return roofs?.cell(Math.floor(x * FINE), Math.floor(y * FINE)) ?? 0;
 }
 
+let roof = 0;
+
 async function footing(place: Place): Promise<Footing> {
   const [height, roofs] = await Promise.all([
     terrain.height(place),
     roofsAround(place, 0, ROOF_PATIENCE.standing)
   ]);
-  return { place, height, roof: roofAt(place, roofs) };
+  roof = roofAt(place, roofs);
+  return { place, height, roof };
 }
 
 async function show(
@@ -169,10 +172,11 @@ async function show(
   ground: TileWindow,
   roofs?: TileWindow
 ) {
-  const sight = lookFrom(place, lift, cell, ground, roofs);
+  const sight = lookFrom(place, lift, cell, ground, roofs, roof);
   const near = await light(sight.near);
   const far = await light(sight.far, sight.near);
-  const { height, roof } = sight;
+  const { height } = sight;
+  roof = sight.roof;
   const hiddenMonuments = MONUMENTS.filter(
     monument => !isSeen(sight, monument, monument.footprint)
   ).map(({ name }) => name);
