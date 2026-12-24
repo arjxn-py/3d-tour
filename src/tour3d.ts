@@ -32,6 +32,7 @@ const FARTHEST = 200_000;
 const MANY = 40;
 const SAME_SPOT = 150;
 const NEARBY = 3000;
+const BESIDE = 50;
 const FACE_FROM = 300;
 const FACE_WITHIN = 12_000;
 const WORLD_ZOOM = 2;
@@ -137,18 +138,18 @@ export class Tour3D {
         this.scene.travel({ bearing: 0, ...destination }, destination.zoom);
         void this.standAt(destination, destination.name);
       },
+      lookAt: id => this.scene.look(this.people.find(person => person.id === id)),
+      send: (type, text) => this.send(type, text),
       showSatellite: shown => (this.scene.satellite = shown),
       showSight: shown => (this.scene.shaded = shown),
       toggleJupyter
     });
     this.panel = new Panel({
-      lookAt: id => this.scene.look(this.people.find(person => person.id === id)),
       raise: (lift, moving) => {
         this.lift = lift;
         this.scene.raise(lift);
         this.light({ place: this.place, name: this.placeName, cell: moving ? MOVING : SHARP });
-      },
-      send: (type, text) => this.send(type, text)
+      }
     });
 
     const satellite = !hasImagery(map);
@@ -198,7 +199,7 @@ export class Tour3D {
       message => this.receive(message),
       online => {
         this.tray.online = online;
-        this.panel.showCompany();
+        this.menus.company.show();
       }
     );
     this.worker.onmessage = ({ data }: MessageEvent<LightResult>) => this.lit(data);
@@ -506,24 +507,26 @@ export class Tour3D {
   }
 
   private send(type: 'say' | 'leave', text: string): boolean {
+    const { company } = this.menus;
     const sent = this.connection.send({ type, text });
     if (!sent) {
-      this.panel.log('You are offline, so nothing was sent.');
+      company.log('You are offline, so nothing was sent.');
     } else if (type === 'leave') {
-      this.panel.log('You left a note here. Only places that can see this spot can read it.');
+      company.log('You left a note here. Only places that can see this spot can read it.');
     }
     return sent;
   }
 
   private receive(message: FromServer): void {
+    const { company } = this.menus;
     if (message.type === 'failed') {
-      this.panel.log(message.reason);
+      company.log(message.reason);
       return;
     }
     if (message.type === 'said') {
-      this.panel.log(message.text, message.name);
+      company.log(message.text, message.name);
       if (message.heardBy === 0) {
-        this.panel.log('Nobody is in sight to hear that.');
+        company.log('Nobody is in sight to hear that.');
       }
       this.scene.speak(message.heardBy === undefined ? message.id : null, message.text);
       return;
@@ -533,28 +536,31 @@ export class Tour3D {
     this.people = people;
     for (const person of people) {
       if (!before.some(({ id }) => id === person.id)) {
-        this.panel.logSighting(person.id, `${person.name} came into view, ${this.where(person)}.`);
+        company.logSighting(person.id, `${person.name} came into view, ${this.where(person)}.`);
       }
     }
     for (const person of before) {
       if (!people.some(({ id }) => id === person.id)) {
-        this.panel.logSighting(person.id, `${person.name} is out of sight.`);
+        company.logSighting(person.id, `${person.name} is out of sight.`);
       }
     }
     this.showPeople();
-    this.panel.showHidden(hiddenPeople, hiddenNotes, people.length);
+    company.showHidden(hiddenPeople, hiddenNotes, people.length);
     this.scene.showPeople(people);
     this.scene.showNotes(notes);
   }
 
   private showPeople(): void {
-    this.panel.showPeople(
+    this.menus.company.showPeople(
       this.people.map(person => ({ id: person.id, name: person.name, where: this.where(person) }))
     );
   }
 
   private where(person: Place): string {
-    const kilometres = (groundDistance(this.place, person) / 1000).toFixed(1);
-    return `${kilometres} km ${COMPASS[Math.round(bearing(this.place, person) / 45) % 8]}`;
+    const metres = groundDistance(this.place, person);
+    if (metres < BESIDE) {
+      return 'next to you';
+    }
+    return `${(metres / 1000).toFixed(1)} km ${COMPASS[Math.round(bearing(this.place, person) / 45) % 8]}`;
   }
 }

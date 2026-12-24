@@ -1,11 +1,12 @@
 import { caretDownEmptyIcon, jupyterFaviconIcon, searchIcon } from '@jupyterlab/ui-components';
 
+import { COMPANY, Company, type CompanyEvents } from './company';
 import { element } from './pin';
 import { DESTINATIONS, nearestDestination, type Destination } from './places';
 import { search, type Found } from './search';
 import { RANGE, groundDistance, type Place } from './terrain';
 
-export interface MenuEvents {
+export interface MenuEvents extends CompanyEvents {
   goTo(destination: Destination): void;
   showSatellite(shown: boolean): void;
   showSight(shown: boolean): void;
@@ -35,6 +36,7 @@ const TEMPLATE = `
     <ul class="jp-3DTour-found"></ul>
     <ul class="jp-3DTour-destinations">${POSTCARDS.join('')}</ul>
   </section>
+  ${COMPANY}
   <button type="button" title="Map style">${LAYERS}</button>
   <section class="jp-3DTour-menu" popover autofocus tabindex="-1" data-lm-suppress-shortcuts aria-label="Map style">
     <h3>Map style</h3>
@@ -45,6 +47,7 @@ const TEMPLATE = `
 `;
 
 export class Menus {
+  readonly company: Company;
   private readonly node = element('menus');
   private readonly events: MenuEvents;
   private readonly postcards: NodeListOf<HTMLButtonElement>;
@@ -56,6 +59,7 @@ export class Menus {
     this.postcards = this.node.querySelectorAll('.jp-3DTour-visit');
     this.words = this.node.querySelector('input')!;
     parent.append(this.node);
+    this.company = new Company(this.node, events);
 
     this.node.querySelectorAll('[popover]').forEach(menu => {
       (menu.previousElementSibling as HTMLButtonElement).popoverTargetElement = menu;
