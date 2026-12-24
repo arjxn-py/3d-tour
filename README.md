@@ -42,10 +42,10 @@ This installs JupyterLab and JupyterGIS too.
 
 ## Use it
 
-1. In the JupyterLab launcher, click **Jupytour**. It opens in Paris.
-2. Click **Paris** at the top left to pick another city or mountain, or to search for a place.
-3. Press **Take the tour**, or click a photo.
-4. Press **Stand here**. Press Esc to go back to the map.
+1. In the JupyterLab launcher, click **Jupytour**. You stand in Paris, in front of the Eiffel Tower. Drag to look around.
+2. Press **Take the tour**, or **See the map**.
+3. On the map, click a photo or any spot, and press **Stand here**. Press Esc to go back to the map.
+4. Click **Paris** at the top left to pick another city or mountain, or to search for a place.
 5. A tour has the whole window. Press **Show Jupyter** at the top right to bring back the menus and your files. It stays that way until you press **Hide Jupyter**.
 
 Already have a JupyterGIS map? Open it and press **Jupytour** in its toolbar. Your layers and Jupyter stay as they are.

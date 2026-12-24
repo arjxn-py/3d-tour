@@ -23,12 +23,13 @@ const SEEN = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class=
 </svg>`;
 const TEMPLATE = `
   <div class="jp-Jupytour-where">
+    <p class="jp-Jupytour-welcome">Stand anywhere on Earth and see what you would see.</p>
     <h2 class="jp-Jupytour-place">Loading…</h2>
     <p class="jp-Jupytour-height"></p>
     <p class="jp-Jupytour-hint">Drag to turn, scroll to zoom in, walk with the arrow keys or WASD. Esc goes back.</p>
   </div>
   <div class="jp-Jupytour-choices">
-    <button type="button" class="jp-Jupytour-look jp-mod-main"></button>
+    <button type="button" class="jp-Jupytour-look"></button>
     <button type="button" class="jp-Jupytour-tour"></button>
   </div>
   <div class="jp-Jupytour-tabs">
@@ -53,6 +54,7 @@ export class Tray {
   private tooFar = false;
   private expanded = false;
   private isLooking = false;
+  private isWelcoming = false;
   isMine = false;
 
   constructor(container: HTMLElement, events: TrayEvents) {
@@ -73,7 +75,8 @@ export class Tray {
 
   set looking(looking: boolean) {
     this.isLooking = looking;
-    this.find('look').textContent = looking ? 'Back to the map' : 'Stand here';
+    this.isWelcoming &&= looking;
+    this.label();
     this.list();
   }
 
@@ -87,6 +90,11 @@ export class Tray {
 
   get listed(): ListedStop[] {
     return this.highlights.slice(0, this.expanded ? undefined : FEW);
+  }
+
+  welcome(): void {
+    this.isWelcoming = true;
+    this.label();
   }
 
   showPlace(name: string): void {
@@ -129,6 +137,17 @@ export class Tray {
     if (tile) {
       list.scrollLeft = tile.offsetLeft - (list.clientWidth - tile.offsetWidth) / 2;
     }
+  }
+
+  private label(): void {
+    const { isWelcoming, isLooking } = this;
+    this.node.classList.toggle('jp-mod-welcoming', isWelcoming);
+    this.find('tour').classList.toggle('jp-mod-main', isWelcoming);
+    this.find('look').classList.toggle('jp-mod-main', !isWelcoming);
+    this.find('look').textContent =
+      isWelcoming ? 'See the map'
+      : isLooking ? 'Back to the map'
+      : 'Stand here';
   }
 
   private open(isMine: boolean): void {

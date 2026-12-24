@@ -225,7 +225,7 @@ export class Scene {
     this.moveMe();
     if (this.looking) {
       this.turn(bearing, this.heading.pitch + tilt);
-      void this.fly(this.camera(), () => this.eye());
+      void this.fly(this.camera(), () => this.eye(), this.lit ? FLIGHT : 0);
     }
   }
 
@@ -345,7 +345,7 @@ export class Scene {
     return shown && x >= 0 && x <= clientWidth && y >= 0 && y <= clientHeight;
   }
 
-  look(towards?: Spot): void {
+  look(towards?: Spot, duration = FLIGHT): void {
     const from = this.camera();
     if (!this.looking) {
       this.before = {
@@ -360,7 +360,7 @@ export class Scene {
     } else {
       this.turn(this.heading.bearing, LEVEL);
     }
-    void this.fly(from, () => this.eye());
+    void this.fly(from, () => this.eye(), duration);
   }
 
   leaveLook(): void {
@@ -559,10 +559,10 @@ export class Scene {
     });
   }
 
-  private fly(from: Camera, target: () => Camera): Promise<boolean> {
+  private fly(from: Camera, target: () => Camera, time = FLIGHT): Promise<boolean> {
     const flight = ++this.flight;
     this.flying = flight;
-    const duration = isStill() ? 0 : FLIGHT;
+    const duration = isStill() ? 0 : time;
     const start = project(from.place);
     const began = performance.now();
     return new Promise(resolve => {

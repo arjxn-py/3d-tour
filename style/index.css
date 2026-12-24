@@ -430,6 +430,21 @@
   column-gap: 10px;
 }
 
+.jp-Jupytour-welcome {
+  flex: 1 0 100%;
+  font-size: var(--jp-ui-font-size3);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.jp-mod-welcoming .jp-Jupytour-place {
+  font-size: inherit;
+}
+
+.jp-mod-welcoming .jp-Jupytour-tour {
+  order: -1;
+}
+
 .jp-Jupytour-choices {
   order: 1;
   display: flex;
@@ -636,6 +651,8 @@
   min-height: 0;
 }
 
+.jp-Jupytour-tray:not(.jp-mod-welcoming) .jp-Jupytour-welcome,
+.jp-mod-welcoming .jp-Jupytour-places,
 :not(.jp-Jupytour-looking) > .jp-Jupytour-controls :is(.jp-Jupytour-hint, .jp-Jupytour-heights),
 .jp-mod-touring :is(.jp-Jupytour-where, .jp-Jupytour-tabs, .jp-Jupytour-choices, .jp-Jupytour-star, .jp-Jupytour-edit, .jp-Jupytour-add, .jp-Jupytour-more),
 .jp-Jupytour-looking :is(.jp-mod-touring, .jp-Jupytour-tray .jp-Jupytour-tabs, .jp-Jupytour-stops, .jp-Jupytour-empty, .jp-Jupytour-more, .jp-Jupytour-add .jp-Jupytour-photo) {

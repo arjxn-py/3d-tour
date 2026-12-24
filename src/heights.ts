@@ -37,6 +37,7 @@ export class Heights {
 
   constructor(container: HTMLElement, events: HeightEvents) {
     this.node.innerHTML = TEMPLATE;
+    this.node.hidden = true;
     this.slider = this.node.querySelector('input')!;
     const raise = (moving: boolean) => {
       const lift = Math.round((LOWEST * (MAX_LIFT / LOWEST) ** this.slider.valueAsNumber) / 10) * 10;
@@ -53,6 +54,7 @@ export class Heights {
   }
 
   show({ roof, lift, hasRoof }: Footing): void {
+    this.node.hidden = false;
     const current = lift > EYE ? 'drone' : roof > 0 ? 'roof' : 'street';
     for (const name of ['street', 'roof', 'drone']) {
       this.find(name).ariaPressed = `${name === current}`;
