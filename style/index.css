@@ -198,13 +198,18 @@
 .jp-Jupytour-controls {
   position: absolute;
   z-index: 3;
-  inset: 0;
+  inset: 0 0 var(--jp-Jupytour-covered, 0);
   container-type: size;
   display: flex;
   flex-direction: column;
   justify-content: end;
   gap: 8px;
   pointer-events: none;
+  transition: bottom 0.2s;
+}
+
+:fullscreen .jp-Jupytour-controls {
+  bottom: 0;
 }
 
 .jp-Jupytour-menus {

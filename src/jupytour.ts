@@ -17,6 +17,7 @@ import type { FromServer, Person } from './protocol';
 import { Scene } from './scene';
 import { hasImagery, type Imagery } from './scenery';
 import { EYE, MAX_LATITUDE, RANGE, bearing, groundDistance, metresPerPixel, moved, ZOOM, type Place } from './terrain';
+import { stayAboveToasts } from './toasts';
 import { Tour } from './tour';
 import { Tray, type Empty } from './tray';
 import type { Spot } from './view';
@@ -130,6 +131,7 @@ export class Jupytour {
     const bar = element('bar');
     this.controls.append(bar);
     map.getContainer().append(this.controls);
+    this.listeners.push(stayAboveToasts(this.controls));
     this.heights = new Heights(bar, {
       climb: climb => void this.standAt({ ...this.going, lift: EYE }, this.placeName, climb),
       raise: (lift, moving) => {
