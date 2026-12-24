@@ -2,13 +2,13 @@
   display: none !important;
 }
 
-:is(.jp-Jupytour-tray, .jp-Jupytour-menus) :is(h2, h3, p, ul, ol) {
+:is(.jp-Jupytour-tray, .jp-Jupytour-menus, .jp-Jupytour-ending) :is(h2, h3, p, ul, ol) {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.jp-Jupytour-tray h2 {
+:is(.jp-Jupytour-tray, .jp-Jupytour-ending) h2 {
   font-size: var(--jp-ui-font-size3);
   font-weight: 600;
 }
@@ -367,7 +367,7 @@
   white-space: nowrap;
 }
 
-.jp-Jupytour-menus .jp-Jupytour-destinations {
+:is(.jp-Jupytour-menus, .jp-Jupytour-ending) .jp-Jupytour-destinations {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(110px, 30%), 1fr));
   gap: 10px 8px;
@@ -520,7 +520,7 @@
   width: var(--jp-Jupytour-tile);
 }
 
-:is(.jp-Jupytour-tray, .jp-Jupytour-menus) :is(.jp-Jupytour-visit, .jp-Jupytour-add, .jp-Jupytour-more) {
+:is(.jp-Jupytour-tray, .jp-Jupytour-menus, .jp-Jupytour-ending) :is(.jp-Jupytour-visit, .jp-Jupytour-add, .jp-Jupytour-more) {
   flex: none;
   width: 100%;
   padding: 0;
@@ -528,7 +528,7 @@
   background: none;
 }
 
-:is(.jp-Jupytour-tray, .jp-Jupytour-menus) :is(.jp-Jupytour-visit, .jp-Jupytour-add, .jp-Jupytour-more):hover {
+:is(.jp-Jupytour-tray, .jp-Jupytour-menus, .jp-Jupytour-ending) :is(.jp-Jupytour-visit, .jp-Jupytour-add, .jp-Jupytour-more):hover {
   background: none;
   text-decoration: underline;
 }
@@ -710,6 +710,23 @@
   animation: jp-Jupytour-open 0.5s;
 }
 
+.jp-Jupytour-ending {
+  flex: 1;
+  padding: 14px;
+  outline: none;
+}
+
+.jp-Jupytour-ending .jp-Jupytour-destinations {
+  grid-template-columns: repeat(3, minmax(0, 130px));
+  margin-bottom: 12px;
+}
+
+.jp-mod-ending > :not(.jp-Jupytour-ending),
+.jp-Jupytour-visitCard:not(.jp-mod-ending) > .jp-Jupytour-ending,
+.jp-Jupytour-bar:has(> .jp-mod-ending:not([hidden])) > .jp-Jupytour-tray {
+  display: none;
+}
+
 @keyframes jp-Jupytour-open {
   from,
   99% {
@@ -724,6 +741,10 @@
 .jp-Jupytour-looking :is(.jp-Jupytour-tray, .jp-Jupytour-visitCard) {
   flex-basis: 520px;
   margin: 0 0 0 auto;
+}
+
+.jp-Jupytour-visitCard.jp-mod-ending {
+  flex-basis: 440px;
 }
 
 .jp-Jupytour-credits {

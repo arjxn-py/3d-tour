@@ -1,6 +1,6 @@
 import { Card } from './card';
 import type { Stop } from './highlights';
-import { isSame } from './places';
+import { isSame, type Destination } from './places';
 
 const PAUSE = 12_000;
 
@@ -10,6 +10,7 @@ export interface TourEvents {
   opened(): void;
   visit(stop: Stop, stops: Stop[]): void;
   look(stop: Stop): void;
+  goTo(destination: Destination): void;
   closed(): void;
 }
 
@@ -32,12 +33,17 @@ export class Tour {
         this.play(false);
         events.look(this.stops[this.index]);
       },
+      goTo: events.goTo,
       close: () => this.pause()
     });
   }
 
   get isOpen(): boolean {
     return this.stops.length > 0;
+  }
+
+  private get isOver(): boolean {
+    return this.isOpen && this.index === this.stops.length;
   }
 
   get isPaused(): boolean {
@@ -94,7 +100,9 @@ export class Tour {
   }
 
   private keep(): void {
-    if (this.stops.length > 1) {
+    if (this.isOver) {
+      this.paused = undefined;
+    } else if (this.stops.length > 1) {
       this.paused = { source: this.source, index: this.index };
     }
   }
@@ -108,12 +116,17 @@ export class Tour {
 
   private step(by: number): void {
     const playing = !!this.timer;
-    this.index = (this.index + by + this.stops.length) % this.stops.length;
+    this.index = (this.index + by) % (this.stops.length + 1);
     this.play(playing);
     this.visit();
   }
 
   private visit(): void {
+    if (this.isOver) {
+      this.play(false);
+      this.card.end(this.stops.at(-1)!);
+      return;
+    }
     const stop = this.stops[this.index];
     this.card.show(stop, this.index, this.stops.length);
     this.events.visit(stop, this.stops);

@@ -10,7 +10,7 @@ import { climbFor, highlightsAround, type Climb, type Highlight, type Stop } fro
 import type { Footing, LightRequest, LightResult } from './light.worker';
 import { Menus } from './menus';
 import { Message } from './message';
-import { PARIS, isSame, nearestDestination, savePlaces, savedPlaces } from './places';
+import { PARIS, isSame, nearestDestination, savePlaces, savedPlaces, type Destination } from './places';
 import { element } from './pin';
 import { hidePosition } from './privacy';
 import type { FromServer, Person } from './protocol';
@@ -149,11 +149,7 @@ export class Jupytour {
     });
     this.tray.hint = !localStorage.getItem(LEARNED);
     this.menus = new Menus(this.controls, {
-      goTo: destination => {
-        this.tour.end();
-        this.scene.travel({ bearing: 0, ...destination }, destination.zoom);
-        void this.standAt(destination, destination.name);
-      },
+      goTo: destination => this.goTo(destination),
       lookAt: id => this.scene.look(this.people.find(person => person.id === id)),
       send: (type, text) => this.send(type, text),
       showSatellite: shown => (this.scene.satellite = shown),
@@ -202,6 +198,7 @@ export class Jupytour {
         this.scene.visit(stop);
       },
       look: stop => this.lookFrom(stop),
+      goTo: destination => this.goTo(destination),
       closed: () => {
         this.tray.mark();
         this.showTourButton();
@@ -290,6 +287,12 @@ export class Jupytour {
     }
     this.working = false;
     this.light({ place, name, climb, cell: SHARP });
+  }
+
+  private goTo(destination: Destination): void {
+    this.tour.end();
+    this.scene.travel({ bearing: 0, ...destination }, destination.zoom);
+    void this.standAt(destination, destination.name);
   }
 
   private look(): void {

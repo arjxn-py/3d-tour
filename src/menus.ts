@@ -2,9 +2,10 @@ import { caretDownEmptyIcon, jupyterFaviconIcon, searchIcon } from '@jupyterlab/
 
 import { COMPANY, Company, type CompanyEvents } from './company';
 import { element } from './pin';
-import { DESTINATIONS, nearestDestination, type Destination } from './places';
+import { DESTINATIONS, destinationAt, type Destination } from './places';
+import { POSTCARDS } from './postcards';
 import { search, type Found } from './search';
-import { RANGE, groundDistance, type Place } from './terrain';
+import type { Place } from './terrain';
 
 export interface MenuEvents extends CompanyEvents {
   goTo(destination: Destination): void;
@@ -16,14 +17,6 @@ export interface MenuEvents extends CompanyEvents {
 const LAYERS = `<svg width="18" viewBox="0 0 24 24">
   <path class="jp-icon3" fill="#616161" d="M12 3 22 8.5 12 14 2 8.5zM4.5 12.4 12 16.5l7.5-4.1L22 13.8l-10 5.5-10-5.5z" />
 </svg>`;
-
-const POSTCARDS = DESTINATIONS.map(({ name }) => {
-  const file = name.toLowerCase().replace(' ', '-');
-  const photo = new URL(`../postcards/${file}.webp`, import.meta.url);
-  return `<li><button type="button" class="jp-Jupytour-visit">
-    <span class="jp-Jupytour-photo" style="background-image: url('${photo}')"></span><b>${name}</b>
-  </button></li>`;
-});
 
 const TEMPLATE = `
   <button type="button" class="jp-Jupytour-chip" title="Where next?"><b></b>${caretDownEmptyIcon.svgstr}</button>
@@ -97,8 +90,7 @@ export class Menus {
   }
 
   showPlace(place: Place): void {
-    const nearest = nearestDestination(place);
-    const here = groundDistance(place, nearest) < RANGE ? nearest : undefined;
+    const here = destinationAt(place);
     this.find('chip').querySelector('b')!.textContent = here?.name ?? 'Where next?';
     this.postcards.forEach((postcard, i) => {
       postcard.ariaCurrent = DESTINATIONS[i] === here ? 'location' : null;
