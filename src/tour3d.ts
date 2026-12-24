@@ -361,7 +361,8 @@ export class Tour3D {
       this.listHighlights();
       this.showPlace();
       if (!this.asked) {
-        this.light({ place: this.place, name: this.placeName, cell: SHARP });
+        const climb = this.arriving ? this.answering?.climb : undefined;
+        this.light({ place: this.place, name: this.placeName, climb, cell: SHARP });
       }
     }
   }
