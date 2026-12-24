@@ -22,7 +22,6 @@ const PLUGIN = 'jupytergis-3d-tour:plugin';
 const TOGGLE = 'jupytergis-3d-tour:toggle';
 const CREATE = 'jupytergis-3d-tour:create';
 const PANELS = 'jupytergis:togglePanel';
-const SEARCH = 'jupytergis:togglePlaceSearch';
 const PATIENCE = 20_000;
 const SMALL_SCREEN = '(width < 760px) or (height < 500px)';
 
@@ -152,7 +151,6 @@ const plugin: JupyterFrontEndPlugin<void> = {
         serverSettings: serviceManager.serverSettings,
         imagery: { ...IMAGERY, ...(custom?.get('imagery').composite as Partial<Imagery>) },
         resume,
-        search: () => void commands.execute(SEARCH),
         touring: makeRoom,
         stopped: () => {
           running.delete(model);

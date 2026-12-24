@@ -3,7 +3,7 @@ import type { IJupyterGISModel } from '@jupytergis/schema';
 import type { Stop } from './highlights';
 import { groundDistance, type Place } from './terrain';
 
-export type Destination = Place & { name: string; zoom: number; bearing: number };
+export type Destination = Place & { name: string; zoom: number; bearing?: number };
 
 export const PARIS: Destination = { name: 'Paris', lng: 2.30333, lat: 48.85259, zoom: 14, bearing: 313 };
 

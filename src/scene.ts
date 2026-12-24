@@ -329,10 +329,10 @@ export class Scene {
     this.horizon?.show(this.place, seen);
   }
 
-  get isAway(): boolean {
-    const { clientWidth } = this.map.getContainer();
-    const reach = (clientWidth / 2) * metresPerPixelAt(this.place.lat, this.map.getZoom());
-    return groundDistance(this.map.getCenter(), this.place) > reach;
+  isInPicture(place: Place): boolean {
+    const { clientWidth, clientHeight } = this.map.getContainer();
+    const { x, y, shown } = this.view.onScreen(place);
+    return shown && x >= 0 && x <= clientWidth && y >= 0 && y <= clientHeight;
   }
 
   look(towards?: Spot): void {
