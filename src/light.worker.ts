@@ -1,5 +1,5 @@
 import { BUILT_RANGE, Buildings, FINE } from './buildings';
-import type { Climb } from './highlights';
+import type { Climb, Highlight } from './highlights';
 import { MONUMENTS } from './monuments';
 import type { Light } from './scenery';
 import {
@@ -31,7 +31,7 @@ export interface LightRequest {
   bearing: number;
   cell: number;
   climb?: Climb;
-  targets: (Place & { name: string; climb?: Climb })[];
+  targets: (Highlight & { climb?: Climb })[];
 }
 
 export interface Footing {
@@ -47,7 +47,7 @@ export type LightResult = { id: number } & (
   | Footing
   | (Footing & {
       hiddenMonuments: string[];
-      inSight: (Spot | undefined)[];
+      inSight: Map<string, Spot>;
       near: Light;
       far: Light;
     })
@@ -224,20 +224,22 @@ async function show(
   const hiddenMonuments = MONUMENTS.filter(
     monument => !isSeen(sight, monument, monument.footprint)
   ).map(({ name }) => name);
-  const inSight = targets.map(({ name, climb, ...target }) => {
+  const inSight = new Map<string, Spot>();
+  for (const target of targets) {
     if (groundDistance(place, target) > RANGE - REACH.peak) {
-      return undefined;
+      continue;
     }
+    const { name, title, climb } = target;
     const monument = MONUMENTS.find(monument => monument.name === name);
     const summit = climb === 'peak' ? highest(target, REACH.peak, 1, ground) : target;
     const { lng, lat } = monument ?? summit;
     const spot = { lng, lat };
     const isBuilt = roofs && groundDistance(place, spot) < BUILT_RANGE - TOP_REACH;
     const top = isBuilt ? highest(spot, TOP_REACH, FINE, roofs) : spot;
-    return isSeen(sight, top) || isSeen(sight, spot, monument?.footprint ?? AROUND)
-      ? { ...spot, roof: monument?.height ?? (isBuilt ? roofAt(top, roofs) : 0) }
-      : undefined;
-  });
+    if (isSeen(sight, top) || isSeen(sight, spot, monument?.footprint ?? AROUND)) {
+      inSight.set(title, { ...spot, roof: monument?.height ?? (isBuilt ? roofAt(top, roofs) : 0) });
+    }
+  }
   const result: LightResult = { id, ...footing, hiddenMonuments, inSight, near, far };
   self.postMessage(result, { transfer: [near.image, far.image] });
 }
