@@ -44,8 +44,26 @@
   cursor: pointer;
 }
 
-.jp-Jupytour-controls button:hover {
-  background: var(--jp-layout-color3);
+@media (hover: hover) {
+  .jp-Jupytour-controls button:hover {
+    background: var(--jp-layout-color3);
+  }
+}
+
+@media (pointer: coarse) {
+  .jp-Jupytour-controls button {
+    position: relative;
+  }
+
+  .jp-Jupytour-controls button::before {
+    content: '';
+    position: absolute;
+    inset: min(0px, 50% - 22px);
+  }
+
+  .jp-Jupytour-menus label {
+    min-height: 44px;
+  }
 }
 
 .jp-Jupytour-tray .jp-mod-main,
@@ -55,9 +73,11 @@
   background: var(--jp-brand-color1);
 }
 
-.jp-Jupytour-tray .jp-mod-main:hover,
-.jp-Jupytour-visitCard .jp-mod-main:hover {
-  background: var(--jp-brand-color0);
+@media (hover: hover) {
+  .jp-Jupytour-tray .jp-mod-main:hover,
+  .jp-Jupytour-visitCard .jp-mod-main:hover {
+    background: var(--jp-brand-color0);
+  }
 }
 
 .jp-Jupytour-controls :focus-visible {
@@ -494,8 +514,8 @@
   position: relative;
   display: flex;
   gap: 8px;
-  margin: -3px;
-  padding: 3px;
+  margin: -6px;
+  padding: 6px;
   overflow: auto;
   scrollbar-width: none;
 }
@@ -547,7 +567,6 @@
   display: -webkit-box;
   overflow: hidden;
   margin-top: 4px;
-  font-size: var(--jp-ui-font-size0);
   font-weight: 500;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -634,6 +653,12 @@
 }
 
 @container (width >= 720px) and (height >= 420px) {
+  .jp-Jupytour-places {
+    --jp-Jupytour-tile: 94px;
+  }
+}
+
+@media (pointer: coarse) {
   .jp-Jupytour-places {
     --jp-Jupytour-tile: 94px;
   }
@@ -859,7 +884,8 @@
 }
 
 .jp-Jupytour-looking .jp-Jupytour-close {
-  position: static;
+  position: relative;
+  inset: auto;
   align-self: start;
   margin: 10px 6px 0 -8px;
 }
