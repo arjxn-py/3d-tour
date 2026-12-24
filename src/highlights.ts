@@ -21,6 +21,7 @@ type Row = [title: string, kind: string, lng: number, lat: number, fame: number]
 const ZOOM = 5;
 const TILES = 2 ** ZOOM;
 const CLOSE = 16.4;
+const SAME_SPOT = 150;
 const ZOOMS: Record<string, number> = {
   Peak: 13.2, Glacier: 13, Canyon: 12.6, Fjord: 12.4, Lake: 13.4, 'National park': 12,
   Cliff: 14.5, Waterfall: 15.5, Beach: 14.8, Viewpoint: 14.5,
@@ -65,8 +66,14 @@ function tile(x: number, y: number): Promise<Highlight[]> {
   const key = `${x}-${y}`;
   let found = tiles.get(key);
   if (!found) {
-    // There is no file for tiles without highlights, such as the open sea.
-    found = load(x, y).catch(() => []);
+    found = load(x, y).catch(error => {
+      // There is no file for tiles without highlights, such as the open sea.
+      if (error.code === 'MODULE_NOT_FOUND') {
+        return [];
+      }
+      tiles.delete(key);
+      throw error;
+    });
     tiles.set(key, found);
   }
   return found;
@@ -94,4 +101,8 @@ export async function highlightsAround(centre: Place, radius: number): Promise<H
     .flat()
     .filter(highlight => groundDistance(centre, highlight) <= radius)
     .sort((a, b) => b.fame - a.fame);
+}
+
+export function highlightsAt(place: Place): Promise<Highlight[]> {
+  return highlightsAround(place, SAME_SPOT).catch(() => []);
 }

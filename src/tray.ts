@@ -12,11 +12,19 @@ export interface TrayEvents {
   editPlace(stop?: Stop): void;
 }
 
+export type Empty = keyof typeof EMPTY;
+
 export interface ListedStop extends Stop {
   inSight?: boolean;
 }
 
 const FEW = 8;
+const EMPTY = {
+  loading: 'Looking for famous places…',
+  failed: 'The famous places here did not load. Check your internet, then move the map.',
+  far: 'Zoom in to a city or a mountain range to see its famous places.',
+  none: 'No famous places here. Zoom out a little, or go somewhere else.'
+};
 const SEEN = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="jp-Jupytour-seen">
   <path fill="#fff" d="M12 5C6 5 2.5 9.5 1 12c1.5 2.5 5 7 11 7s9.5-4.5 11-7c-1.5-2.5-5-7-11-7z" />
   <circle cx="12" cy="12" r="4" fill="#222" />
@@ -51,7 +59,7 @@ export class Tray {
   private mine: Stop[] = [];
   private touring: Stop[] = [];
   private current?: Stop;
-  private tooFar = false;
+  private empty: Empty = 'loading';
   private expanded = false;
   private isLooking = false;
   private isWelcoming = false;
@@ -105,6 +113,10 @@ export class Tray {
     this.find('place').textContent = name;
   }
 
+  hideHeight(): void {
+    this.find('height').textContent = '';
+  }
+
   showHeight(height: number): void {
     const metres = Math.round(height);
     this.find('height').textContent =
@@ -116,10 +128,10 @@ export class Tray {
     this.find('tour').hidden = !isPaused && stops < 2;
   }
 
-  showHighlights(highlights: ListedStop[], tooFar: boolean): void {
+  showHighlights(highlights: ListedStop[], empty: Empty): void {
     const isElsewhere = highlights[0]?.name !== this.highlights[0]?.name;
     this.highlights = highlights;
-    this.tooFar = tooFar;
+    this.empty = empty;
     this.list();
     if (isElsewhere) {
       this.find('stops').scrollLeft = 0;
@@ -171,9 +183,7 @@ export class Tray {
     this.find('stops').replaceChildren(...stops.map((stop, i) => this.tile(stop, i, articles[i])));
     this.find('empty').hidden = stops.length > 0;
     this.find('empty').textContent =
-      isMine ? 'Star a place, or add this spot, to make your own tour. It is saved in this map.'
-      : this.tooFar ? 'Zoom in to a city or a mountain range to see its famous places.'
-      : 'No famous places here. Zoom out a little, or go somewhere else.';
+      isMine ? 'Star a place, or add this spot, to make your own tour. It is saved in this map.' : EMPTY[this.empty];
     this.find('more').hidden = isMine || highlights.length <= FEW;
     this.find('more').textContent = this.expanded ? 'Show fewer' : `All ${highlights.length}`;
     this.find('add').hidden = !isMine && !this.isLooking;
