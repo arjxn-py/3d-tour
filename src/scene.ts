@@ -217,7 +217,6 @@ export class Scene {
     if (this.dragging || this.held.size) {
       return;
     }
-    const from = this.eye();
     const tilt = Math.sign(this.lift - lift) * TILT;
     this.place = place;
     this.height = height;
@@ -226,12 +225,13 @@ export class Scene {
     this.moveMe();
     if (this.looking) {
       this.turn(bearing, this.heading.pitch + tilt);
-      void this.fly(from, () => this.eye());
+      void this.fly(this.camera(), () => this.eye());
     }
   }
 
   light(result: Lit): void {
     const moving = this.dragging || this.held.size > 0;
+    const isNewRoof = this.roof !== result.roof;
     this.roofBelow = result.roof;
     if (!this.held.size) {
       this.roof = result.roof;
@@ -248,8 +248,12 @@ export class Scene {
     shine(this.map, result);
     this.inset?.light(result);
     this.shade();
-    if (this.looking && !moving && this.flying !== this.flight) {
-      this.aim();
+    if (this.looking && !moving) {
+      if (isNewRoof) {
+        void this.fly(this.camera(), () => this.eye());
+      } else if (this.flying !== this.flight) {
+        this.aim();
+      }
     }
   }
 
@@ -342,7 +346,7 @@ export class Scene {
   }
 
   look(towards?: Spot): void {
-    const from = this.looking ? this.eye() : this.camera();
+    const from = this.camera();
     if (!this.looking) {
       this.before = {
         zoom: Math.max(this.map.getZoom(), OVERVIEW.zoom),
@@ -360,11 +364,12 @@ export class Scene {
   }
 
   leaveLook(): void {
+    const from = this.camera();
     this.setLooking(false);
     const { before } = this;
     const { bearing } = this.heading;
     const camera = this.overview(this.place, before, bearing);
-    void this.fly(this.eye(), () => camera).then(arrived => {
+    void this.fly(from, () => camera).then(arrived => {
       if (arrived) {
         this.map.setCenterClampedToGround(true);
         this.map.jumpTo({ center: this.place, ...before, bearing });
@@ -496,7 +501,7 @@ export class Scene {
   private camera(): Camera {
     const { map } = this;
     const view = { zoom: map.getZoom(), pitch: map.getPitch() };
-    return this.overview(map.getCenter(), view, map.getBearing());
+    return this.overview(map.getCenter(), view, map.getBearing(), map.getCenterElevation());
   }
 
   private roofAt(clicked: LngLat, building: MapGeoJSONFeature): Place {
@@ -519,12 +524,17 @@ export class Scene {
     return clicked;
   }
 
-  private overview(centre: Place, { zoom, pitch }: typeof OVERVIEW, bearing: number): Camera {
+  private overview(
+    centre: Place,
+    { zoom, pitch }: typeof OVERVIEW,
+    bearing: number,
+    ground = this.map.queryTerrainElevation(centre) ?? this.height
+  ): Camera {
     const metres = this.distance(centre, zoom);
     const tilt = (pitch * Math.PI) / 180;
     return {
       place: moved(centre, bearing + 180, metres * Math.sin(tilt)),
-      altitude: (this.map.queryTerrainElevation(centre) ?? this.height) + metres * Math.cos(tilt),
+      altitude: ground + metres * Math.cos(tilt),
       bearing,
       pitch,
       zoom
