@@ -16,19 +16,19 @@ import type { Map as MapLibre } from 'maplibre-gl';
 import logo from '../docs/logo.svg';
 import { icon } from './icon';
 import { Jupyter } from './jupyter';
-import type { Tour3D } from './tour3d';
+import type { Jupytour } from './jupytour';
 import { KEY, PARIS, isTour } from './places';
 import type { Imagery } from './scenery';
 
-const PLUGIN = 'jupytergis-3d-tour:plugin';
-const TOGGLE = 'jupytergis-3d-tour:toggle';
-const CREATE = 'jupytergis-3d-tour:create';
+const PLUGIN = 'jupytour:plugin';
+const TOGGLE = 'jupytour:toggle';
+const CREATE = 'jupytour:create';
 const PANELS = 'jupytergis:togglePanel';
 const PATIENCE = 20_000;
 const SMALL_SCREEN = '(width < 760px) or (height < 500px)';
 
 const logoIcon = new LabIcon({
-  name: 'jupytergis-3d-tour:logo',
+  name: 'jupytour:logo',
   svgstr: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
     <image width="512" height="512" href="data:image/svg+xml;base64,${btoa(logo)}" />
   </svg>`
@@ -106,13 +106,13 @@ const plugin: JupyterFrontEndPlugin<void> = {
 
     const { commands, serviceManager } = app;
     const { contents } = serviceManager;
-    const running = new Map<IJupyterGISModel, Tour3D>();
+    const running = new Map<IJupyterGISModel, Jupytour>();
     const starting = new Set<IJupyterGISModel>();
     const refresh = () => commands.notifyCommandChanged(TOGGLE);
     const current = () => tracker.currentWidget?.model;
     const isMapLibre = (model: IJupyterGISModel) => model.getOptions().mapAdapter === 'maplibre';
     const loadedSettings = settings?.load(PLUGIN).catch(error => {
-      console.error('The 3D Tour settings did not load.', error);
+      console.error('The Jupytour settings did not load.', error);
     });
 
     const jupyter =
@@ -142,18 +142,18 @@ const plugin: JupyterFrontEndPlugin<void> = {
 
     const start = async (widget: IJupyterGISWidget, resume: boolean): Promise<void> => {
       const { model } = widget;
-      const [{ Tour3D }, map, custom] = await Promise.all([
-        import('./tour3d'),
+      const [{ Jupytour }, map, custom] = await Promise.all([
+        import('./jupytour'),
         waitFor(widget, isLoaded),
         loadedSettings
       ]);
       if (!map) {
-        Notification.warning('The map did not load, so the 3D Tour could not start. Try again.', {
+        Notification.warning('The map did not load, so Jupytour could not start. Try again.', {
           autoClose: 6000
         });
         return;
       }
-      const started = new Tour3D({
+      const started = new Jupytour({
         map,
         model,
         path: contents.localPath(model.filePath),
@@ -211,7 +211,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
     };
 
     commands.addCommand(TOGGLE, {
-      label: '3D Tour',
+      label: 'Jupytour',
       icon,
       caption: 'Tour this place in 3D',
       isEnabled: () => !!current(),
@@ -219,9 +219,9 @@ const plugin: JupyterFrontEndPlugin<void> = {
       isToggled: () => !!current() && running.has(current()!),
       execute: async () => {
         const widget = tracker.currentWidget;
-        const tour3d = widget && running.get(widget.model);
-        if (tour3d) {
-          tour3d.stop();
+        const jupytour = widget && running.get(widget.model);
+        if (jupytour) {
+          jupytour.stop();
         } else if (widget) {
           await open(widget);
         }
@@ -229,7 +229,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
     });
 
     commands.addCommand(CREATE, {
-      label: args => (args.isPalette ? 'New 3D Tour' : '3D Tour'),
+      label: args => (args.isPalette ? 'New Jupytour' : 'Jupytour'),
       caption: 'Tour famous places in 3D',
       icon: logoIcon,
       execute: async ({ cwd }) => {
@@ -257,8 +257,8 @@ const plugin: JupyterFrontEndPlugin<void> = {
     router?.routed.connect(keepAddress);
     tracker.widgetAdded.connect((_, widget) => {
       widget.model.sharedOptionsChanged.connect(refresh);
-      const button = new CommandToolbarButton({ commands, id: TOGGLE, label: '3D Tour' });
-      widget.toolbar.insertBefore('separator2', 'tour3d', button);
+      const button = new CommandToolbarButton({ commands, id: TOGGLE, label: 'Jupytour' });
+      widget.toolbar.insertBefore('separator2', 'jupytour', button);
     });
   }
 };

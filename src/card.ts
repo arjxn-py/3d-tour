@@ -11,26 +11,26 @@ export interface CardEvents {
 }
 
 const TEMPLATE = `
-  <a class="jp-3DTour-cardPhoto" target="_blank" rel="noopener" title="Who took this photo?" aria-label="Who took this photo?"></a>
-  <div class="jp-3DTour-cardBody">
-    <div class="jp-3DTour-story">
+  <a class="jp-Jupytour-cardPhoto" target="_blank" rel="noopener" title="Who took this photo?" aria-label="Who took this photo?"></a>
+  <div class="jp-Jupytour-cardBody">
+    <div class="jp-Jupytour-story">
       <h2></h2>
-      <button type="button" class="jp-3DTour-unfold"></button>
+      <button type="button" class="jp-Jupytour-unfold"></button>
       <small></small>
-      <p class="jp-3DTour-cardText"></p>
-      <a class="jp-3DTour-article" target="_blank" rel="noopener">Read more on Wikipedia</a>
+      <p class="jp-Jupytour-cardText"></p>
+      <a class="jp-Jupytour-article" target="_blank" rel="noopener">Read more on Wikipedia</a>
     </div>
-    <div class="jp-3DTour-cardActions">
-      <button type="button" class="jp-3DTour-cardLook jp-mod-main">Stand here</button>
-      <span class="jp-3DTour-steps">
-        <button type="button" class="jp-3DTour-previous" title="Previous stop" aria-label="Previous stop">‹</button>
-        <output class="jp-3DTour-step"></output>
-        <button type="button" class="jp-3DTour-next" title="Next stop" aria-label="Next stop">›</button>
-        <button type="button" class="jp-3DTour-play">Play</button>
+    <div class="jp-Jupytour-cardActions">
+      <button type="button" class="jp-Jupytour-cardLook jp-mod-main">Stand here</button>
+      <span class="jp-Jupytour-steps">
+        <button type="button" class="jp-Jupytour-previous" title="Previous stop" aria-label="Previous stop">‹</button>
+        <output class="jp-Jupytour-step"></output>
+        <button type="button" class="jp-Jupytour-next" title="Next stop" aria-label="Next stop">›</button>
+        <button type="button" class="jp-Jupytour-play">Play</button>
       </span>
     </div>
   </div>
-  <button type="button" class="jp-3DTour-close" title="Close" aria-label="Close">×</button>
+  <button type="button" class="jp-Jupytour-close" title="Close" aria-label="Close">×</button>
 `;
 
 export class Card {
@@ -107,6 +107,6 @@ export class Card {
   }
 
   private find(name: string): HTMLElement {
-    return this.node.querySelector<HTMLElement>(`.jp-3DTour-${name}`)!;
+    return this.node.querySelector<HTMLElement>(`.jp-Jupytour-${name}`)!;
   }
 }

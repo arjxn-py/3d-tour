@@ -2,7 +2,7 @@
 node_modules/
 lib/
 tsconfig.tsbuildinfo
-jupytergis_3d_tour/labextension/
+jupytour/labextension/
 __pycache__/
 .ipynb_checkpoints/
 .jupyter_ystore.db

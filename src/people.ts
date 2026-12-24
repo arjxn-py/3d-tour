@@ -14,7 +14,7 @@ function light(className: string): HTMLElement {
 }
 
 function point(pin: Pin, bearing: number): void {
-  const cone = pin.element.querySelector<HTMLElement>('.jp-3DTour-cone')!;
+  const cone = pin.element.querySelector<HTMLElement>('.jp-Jupytour-cone')!;
   const turned = parseFloat(cone.style.rotate) || 0;
   cone.style.rotate = `${turned + ((((bearing - turned) % 360) + 540) % 360) - 180}deg`;
 }
@@ -60,17 +60,17 @@ export class People {
     });
     for (const person of people) {
       const pin = this.others.get(person.id)!;
-      pin.element.querySelector('.jp-3DTour-tag')!.textContent = person.name;
+      pin.element.querySelector('.jp-Jupytour-tag')!.textContent = person.name;
       point(pin, person.bearing);
     }
   }
 
   private readonly layCones = (): void => {
     const { style } = this.view.map.getCanvasContainer();
-    style.setProperty('--jp-3DTour-tilt', `${this.tilt}deg`);
+    style.setProperty('--jp-Jupytour-tilt', `${this.tilt}deg`);
     for (const { element, place } of [this.me, ...this.others.values()]) {
       const north = this.view.north(place, this.tilt);
-      element.style.setProperty('--jp-3DTour-north', `${north}deg`);
+      element.style.setProperty('--jp-Jupytour-north', `${north}deg`);
     }
   };
 }

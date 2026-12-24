@@ -70,7 +70,7 @@ export class Horizon {
   private sign({ name, lng, lat }: Seen, metres: number): HTMLElement {
     const node = document.createElement('button');
     node.type = 'button';
-    node.className = 'jp-3DTour-sign';
+    node.className = 'jp-Jupytour-sign';
     node.textContent = `${name}, ${away(metres)}`;
     node.onmousedown = event => event.preventDefault();
     let pressed = 0;
@@ -114,8 +114,8 @@ export class Horizon {
           node.style.visibility = 'visible';
           node.style.zIndex = `${-i}`;
           node.style.translate = `${left}px ${top}px`;
-          node.style.setProperty('--jp-3DTour-foot', `${x - left}px`);
-          node.style.setProperty('--jp-3DTour-post', `${y - bottom}px`);
+          node.style.setProperty('--jp-Jupytour-foot', `${x - left}px`);
+          node.style.setProperty('--jp-Jupytour-post', `${y - bottom}px`);
           return;
         }
       }

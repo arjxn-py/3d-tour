@@ -3,7 +3,7 @@ build-backend = "hatchling.build"
 requires = ["hatchling>=1.5.0", "jupyterlab>=4.6", "hatch-nodejs-version>=0.3.2"]
 
 [project]
-name = "jupytergis-3d-tour"
+name = "jupytour"
 dynamic = ["version", "description", "keywords"]
 readme = "README.md"
 license = "BSD-3-Clause"
@@ -20,18 +20,18 @@ source = "nodejs"
 fields = ["description", "keywords"]
 
 [tool.hatch.build.targets.sdist]
-artifacts = ["jupytergis_3d_tour/labextension"]
+artifacts = ["jupytour/labextension"]
 exclude = ["node_modules", ".venv"]
 
 [tool.hatch.build.targets.wheel.shared-data]
-"install.json" = "share/jupyter/labextensions/jupytergis-3d-tour/install.json"
-"jupytergis_3d_tour/labextension" = "share/jupyter/labextensions/jupytergis-3d-tour"
+"install.json" = "share/jupyter/labextensions/jupytour/install.json"
+"jupytour/labextension" = "share/jupyter/labextensions/jupytour"
 "jupyter-config" = "etc/jupyter/jupyter_server_config.d"
 
 [tool.hatch.build.hooks.jupyter-builder]
 build-function = "hatch_jupyter_builder.npm_builder"
-ensured-targets = ["jupytergis_3d_tour/labextension/package.json"]
-skip-if-exists = ["jupytergis_3d_tour/labextension/package.json"]
+ensured-targets = ["jupytour/labextension/package.json"]
+skip-if-exists = ["jupytour/labextension/package.json"]
 dependencies = ["hatch-jupyter-builder>=0.5"]
 
 [tool.hatch.build.hooks.jupyter-builder.build-kwargs]

@@ -20,30 +20,30 @@ const LAYERS = `<svg width="18" viewBox="0 0 24 24">
 const POSTCARDS = DESTINATIONS.map(({ name }) => {
   const file = name.toLowerCase().replace(' ', '-');
   const photo = new URL(`../postcards/${file}.webp`, import.meta.url);
-  return `<li><button type="button" class="jp-3DTour-visit">
-    <span class="jp-3DTour-photo" style="background-image: url('${photo}')"></span><b>${name}</b>
+  return `<li><button type="button" class="jp-Jupytour-visit">
+    <span class="jp-Jupytour-photo" style="background-image: url('${photo}')"></span><b>${name}</b>
   </button></li>`;
 });
 
 const TEMPLATE = `
-  <button type="button" class="jp-3DTour-chip" title="Where next?"><b></b>${caretDownEmptyIcon.svgstr}</button>
-  <section class="jp-3DTour-menu" popover autofocus tabindex="-1" data-lm-suppress-shortcuts aria-label="Where next?">
-    <form class="jp-3DTour-search">
+  <button type="button" class="jp-Jupytour-chip" title="Where next?"><b></b>${caretDownEmptyIcon.svgstr}</button>
+  <section class="jp-Jupytour-menu" popover autofocus tabindex="-1" data-lm-suppress-shortcuts aria-label="Where next?">
+    <form class="jp-Jupytour-search">
       ${searchIcon.svgstr}
       <input type="search" placeholder="Search any place" aria-label="Search any place" required />
     </form>
-    <p class="jp-3DTour-answer" aria-live="polite" hidden></p>
-    <ul class="jp-3DTour-found"></ul>
-    <ul class="jp-3DTour-destinations">${POSTCARDS.join('')}</ul>
+    <p class="jp-Jupytour-answer" aria-live="polite" hidden></p>
+    <ul class="jp-Jupytour-found"></ul>
+    <ul class="jp-Jupytour-destinations">${POSTCARDS.join('')}</ul>
   </section>
   ${COMPANY}
   <button type="button" title="Map style">${LAYERS}</button>
-  <section class="jp-3DTour-menu" popover autofocus tabindex="-1" data-lm-suppress-shortcuts aria-label="Map style">
+  <section class="jp-Jupytour-menu" popover autofocus tabindex="-1" data-lm-suppress-shortcuts aria-label="Map style">
     <h3>Map style</h3>
-    <label><input type="checkbox" class="jp-3DTour-sight" /> Show only what I can see</label>
-    <label><input type="checkbox" class="jp-3DTour-satellite" /> Satellite photos</label>
+    <label><input type="checkbox" class="jp-Jupytour-sight" /> Show only what I can see</label>
+    <label><input type="checkbox" class="jp-Jupytour-satellite" /> Satellite photos</label>
   </section>
-  <button type="button" class="jp-3DTour-jupyter">${jupyterFaviconIcon.svgstr}<span>Hide Jupyter</span></button>
+  <button type="button" class="jp-Jupytour-jupyter">${jupyterFaviconIcon.svgstr}<span>Hide Jupyter</span></button>
 `;
 
 export class Menus {
@@ -56,7 +56,7 @@ export class Menus {
   constructor(parent: HTMLElement, events: MenuEvents) {
     this.events = events;
     this.node.innerHTML = TEMPLATE;
-    this.postcards = this.node.querySelectorAll('.jp-3DTour-visit');
+    this.postcards = this.node.querySelectorAll('.jp-Jupytour-visit');
     this.words = this.node.querySelector('input')!;
     parent.append(this.node);
     this.company = new Company(this.node, events);
@@ -145,6 +145,6 @@ export class Menus {
   }
 
   private find<T extends HTMLElement>(name: string): T {
-    return this.node.querySelector<T>(`.jp-3DTour-${name}`)!;
+    return this.node.querySelector<T>(`.jp-Jupytour-${name}`)!;
   }
 }

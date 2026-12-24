@@ -44,7 +44,7 @@ type Standing = Place & { name: string | null; bearing?: number };
 type Start = Standing & { zoom: number; climb?: Climb };
 type Asked = Omit<LightRequest, 'id' | 'lift' | 'bearing' | 'targets'> & { name: string | null };
 
-export interface Tour3DOptions {
+export interface JupytourOptions {
   map: MapLibre;
   model: IJupyterGISModel;
   path: string;
@@ -56,7 +56,7 @@ export interface Tour3DOptions {
   stopped(): void;
 }
 
-export class Tour3D {
+export class Jupytour {
   private readonly worker = new Worker(new URL('./light.worker.js', import.meta.url), {
     type: 'module'
   });
@@ -95,7 +95,7 @@ export class Tour3D {
   private slow = 0;
   private turning = 0;
 
-  constructor(options: Tour3DOptions) {
+  constructor(options: JupytourOptions) {
     const { map, model, path, serverSettings, imagery, resume, toggleJupyter, touring, stopped } = options;
     this.map = map;
     this.model = model;
@@ -118,7 +118,7 @@ export class Tour3D {
     model.setUIState({ leftPanelOpen: false, rightPanelOpen: false });
     this.showPanels = () => model.setUIState({ leftPanelOpen, rightPanelOpen });
     this.stopped = stopped;
-    this.storageKey = `jupytergis-3d-tour:${path}`;
+    this.storageKey = `jupytour:${path}`;
     const start = this.start(resume);
     this.place = this.going = start;
     this.placeName = start.name;
