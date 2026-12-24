@@ -46,16 +46,28 @@ export class Heights {
     };
     this.slider.oninput = () => raise(true);
     this.slider.onchange = () => raise(false);
-    this.find('drone').onclick = () => raise(false);
-    this.find('street').onclick = () => events.climb('street');
-    this.find('roof').onclick = () => events.climb('roof');
+    this.find('drone').onclick = () => {
+      this.mark('drone');
+      raise(false);
+    };
+    for (const climb of ['street', 'roof'] as const) {
+      this.find(climb).onclick = () => {
+        this.mark(climb);
+        events.climb(climb);
+      };
+    }
     this.find('tabs').onmousedown = event => event.preventDefault();
     container.append(this.node);
   }
 
-  show({ roof, lift, hasRoof }: Footing): void {
+  show({ roof, hasRoof }: Footing, lift: number): void {
     this.node.hidden = false;
-    const current = lift > EYE ? 'drone' : roof > 0 ? 'roof' : 'street';
+    this.mark(lift > EYE ? 'drone' : roof > 0 ? 'roof' : 'street');
+    this.find('roof').hidden = !hasRoof;
+    this.find('street').querySelector('span')!.textContent = hasRoof ? 'Street' : 'Ground';
+  }
+
+  private mark(current: string): void {
     for (const name of ['street', 'roof', 'drone']) {
       this.find(name).ariaPressed = `${name === current}`;
     }
@@ -63,8 +75,6 @@ export class Heights {
       this.find(current).focus();
     }
     this.find('raise').hidden = current !== 'drone';
-    this.find('roof').hidden = !hasRoof;
-    this.find('street').querySelector('span')!.textContent = hasRoof ? 'Street' : 'Ground';
   }
 
   private find(name: string): HTMLElement {

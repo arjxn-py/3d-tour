@@ -214,18 +214,17 @@ export class Scene {
     this.removeScenery();
   }
 
-  stand({ place, bearing = this.heading.bearing, height, roof, lift }: Footing): void {
+  stand({ place, bearing = this.bearing, height, roof }: Footing): void {
     if (this.dragging || this.held.size) {
       return;
     }
-    const tilt = Math.sign(this.lift - lift) * TILT;
+    const isHere = groundDistance(this.place, place) < 1 && this.roof === roof && this.bearing === bearing;
     this.place = place;
     this.height = height;
     this.roof = this.roofBelow = roof;
-    this.lift = lift;
     this.moveMe();
-    if (this.looking) {
-      this.turn(bearing, this.heading.pitch + tilt);
+    if (this.looking && !(isHere && this.flying === this.flight)) {
+      this.turn(bearing, this.heading.pitch);
       void this.fly(this.camera(), () => this.eye(), this.lit ? FLIGHT : 0);
     }
   }
@@ -316,11 +315,18 @@ export class Scene {
     return ((this.heading.bearing % 360) + 360) % 360;
   }
 
-  raise(lift: number): void {
+  raise(lift: number, moving: boolean): void {
+    if (lift === this.lift) {
+      return;
+    }
+    const tilt = Math.sign(this.lift - lift) * TILT;
     this.lift = lift;
     this.moveMe();
-    if (this.looking) {
+    if (this.looking && moving) {
       this.aim();
+    } else if (this.looking) {
+      this.turn(this.heading.bearing, this.heading.pitch + tilt);
+      void this.fly(this.camera(), () => this.eye());
     }
   }
 
