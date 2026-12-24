@@ -13,7 +13,7 @@ import { hidePosition } from './privacy';
 import type { FromServer, Person } from './protocol';
 import { Scene } from './scene';
 import { hasImagery, type Imagery } from './scenery';
-import { EYE, MAX_LATITUDE, bearing, groundDistance, metresPerPixel, moved, ZOOM, type Place } from './terrain';
+import { EYE, MAX_LATITUDE, RANGE, bearing, groundDistance, metresPerPixel, moved, ZOOM, type Place } from './terrain';
 import { Tour } from './tour';
 
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -121,7 +121,12 @@ export class Tour3D {
         void this.standAt(destination, destination.name);
       },
       search,
-      tour: stops => this.tour.open(stops),
+      tour: highlights => {
+        const mine = savedPlaces(this.model);
+        const centre = this.map.getCenter().wrap();
+        const isHere = mine.some(stop => groundDistance(centre, stop) < RANGE);
+        this.tour.open(mine.length > 1 && (isHere || highlights.length < 2) ? mine : highlights);
+      },
       save: stop => this.toggleSaved(stop),
       editPlace: stop => void this.editPlace(stop),
       raise: (lift, moving) => {
@@ -266,7 +271,9 @@ export class Tour3D {
     if (this.scene.isLooking && this.inSight[seen]) {
       this.scene.look(stop);
     } else {
-      this.tour.open([stop]);
+      const mine = savedPlaces(this.model);
+      const index = mine.findIndex(place => isSame(place, stop));
+      this.tour.open(index < 0 ? [stop] : mine, Math.max(0, index));
     }
   }
 
