@@ -3,28 +3,28 @@ import type { IJupyterGISModel } from '@jupytergis/schema';
 import type { Stop } from './highlights';
 import { groundDistance, type Place } from './terrain';
 
-export type Destination = Place & { name: string; zoom: number };
+export type Destination = Place & { name: string; zoom: number; bearing: number };
 
 export const DESTINATIONS: Record<string, Destination[]> = {
   Cities: [
-    { name: 'Paris', lng: 2.3125, lat: 48.8604, zoom: 14 },
-    { name: 'Rome', lng: 12.4853, lat: 41.8955, zoom: 14 },
-    { name: 'London', lng: -0.1121, lat: 51.5045, zoom: 13.8 },
-    { name: 'Istanbul', lng: 28.9784, lat: 41.0128, zoom: 14 },
-    { name: 'Delhi', lng: 77.2167, lat: 28.5833, zoom: 11.6 },
-    { name: 'Jaipur', lng: 75.8267, lat: 26.9239, zoom: 14 },
-    { name: 'Agra', lng: 78.0322, lat: 27.1768, zoom: 14 },
-    { name: 'New York', lng: -73.9855, lat: 40.7484, zoom: 13.8 },
-    { name: 'Tokyo', lng: 139.7528, lat: 35.6852, zoom: 13.5 },
-    { name: 'Sydney', lng: 151.2131, lat: -33.8586, zoom: 14 }
+    { name: 'Paris', lng: 2.30333, lat: 48.85259, zoom: 14, bearing: 313 },
+    { name: 'Rome', lng: 12.48899, lat: 41.89118, zoom: 14, bearing: 110 },
+    { name: 'London', lng: -0.1196, lat: 51.501, zoom: 13.8, bearing: 262 },
+    { name: 'Istanbul', lng: 28.97878, lat: 41.01308, zoom: 14, bearing: 172 },
+    { name: 'Delhi', lng: 77.2245, lat: 28.613, zoom: 12, bearing: 91 },
+    { name: 'Jaipur', lng: 75.8541, lat: 26.9839, zoom: 12.4, bearing: 298 },
+    { name: 'Agra', lng: 78.0419, lat: 27.1797, zoom: 14, bearing: 180 },
+    { name: 'New York', lng: -73.9855, lat: 40.7484, zoom: 13.8, bearing: 65 },
+    { name: 'Tokyo', lng: 139.8097, lat: 35.7305, zoom: 12.8, bearing: 177 },
+    { name: 'Sydney', lng: 151.2222, lat: -33.8594, zoom: 14, bearing: 294 }
   ],
   Nature: [
-    { name: 'Mont Blanc', lng: 6.8874, lat: 45.8793, zoom: 12 },
-    { name: 'Matterhorn', lng: 7.7, lat: 45.99, zoom: 12.2 },
-    { name: 'Mount Everest', lng: 86.88, lat: 27.98, zoom: 12 },
-    { name: 'Grand Canyon', lng: -112.1075, lat: 36.0817, zoom: 12.4 },
-    { name: 'Yosemite', lng: -119.56, lat: 37.735, zoom: 12.8 },
-    { name: 'Geirangerfjord', lng: 7.16, lat: 62.1, zoom: 12 }
+    { name: 'Mont Blanc', lng: 6.8376, lat: 45.9339, zoom: 11.3, bearing: 169 },
+    { name: 'Matterhorn', lng: 7.7606, lat: 45.9838, zoom: 12, bearing: 264 },
+    { name: 'Mount Everest', lng: 86.8286, lat: 27.9957, zoom: 11.8, bearing: 95 },
+    { name: 'Grand Canyon', lng: -112.1077, lat: 36.0617, zoom: 12.4, bearing: 13 },
+    { name: 'Yosemite', lng: -119.6774, lat: 37.7157, zoom: 11.4, bearing: 75 },
+    { name: 'Geirangerfjord', lng: 7.218, lat: 62.0915, zoom: 11.6, bearing: 318 }
   ]
 };
 

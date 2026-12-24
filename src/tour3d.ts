@@ -8,7 +8,7 @@ import { edit } from './editor';
 import { climbFor, highlightsAround, type Climb, type Highlight, type Stop } from './highlights';
 import type { Footing, LightRequest, LightResult } from './light.worker';
 import { Panel } from './panel';
-import { PARIS, isSame, nearestDestination, savePlaces, savedPlaces, type Destination } from './places';
+import { PARIS, isSame, nearestDestination, savePlaces, savedPlaces } from './places';
 import { hidePosition } from './privacy';
 import type { FromServer, Person } from './protocol';
 import { Scene } from './scene';
@@ -22,8 +22,8 @@ const TURN_INTERVAL = 100;
 const CLOSE_ZOOM = 8;
 const RESUME_ZOOM = 14;
 const SETTLE = 400;
-const NEAREST = 3000;
-const FARTHEST = 100_000;
+const NEAREST = 4000;
+const FARTHEST = 200_000;
 const MANY = 40;
 const SAME_SPOT = 150;
 const NEARBY = 3000;
@@ -33,8 +33,8 @@ const WORLD_ZOOM = 2;
 const SHARP = 1;
 const MOVING = 3;
 
-type Standing = Place & { name: string | null };
-type Start = Standing & { zoom: number };
+type Standing = Place & { name: string | null; bearing?: number };
+type Start = Standing & { zoom: number; climb?: Climb };
 type Asked = Omit<LightRequest, 'id' | 'lift' | 'targets'> & { name: string | null };
 
 export interface Tour3DOptions {
@@ -73,6 +73,7 @@ export class Tour3D {
   private highlights: Highlight[] = [];
   private inSight: boolean[] = [];
   private area?: { centre: Place; radius: number };
+  private arriving = false;
   private lookNext = false;
   private facing?: number;
   private settling = 0;
@@ -117,7 +118,7 @@ export class Tour3D {
       goTo: destination => {
         this.tour.close();
         this.scene.travel(destination, destination.zoom);
-        void this.standAt(destination, destination.name, 'roof');
+        void this.standAt(destination, destination.name);
       },
       search,
       tour: stops => this.tour.open(stops),
@@ -180,7 +181,7 @@ export class Tour3D {
     );
     this.worker.onmessage = ({ data }: MessageEvent<LightResult>) => this.lit(data);
     this.scene.travel(start, start.zoom);
-    void this.standAt(start, start.name, resume ? undefined : 'roof');
+    void this.standAt(start, start.name, start.climb);
   }
 
   stop(): void {
@@ -204,7 +205,7 @@ export class Tour3D {
     this.stopped();
   }
 
-  private start(resume: boolean): Start | Destination {
+  private start(resume: boolean): Start {
     const zoom = this.map.getZoom();
     const { lng, lat } = this.map.getCenter();
     const saved = localStorage.getItem(this.storageKey);
@@ -213,19 +214,26 @@ export class Tour3D {
     }
     return zoom < WORLD_ZOOM ? PARIS
       : zoom < CLOSE_ZOOM ? nearestDestination({ lng, lat })
-      : { lng, lat, zoom, name: null };
+      : { lng, lat, zoom, name: null, climb: resume ? undefined : 'roof' };
   }
 
-  private async standAt(place: Place, known: string | null, climb?: Climb): Promise<void> {
+  private async standAt(
+    place: Place & { bearing?: number },
+    known: string | null,
+    climb?: Climb
+  ): Promise<void> {
+    this.arriving = true;
+    this.facing = place.bearing;
     const name = known ?? (await highlightsAround(place, SAME_SPOT))[0]?.name ?? null;
     this.working = false;
     this.light({ place, name, climb, cell: SHARP });
   }
 
   private look(): void {
-    this.facing = undefined;
     if (this.scene.isLooking) {
       this.scene.leaveLook();
+    } else if (this.arriving) {
+      this.lookNext = true;
     } else if (this.scene.isAway) {
       this.lookNext = true;
       void this.standAt(this.map.getCenter().wrap(), null, 'roof');
@@ -240,7 +248,6 @@ export class Tour3D {
       return;
     }
     this.lookNext = true;
-    this.facing = stop.bearing;
     void this.standAt(stop, stop.name, climbFor(stop));
   }
 
@@ -276,7 +283,8 @@ export class Tour3D {
     const zoom = this.map.getZoom();
     const centre = this.map.getCenter().wrap();
     const metres = metresPerPixel(centre.lat) * 2 ** (ZOOM - zoom);
-    const radius = Math.max(NEAREST, (this.map.getContainer().clientWidth / 2) * metres);
+    const { clientWidth, clientHeight } = this.map.getContainer();
+    const radius = Math.max(NEAREST, clientWidth * metres, clientHeight * metres);
     if (radius > FARTHEST) {
       this.area = undefined;
       this.highlights = [];
@@ -368,6 +376,7 @@ export class Tour3D {
   }
 
   private standOn(footing: Footing): void {
+    this.arriving = false;
     this.place = footing.place;
     this.placeName = this.answering.name;
     this.showPlace();
@@ -396,6 +405,7 @@ export class Tour3D {
       this.light(this.asked);
     }
     if ('missing' in result) {
+      this.arriving = false;
       this.lookNext = false;
       Notification.warning(
         result.missing === 'terrain'
@@ -414,7 +424,7 @@ export class Tour3D {
   }
 
   private stand(): void {
-    const standing: Standing = { ...this.place, name: this.placeName };
+    const standing: Standing = { ...this.place, name: this.placeName, bearing: this.facing };
     localStorage.setItem(this.storageKey, JSON.stringify(standing));
     const { place, lift } = this;
     this.connection.send({ type: 'stand', ...place, bearing: this.scene.bearing, lift });
