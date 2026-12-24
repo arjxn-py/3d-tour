@@ -67,7 +67,7 @@ export class Tour3D {
   private readonly storageKey: string;
   readonly panel: Panel;
   private readonly tray: Tray;
-  private readonly bottom = element('bottom');
+  private readonly controls = element('controls');
   private readonly hideCredits: () => void;
   private readonly scene: Scene;
   private readonly connection: Connection;
@@ -118,22 +118,24 @@ export class Tour3D {
     this.place = start;
     this.placeName = start.name;
 
-    map.getContainer().append(this.bottom);
-    this.tray = new Tray(this.bottom, {
+    const bar = element('bar');
+    this.controls.append(bar);
+    map.getContainer().append(this.controls);
+    this.tray = new Tray(bar, {
       look: () => this.look(),
-      tour: () => this.startTour()
+      tour: () => this.startTour(),
+      visit: (stop, isMine) => this.visit(stop, isMine),
+      save: stop => this.toggleSaved(stop),
+      editPlace: stop => void this.editPlace(stop)
     });
     this.panel = new Panel({
       lookAt: id => this.scene.look(this.people.find(person => person.id === id)),
-      visit: stop => this.visit(stop),
       goTo: destination => {
         this.tour.end();
         this.scene.travel(destination, destination.zoom);
         void this.standAt(destination, destination.name);
       },
       search,
-      save: stop => this.toggleSaved(stop),
-      editPlace: stop => void this.editPlace(stop),
       raise: (lift, moving) => {
         this.lift = lift;
         this.scene.raise(lift);
@@ -168,24 +170,20 @@ export class Tour3D {
         this.tour.looking = looking;
       }
     });
-    this.tour = new Tour(this.bottom, {
-      opened: () => {
-        this.tray.hidden = true;
-        touring();
-      },
-      visit: stop => {
-        this.panel.markStop(stop);
+    this.tour = new Tour(bar, {
+      opened: touring,
+      visit: (stop, stops) => {
+        this.tray.mark(stop, stops);
         this.scene.visit(stop);
       },
       look: stop => this.lookFrom(stop),
       closed: () => {
-        this.tray.hidden = false;
+        this.tray.mark();
         this.showTourButton();
-        this.panel.markStop();
         void this.findHighlights();
       }
     });
-    this.hideCredits = showCredits(this.bottom, map);
+    this.hideCredits = showCredits(this.controls, map);
     this.scene.satellite = this.panel.satellite = satellite;
     model.sharedMetadataChanged.connect(this.showSaved, this);
     this.showSaved();
@@ -217,7 +215,7 @@ export class Tour3D {
     this.model.sharedMetadataChanged.disconnect(this.showSaved, this);
     this.tour.dispose();
     this.hideCredits();
-    this.bottom.remove();
+    this.controls.remove();
     this.worker.terminate();
     this.connection.close();
     this.scene.dispose();
@@ -269,9 +267,9 @@ export class Tour3D {
       return;
     }
     const mine = this.saved();
-    const { listed } = this.panel;
+    const { listed } = this.tray;
     const centre = this.map.getCenter().wrap();
-    const isHere = mine.some(stop => groundDistance(centre, stop) < RANGE);
+    const isHere = this.tray.isMine || mine.some(stop => groundDistance(centre, stop) < RANGE);
     const isMine = mine.length > 1 && (isHere || listed.length < 2);
     this.tour.open(isMine ? this.saved : () => listed);
   }
@@ -299,13 +297,16 @@ export class Tour3D {
     });
   }
 
-  private visit(stop: Stop): void {
-    const seen = this.highlights.findIndex(({ name, lng }) => name === stop.name && lng === stop.lng);
-    if (this.scene.isLooking && this.inSight[seen]) {
-      this.scene.look(stop);
+  private visit(stop: Stop, isMine: boolean): void {
+    if (this.tour.goTo(stop)) {
+      return;
+    }
+    const saved = this.saved();
+    const index = saved.findIndex(place => isSame(place, stop));
+    if (isMine) {
+      this.tour.open(this.saved, index);
     } else {
-      const index = this.saved().findIndex(place => isSame(place, stop));
-      this.tour.open(index < 0 ? () => [stop] : this.saved, Math.max(0, index));
+      this.tour.open(() => [saved[index] ?? stop]);
     }
   }
 
@@ -351,7 +352,7 @@ export class Tour3D {
     this.scene.showSeen(
       this.highlights.flatMap((stop, i) => (this.inSight[i] ? [{ ...stop, ...this.inSight[i] }] : []))
     );
-    this.panel.showHighlights(
+    this.tray.showHighlights(
       this.highlights.map((highlight, i) => ({ ...highlight, inSight: !!this.inSight[i] })),
       tooFar
     );
@@ -361,7 +362,7 @@ export class Tour3D {
   private readonly saved = (): Stop[] => savedPlaces(this.model);
 
   private showSaved(): void {
-    this.panel.showPlaces(this.saved());
+    this.tray.showMine(this.saved());
     this.showTourButton();
   }
 

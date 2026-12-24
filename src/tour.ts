@@ -1,5 +1,6 @@
 import { Card } from './card';
 import type { Stop } from './highlights';
+import { isSame } from './places';
 
 const PAUSE = 12_000;
 
@@ -7,7 +8,7 @@ type Stops = () => Stop[];
 
 export interface TourEvents {
   opened(): void;
-  visit(stop: Stop): void;
+  visit(stop: Stop, stops: Stop[]): void;
   look(stop: Stop): void;
   closed(): void;
 }
@@ -61,6 +62,14 @@ export class Tour {
     this.card.focus();
   }
 
+  goTo(stop: Stop): boolean {
+    const index = this.stops.findIndex(other => isSame(other, stop));
+    if (index >= 0) {
+      this.step(index - this.index);
+    }
+    return index >= 0;
+  }
+
   pause(): void {
     if (this.isOpen) {
       this.keep();
@@ -107,7 +116,7 @@ export class Tour {
   private visit(): void {
     const stop = this.stops[this.index];
     this.card.show(stop, this.index, this.stops.length);
-    this.events.visit(stop);
+    this.events.visit(stop, this.stops);
   }
 
   private play(playing: boolean): void {
