@@ -548,6 +548,10 @@
   width: var(--jp-Jupytour-tile);
 }
 
+.jp-Jupytour-stops .jp-mod-dragged {
+  opacity: 0.4;
+}
+
 :is(.jp-Jupytour-tray, .jp-Jupytour-menus, .jp-Jupytour-ending) :is(.jp-Jupytour-visit, .jp-Jupytour-add, .jp-Jupytour-more) {
   flex: none;
   width: 100%;

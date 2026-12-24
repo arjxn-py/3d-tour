@@ -147,6 +147,7 @@ export class Jupytour {
       tour: () => this.startTour(),
       visit: (stop, isMine) => this.visit(stop, isMine),
       save: stop => this.toggleSaved(stop),
+      move: (stop, position) => this.put(stop, position),
       editPlace: stop => void this.editPlace(stop)
     });
     this.tray.hint = !localStorage.getItem(LEARNED);
@@ -450,11 +451,7 @@ export class Jupytour {
       return;
     }
     savePlaces(this.model, places.toSpliced(index, 1));
-    const undo = () => {
-      const others = savedPlaces(this.model).filter(place => !isSame(place, stop));
-      savePlaces(this.model, others.toSpliced(index, 0, places[index]));
-    };
-    this.message.show(`Removed ${name} from your tour.`, undo);
+    this.message.show(`Removed ${name} from your tour.`, () => this.put(places[index], index));
   }
 
   private async editPlace(stop?: Stop): Promise<void> {
@@ -470,10 +467,14 @@ export class Jupytour {
     );
     if (edited) {
       const { position, ...changes } = edited;
-      const others = savedPlaces(this.model).filter(place => !isSame(place, spot));
-      savePlaces(this.model, others.toSpliced(position, 0, { ...spot, ...changes }));
+      this.put(spot, position, { ...spot, ...changes });
       this.warn();
     }
+  }
+
+  private put(stop: Stop, position: number, changed = stop): void {
+    const others = savedPlaces(this.model).filter(place => !isSame(place, stop));
+    savePlaces(this.model, others.toSpliced(position, 0, changed));
   }
 
   private warn(): void {

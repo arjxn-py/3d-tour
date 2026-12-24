@@ -11,6 +11,7 @@ export interface TrayEvents {
   tour(): void;
   visit(stop: Stop, isMine: boolean): void;
   save(stop: Stop): void;
+  move(stop: Stop, position: number): void;
   editPlace(stop?: Stop): void;
 }
 
@@ -65,6 +66,7 @@ export class Tray {
   private mine: Stop[] = [];
   private touring: Stop[] = [];
   private current?: Stop;
+  private dragged?: HTMLElement;
   private empty: Empty = 'loading';
   private expanded = false;
   private isLooking = false;
@@ -83,6 +85,14 @@ export class Tray {
       this.list();
     };
     this.find('add').onclick = () => events.editPlace();
+    this.find('stops').ondragover = event => {
+      const over = (event.target as Element).closest('li');
+      if (this.dragged && over) {
+        event.preventDefault();
+        const { x, width } = over.getBoundingClientRect();
+        over[event.clientX < x + width / 2 ? 'before' : 'after'](this.dragged);
+      }
+    };
     this.looking = false;
     container.append(this.node);
   }
@@ -206,7 +216,11 @@ export class Tray {
     const name = document.createElement('b');
     visit.type = 'button';
     visit.className = 'jp-Jupytour-visit';
-    visit.title = `${stop.name}, ${stop.kind}${inSight ? '. You can see it from here.' : ''}`;
+    visit.title = `${stop.name}, ${stop.kind}${
+      isMine ? '. Drag to change the order.'
+      : inSight ? '. You can see it from here.'
+      : ''
+    }`;
     visit.ariaCurrent = this.current && isSame(this.current, stop) ? 'step' : null;
     visit.onclick = () => this.events.visit(stop, isMine);
     photo.className = 'jp-Jupytour-photo';
@@ -234,6 +248,19 @@ export class Tray {
     item.append(visit);
     if (isMine) {
       button('edit', editIcon.svgstr, 'Edit this stop', () => this.events.editPlace(stop));
+      item.draggable = true;
+      item.ondragstart = () => {
+        this.dragged = item;
+        item.classList.add('jp-mod-dragged');
+      };
+      item.ondragend = event => {
+        const position = [...this.find('stops').children].indexOf(item);
+        this.dragged = undefined;
+        if (event.dataTransfer!.dropEffect !== 'none' && position >= 0) {
+          this.events.move(stop, position);
+        }
+        this.list();
+      };
     }
     const isSaved = this.mine.some(place => isSame(place, stop));
     button('star', star(isSaved ? 'currentColor' : 'none'), isSaved ? 'Remove from my tour' : 'Add to my tour', () =>
