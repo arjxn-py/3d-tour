@@ -3,22 +3,15 @@ import { EYE, MAX_LIFT } from './terrain';
 export interface PanelEvents {
   lookAt(id: string): void;
   raise(lift: number, moving: boolean): void;
-  showSatellite(shown: boolean): void;
-  showSight(shown: boolean): void;
   send(type: 'say' | 'leave', text: string): boolean;
 }
 
 const TEMPLATE = `
   <div class="jp-3DTour-scroll">
-    <section aria-label="Map style">
-      <h3>Map style</h3>
-      <label><input type="checkbox" class="jp-3DTour-satellite" /> Satellite photos</label>
-      <label><input type="checkbox" class="jp-3DTour-sight" /> Show only what I can see</label>
-      <label class="jp-3DTour-raise">
-        Height above the ground <output class="jp-3DTour-lift">${EYE} m</output>
-        <input class="jp-3DTour-slider" type="range" min="${EYE}" max="${MAX_LIFT}" step="10" value="${EYE}" />
-      </label>
-    </section>
+    <label class="jp-3DTour-raise">
+      Height above the ground <output class="jp-3DTour-lift">${EYE} m</output>
+      <input class="jp-3DTour-slider" type="range" min="${EYE}" max="${MAX_LIFT}" step="10" value="${EYE}" />
+    </label>
     <details class="jp-3DTour-company" hidden>
       <summary>People here</summary>
       <ul class="jp-3DTour-people"></ul>
@@ -44,9 +37,6 @@ export class Panel {
     this.element.className = 'jp-3DTour-panel';
     this.element.innerHTML = TEMPLATE;
 
-    this.check('satellite').onchange = () => events.showSatellite(this.check('satellite').checked);
-    this.check('sight').onchange = () => events.showSight(this.check('sight').checked);
-
     const slider = this.find<HTMLInputElement>('slider');
     const raise = (moving: boolean) => {
       this.find('lift').textContent = `${slider.valueAsNumber.toLocaleString('en')} m`;
@@ -69,10 +59,6 @@ export class Panel {
 
   showCompany(): void {
     this.find('company').hidden = false;
-  }
-
-  set satellite(shown: boolean) {
-    this.check('satellite').checked = shown;
   }
 
   showPeople(people: { id: string; name: string; where: string }[]): void {
@@ -136,10 +122,6 @@ export class Panel {
   logSighting(id: string, message: string): void {
     this.sightings.get(id)?.remove();
     this.sightings.set(id, this.log(message));
-  }
-
-  private check(name: string): HTMLInputElement {
-    return this.find<HTMLInputElement>(name);
   }
 
   private find<T extends HTMLElement>(name: string): T {
