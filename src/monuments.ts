@@ -1,4 +1,4 @@
-import type { Place } from './terrain';
+import { groundDistance, type Place } from './terrain';
 
 export interface Monument extends Place {
   name: string;
@@ -418,3 +418,7 @@ export const MONUMENTS: Monument[] = [
     model: new URL('../models/willis-tower.glb', import.meta.url)
   }
 ];
+
+export function monumentAt(place: Place): Monument | undefined {
+  return MONUMENTS.find(monument => groundDistance(monument, place) < 70);
+}

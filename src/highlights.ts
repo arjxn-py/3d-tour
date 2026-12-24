@@ -1,3 +1,4 @@
+import { monumentAt } from './monuments';
 import { groundDistance, type Place } from './terrain';
 
 export interface Stop extends Place {
@@ -13,13 +14,14 @@ export interface Highlight extends Stop {
   fame: number;
 }
 
-export type Climb = 'peak' | 'rim' | 'roof' | 'street';
+export type Climb = 'peak' | 'rim' | 'roof' | 'street' | 'front';
 
 type Row = [title: string, kind: string, lng: number, lat: number, fame: number];
 
 const ZOOM = 5;
 const TILES = 2 ** ZOOM;
 const CLOSE = 16.4;
+const SAME_SPOT = 150;
 const ZOOMS: Record<string, number> = {
   Peak: 13.2, Glacier: 13, Canyon: 12.6, Fjord: 12.4, Lake: 13.4, 'National park': 12,
   Cliff: 14.5, Waterfall: 15.5, Beach: 14.8, Viewpoint: 14.5,
@@ -28,9 +30,10 @@ const ZOOMS: Record<string, number> = {
 };
 const PEAKS = ['Peak', 'Cliff'];
 const RIMS = ['Canyon', 'Fjord', 'Glacier', 'Lake', 'National park', 'Waterfall'];
-const ROOFS = [
-  'Tower', 'Arch', 'Castle', 'Palace', 'Church', 'Mosque', 'Temple', 'Monastery', 'Place of worship', 'Tomb', 'Lighthouse', 'Museum', 'Theatre', 'Landmark'
+const BUILT = [
+  'Tower', 'Arch', 'Castle', 'Palace', 'Church', 'Mosque', 'Temple', 'Monastery', 'Place of worship', 'Tomb', 'Lighthouse', 'Museum', 'Theatre', 'Landmark', 'Monument'
 ];
+const STREETS = ['Street', 'Square'];
 
 const tiles = new Map<string, Promise<Highlight[]>>();
 
@@ -38,10 +41,12 @@ export function zoomFor({ kind }: Stop): number {
   return ZOOMS[kind] ?? CLOSE;
 }
 
-export function climbFor({ kind }: Stop): Climb | undefined {
+export function climbFor(stop: Stop): Climb | undefined {
+  const { kind, bearing } = stop;
   return PEAKS.includes(kind) ? 'peak'
     : RIMS.includes(kind) ? 'rim'
-    : ROOFS.includes(kind) ? 'roof'
+    : BUILT.includes(kind) || monumentAt(stop) ? (bearing === undefined ? 'front' : 'roof')
+    : STREETS.includes(kind) ? 'street'
     : undefined;
 }
 
@@ -61,8 +66,14 @@ function tile(x: number, y: number): Promise<Highlight[]> {
   const key = `${x}-${y}`;
   let found = tiles.get(key);
   if (!found) {
-    // There is no file for tiles without highlights, such as the open sea.
-    found = load(x, y).catch(() => []);
+    found = load(x, y).catch(error => {
+      // There is no file for tiles without highlights, such as the open sea.
+      if (error.code === 'MODULE_NOT_FOUND') {
+        return [];
+      }
+      tiles.delete(key);
+      throw error;
+    });
     tiles.set(key, found);
   }
   return found;
@@ -90,4 +101,8 @@ export async function highlightsAround(centre: Place, radius: number): Promise<H
     .flat()
     .filter(highlight => groundDistance(centre, highlight) <= radius)
     .sort((a, b) => b.fame - a.fame);
+}
+
+export function highlightsAt(place: Place): Promise<Highlight[]> {
+  return highlightsAround(place, SAME_SPOT).catch(() => []);
 }

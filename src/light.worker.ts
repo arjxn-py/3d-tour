@@ -1,8 +1,9 @@
 import { BUILT_RANGE, Buildings, FINE } from './buildings';
 import type { Climb, Highlight } from './highlights';
-import { MONUMENTS } from './monuments';
+import { MONUMENTS, monumentAt } from './monuments';
 import type { Light } from './scenery';
 import {
+  EYE,
   RANGE,
   TILE,
   TILE_TIMEOUT,
@@ -10,6 +11,7 @@ import {
   Terrain,
   ZOOM,
   decodeTerrarium,
+  bearing as bearingTo,
   groundDistance,
   highest,
   metresPerPixel,
@@ -34,9 +36,13 @@ export interface LightRequest {
   targets: (Highlight & { climb?: Climb })[];
 }
 
-export interface Footing {
+interface Standpoint {
   place: Place;
   bearing?: number;
+  towards?: Spot;
+}
+
+export interface Footing extends Standpoint {
   height: number;
   roof: number;
   hasRoof: boolean;
@@ -85,6 +91,8 @@ const STREET = { reach: 300, view: 150 };
 const STEP = 5;
 const SIDES = [0, 30, -30, 60, -60, 90, -90];
 const TURNS = [0, 15, -15, 30, -30, 45, -45, 60, -60];
+const FRONT = { closest: 60, farthest: 1500, widest: 150, shown: 0.4 };
+const DISTANCES = [4, 3, 5, 2.2];
 const ROOF_PATIENCE = { climbing: 6000, standing: 600 };
 const TOP_REACH = 25;
 const AROUND: [number, number][] = [[TOP_REACH, 0], [-TOP_REACH, 0], [0, TOP_REACH], [0, -TOP_REACH]];
@@ -143,38 +151,127 @@ function isSeen({ near, far }: Sight, place: Place, footprint: [number, number][
   });
 }
 
-async function roofsAround(place: Place, reach: number, patience: number) {
+function inTime<T>(loading: Promise<T>, patience: number): Promise<T | undefined> {
   const late = new Promise<undefined>(resolve => setTimeout(resolve, patience));
-  return Promise.race([buildings.around(place, reach).catch(() => undefined), late]);
+  return Promise.race([loading.catch(() => undefined), late]);
 }
 
-async function stand({ place, bearing, climb }: LightRequest): Promise<{ place: Place; bearing?: number }> {
+function roofsAround(place: Place, reach: number, patience: number) {
+  return inTime(buildings.around(place, reach), patience);
+}
+
+async function stand({ place, bearing, climb }: LightRequest): Promise<Standpoint> {
   if (!climb) {
     return { place };
   }
   if (climb === 'peak' || climb === 'rim') {
     return { place: await terrain.summitNear(place, REACH[climb]) };
   }
-  const reach = climb === 'roof' ? ROOF_REACH : STREET.reach + STREET.view + STEP;
-  const roofs = await roofsAround(place, reach, ROOF_PATIENCE.climbing);
+  let patience = ROOF_PATIENCE.climbing;
+  if (climb === 'front') {
+    const front = await inTime(frontOf(place), patience);
+    if (front) {
+      return front;
+    }
+    patience = ROOF_PATIENCE.standing;
+  }
+  const reach = climb === 'street' ? STREET.reach + STREET.view + STEP : ROOF_REACH;
+  const roofs = await roofsAround(place, reach, patience);
   if (!roofs) {
     return { place };
   }
-  return climb === 'roof'
-    ? { place: highest(place, reach, FINE, roofs) }
-    : streetNear(place, bearing, roofs);
+  return climb === 'street'
+    ? streetNear(place, bearing, roofs)
+    : { place: highest(place, reach, FINE, roofs) };
+}
+
+function isFree(spot: Place, roofs: TileWindow): boolean {
+  return !roofAt(spot, roofs) && [0, 90, 180, 270].every(side => !roofAt(moved(spot, side, STEP), roofs));
+}
+
+function widthOf(centre: Place, roofs: TileWindow): number {
+  let width = STEP;
+  for (let side = 0; side < 360; side += 45) {
+    while (width < FRONT.widest && roofAt(moved(centre, side, width), roofs)) {
+      width += STEP;
+    }
+  }
+  return width;
+}
+
+let front: Place | undefined;
+
+async function frontOf(place: Place): Promise<Standpoint | undefined> {
+  const close = await buildings.around(place, TOP_REACH + FRONT.widest);
+  const monument = monumentAt(place);
+  const { lng, lat } = monument ?? highest(place, TOP_REACH, FINE, close);
+  const centre = { lng, lat };
+  const height = monument?.height ?? roofAt(centre, close);
+  if (!monument && height <= EYE) {
+    return undefined;
+  }
+  const width = monument
+    ? Math.max(...monument.footprint.map(corner => Math.hypot(...corner)))
+    : widthOf(centre, close);
+  const distances = DISTANCES.map(times =>
+    Math.min(FRONT.farthest, Math.max(FRONT.closest, times * height, times * 0.8 * width))
+  );
+  const reach = Math.max(...distances) + width + TOP_REACH;
+  const [ground, roofs] = await Promise.all([
+    terrain.around(place, reach),
+    buildings.around(place, reach)
+  ]);
+  const altitude = (spot: Place) => {
+    const { x, y } = project(spot);
+    return ground.at(x, y);
+  };
+  const shown = (from: Place, to: Place) => {
+    const distance = groundDistance(from, to);
+    const side = bearingTo(from, to);
+    const eye = altitude(from) + EYE;
+    const base = (altitude(to) - eye) / distance;
+    let hidden = base;
+    let roofed = 0;
+    for (let metres = STEP; metres < distance - width; metres += STEP) {
+      const spot = moved(from, side, metres);
+      const roof = roofAt(spot, roofs);
+      hidden = Math.max(hidden, (altitude(spot) + roof - eye) / metres);
+      roofed += roof > EYE ? STEP / distance : 0;
+    }
+    return Math.max(0, 1 - (hidden - base) / (height / distance)) - roofed / 2;
+  };
+  let best = { place, score: FRONT.shown };
+  for (let side = 0; side < 360; side += 10) {
+    const sunny = Math.cos((side * Math.PI) / 180) * -Math.sign(lat);
+    for (const [i, distance] of distances.entries()) {
+      const spot = moved(centre, side, distance);
+      if (isFree(spot, roofs)) {
+        const aside = Math.max(width * 0.6, distance * 0.35);
+        const edges = [0, 90, -90].map(turn => moved(centre, side + turn, turn && aside));
+        const seen = edges.reduce((sum, edge) => sum + shown(spot, edge), 0) / edges.length;
+        const score = Math.round(seen * 10) / 10 + 0.05 * sunny - 0.05 * i;
+        if (score > best.score) {
+          best = { place: spot, score };
+        }
+      }
+    }
+  }
+  if (best.place === place) {
+    return undefined;
+  }
+  front = best.place;
+  const towards = { ...centre, roof: height / 2, lift: 0 };
+  return { place: front, bearing: bearingTo(front, centre), towards };
 }
 
 function streetNear(place: Place, bearing: number, roofs: TileWindow) {
-  const isFree = (spot: Place) =>
-    !roofAt(spot, roofs) && [0, 90, 180, 270].every(side => !roofAt(moved(spot, side, STEP), roofs));
   let best = { place, bearing, score: STREET.view - STREET.reach };
   for (let metres = 0; STREET.view - metres > best.score; metres += STEP) {
     for (const side of SIDES) {
       const spot = moved(place, bearing + side, metres);
       for (const turn of TURNS) {
         let view = 0;
-        while (view < STREET.view && isFree(moved(spot, bearing + turn, view))) {
+        while (view < STREET.view && isFree(moved(spot, bearing + turn, view), roofs)) {
           view += STEP;
         }
         const score = view - metres - Math.abs(turn);
@@ -196,16 +293,18 @@ let above = { roof: 0, hasRoof: false };
 
 function lookUp(place: Place, roofs?: TileWindow): void {
   const top = roofs ? highest(place, ROOF_REACH, FINE, roofs) : place;
-  above = { roof: roofAt(place, roofs), hasRoof: roofAt(top, roofs) > 0 };
+  const isFront = place.lng === front?.lng && place.lat === front.lat;
+  above = { roof: roofAt(place, roofs), hasRoof: isFront || roofAt(top, roofs) > 0 };
 }
 
-async function land(place: Place, lift: number, bearing?: number): Promise<Footing> {
+async function land(standpoint: Standpoint, lift: number): Promise<Footing> {
+  const { place } = standpoint;
   const [height, roofs] = await Promise.all([
     terrain.height(place),
     roofsAround(place, ROOF_REACH, ROOF_PATIENCE.standing)
   ]);
   lookUp(place, roofs);
-  return { place, bearing, height, ...above, lift };
+  return { ...standpoint, height, ...above, lift };
 }
 
 async function show(
@@ -262,7 +361,7 @@ self.onmessage = async ({ data }: MessageEvent<LightRequest>) => {
     const spot = await stand(data);
     place = spot.place;
     if (cell === 1) {
-      self.postMessage({ id, ...(await land(place, lift, spot.bearing)) } satisfies LightResult);
+      self.postMessage({ id, ...(await land(spot, lift)) } satisfies LightResult);
     }
     ground = await terrain.around(place, RANGE);
   } catch (error) {

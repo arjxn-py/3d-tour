@@ -6,19 +6,20 @@ import { Connection } from './connection';
 import { showCredits } from './credits';
 import { edit } from './editor';
 import { Heights } from './heights';
-import { climbFor, highlightsAround, type Climb, type Highlight, type Stop } from './highlights';
+import { climbFor, highlightsAround, highlightsAt, type Climb, type Highlight, type Stop } from './highlights';
 import type { Footing, LightRequest, LightResult } from './light.worker';
 import { Menus } from './menus';
 import { Message } from './message';
-import { PARIS, isSame, nearestDestination, savePlaces, savedPlaces } from './places';
+import { KEEPS_PLACES, PARIS, isSame, nearestDestination, savePlaces, savedPlaces, type Destination } from './places';
 import { element } from './pin';
 import { hidePosition } from './privacy';
 import type { FromServer, Person } from './protocol';
 import { Scene } from './scene';
 import { hasImagery, type Imagery } from './scenery';
 import { EYE, MAX_LATITUDE, RANGE, bearing, groundDistance, metresPerPixel, moved, ZOOM, type Place } from './terrain';
+import { stayAboveToasts } from './toasts';
 import { Tour } from './tour';
-import { Tray } from './tray';
+import { Tray, type Empty } from './tray';
 import type { Spot } from './view';
 
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -31,12 +32,12 @@ const NEAREST = 4000;
 const WIDER = 4;
 const FARTHEST = 200_000;
 const MANY = 40;
-const SAME_SPOT = 150;
 const NEARBY = 3000;
 const BESIDE = 50;
 const FACE_FROM = 300;
 const FACE_WITHIN = 12_000;
 const WORLD_ZOOM = 2;
+const LEARNED = 'jupytour:learned';
 const SHARP = 1;
 const MOVING = 3;
 
@@ -85,6 +86,7 @@ export class Jupytour {
   private asked: Asked | null = null;
   private answering: Asked;
   private highlights: Highlight[] = [];
+  private empty: Empty = 'loading';
   private inSight = new Map<string, Spot>();
   private area?: { centre: Place; radius: number };
   private arriving = false;
@@ -129,6 +131,7 @@ export class Jupytour {
     const bar = element('bar');
     this.controls.append(bar);
     map.getContainer().append(this.controls);
+    this.listeners.push(stayAboveToasts(this.controls));
     this.heights = new Heights(bar, {
       climb: climb => void this.standAt({ ...this.going, lift: EYE }, this.placeName, climb),
       raise: (lift, moving) => {
@@ -144,14 +147,12 @@ export class Jupytour {
       tour: () => this.startTour(),
       visit: (stop, isMine) => this.visit(stop, isMine),
       save: stop => this.toggleSaved(stop),
+      move: (stop, position) => this.put(stop, position),
       editPlace: stop => void this.editPlace(stop)
     });
+    this.tray.hint = !localStorage.getItem(LEARNED);
     this.menus = new Menus(this.controls, {
-      goTo: destination => {
-        this.tour.end();
-        this.scene.travel({ bearing: 0, ...destination }, destination.zoom);
-        void this.standAt(destination, destination.name);
-      },
+      goTo: destination => this.goTo(destination),
       lookAt: id => this.scene.look(this.people.find(person => person.id === id)),
       send: (type, text) => this.send(type, text),
       showSatellite: shown => (this.scene.satellite = shown),
@@ -182,6 +183,15 @@ export class Jupytour {
         this.lookNext &&= looking;
         this.tray.looking = looking;
         this.tour.looking = looking;
+      },
+      lookAround: () => {
+        if (!localStorage.getItem(LEARNED)) {
+          localStorage.setItem(LEARNED, 'yes');
+          this.tray.hint = false;
+          if (matchMedia('(hover: hover)').matches) {
+            this.message.show('Scroll to zoom in, and walk with the arrow keys.');
+          }
+        }
       }
     });
     this.tour = new Tour(bar, {
@@ -191,6 +201,7 @@ export class Jupytour {
         this.scene.visit(stop);
       },
       look: stop => this.lookFrom(stop),
+      goTo: destination => this.goTo(destination),
       closed: () => {
         this.tray.mark();
         this.showTourButton();
@@ -218,6 +229,8 @@ export class Jupytour {
       if (isNew) {
         this.tray.welcome();
       }
+    } else if (isNew && this.camera.zoom! < CLOSE_ZOOM) {
+      this.message.show('Your map was zoomed out, so this starts at a famous place. To stand on your own map, zoom in first.');
     }
     void this.standAt(start, start.name, start.climb);
   }
@@ -273,12 +286,24 @@ export class Jupytour {
     this.facing = place.bearing;
     this.going = place;
     this.lift = place.lift ?? EYE;
-    const name = known ?? (await highlightsAround(place, SAME_SPOT))[0]?.name ?? null;
+    this.tray.hideHeight();
+    const name = known ?? (await highlightsAt(place))[0]?.name ?? null;
     if (this.going !== place) {
       return;
     }
     this.working = false;
     this.light({ place, name, climb, cell: SHARP });
+  }
+
+  private goTo(destination: Destination): void {
+    this.tour.end();
+    this.area = undefined;
+    this.empty = 'loading';
+    this.highlights = [];
+    this.listHighlights();
+    void highlightsAt(destination);
+    this.scene.travel({ bearing: 0, ...destination }, destination.zoom);
+    void this.standAt(destination, destination.name);
   }
 
   private look(): void {
@@ -344,7 +369,7 @@ export class Jupytour {
   }
 
   private async openAt(place: Place, name: string): Promise<void> {
-    const near = await highlightsAround(place, SAME_SPOT);
+    const near = await highlightsAt(place);
     const stop = near.find(highlight => highlight.name === name) ?? near[0];
     this.tour.open(() => [stop ?? { ...place, name, kind: 'Monument' }]);
   }
@@ -361,8 +386,9 @@ export class Jupytour {
     const radius = Math.max(NEAREST, clientWidth * metres, clientHeight * metres);
     if (radius > FARTHEST) {
       this.area = undefined;
+      this.empty = 'far';
       this.highlights = [];
-      this.listHighlights(true);
+      this.listHighlights();
       return;
     }
     if (!isLooking && !this.scene.isInPicture(this.place)) {
@@ -373,19 +399,27 @@ export class Jupytour {
       return;
     }
     this.area = { centre, radius: isLooking ? radius * WIDER : radius };
-    const found = await highlightsAround(centre, this.area.radius);
-    if (this.area.centre === centre) {
-      this.highlights = found.slice(0, MANY);
+    const found = await highlightsAround(centre, this.area.radius).catch(error => console.error(error));
+    if (this.area?.centre !== centre) {
+      return;
+    }
+    if (!found) {
+      this.area = undefined;
+      this.empty = 'failed';
       this.listHighlights();
-      this.showPlace();
-      if (!this.asked) {
-        const climb = this.arriving ? this.answering?.climb : undefined;
-        this.light({ place: this.place, name: this.placeName, climb, cell: SHARP });
-      }
+      return;
+    }
+    this.empty = 'none';
+    this.highlights = found.slice(0, MANY);
+    this.listHighlights();
+    this.showPlace();
+    if (!this.asked) {
+      const climb = this.arriving ? this.answering?.climb : undefined;
+      this.light({ place: this.place, name: this.placeName, climb, cell: SHARP });
     }
   }
 
-  private listHighlights(tooFar = false): void {
+  private listHighlights(): void {
     this.scene.showHighlights(this.highlights);
     this.scene.showSeen(
       this.highlights.flatMap(stop => {
@@ -395,7 +429,7 @@ export class Jupytour {
     );
     this.tray.showHighlights(
       this.highlights.map(stop => ({ ...stop, inSight: this.inSight.has(stop.title) })),
-      tooFar
+      this.empty
     );
     this.showTourButton();
   }
@@ -413,14 +447,11 @@ export class Jupytour {
     const index = places.findIndex(place => isSame(place, stop));
     if (index < 0) {
       savePlaces(this.model, [...places, stop]);
+      this.warn();
       return;
     }
     savePlaces(this.model, places.toSpliced(index, 1));
-    const undo = () => {
-      const others = savedPlaces(this.model).filter(place => !isSame(place, stop));
-      savePlaces(this.model, others.toSpliced(index, 0, places[index]));
-    };
-    this.message.show(`Removed ${name} from your tour.`, undo);
+    this.message.show(`Removed ${name} from your tour.`, () => this.put(places[index], index));
   }
 
   private async editPlace(stop?: Stop): Promise<void> {
@@ -436,8 +467,19 @@ export class Jupytour {
     );
     if (edited) {
       const { position, ...changes } = edited;
-      const others = savedPlaces(this.model).filter(place => !isSame(place, spot));
-      savePlaces(this.model, others.toSpliced(position, 0, { ...spot, ...changes }));
+      this.put(spot, position, { ...spot, ...changes });
+      this.warn();
+    }
+  }
+
+  private put(stop: Stop, position: number, changed = stop): void {
+    const others = savedPlaces(this.model).filter(place => !isSame(place, stop));
+    savePlaces(this.model, others.toSpliced(position, 0, changed));
+  }
+
+  private warn(): void {
+    if (!KEEPS_PLACES) {
+      this.message.show('Your tour will be gone when you close this page.');
     }
   }
 
@@ -488,11 +530,12 @@ export class Jupytour {
       return;
     }
     if ('place' in result && !('near' in result)) {
+      this.facing ??= result.bearing;
       this.standOn(result);
       this.scene.stand(result);
       if (this.lookNext && !this.asked) {
         this.lookNext = false;
-        this.scene.look(this.bestView());
+        this.scene.look(result.towards ?? this.bestView());
       }
       return;
     }
@@ -507,7 +550,7 @@ export class Jupytour {
       this.lookNext = false;
       this.message.show(
         result.missing === 'terrain'
-          ? 'The terrain here did not load. Try again.'
+          ? 'The terrain here did not load. Check your internet and try again.'
           : 'The buildings here did not load, so you can see through them.'
       );
       return;

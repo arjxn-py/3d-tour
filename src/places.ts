@@ -1,7 +1,8 @@
 import type { IJupyterGISModel } from '@jupytergis/schema';
+import { PageConfig } from '@jupyterlab/coreutils';
 
 import type { Stop } from './highlights';
-import { groundDistance, type Place } from './terrain';
+import { RANGE, groundDistance, type Place } from './terrain';
 
 export type Destination = Place & { name: string; zoom: number; bearing?: number };
 
@@ -31,6 +32,13 @@ export function nearestDestination(place: Place): Destination {
     groundDistance(place, destination) < groundDistance(place, nearest) ? destination : nearest
   );
 }
+
+export function destinationAt(place: Place): Destination | undefined {
+  const nearest = nearestDestination(place);
+  return groundDistance(place, nearest) < RANGE ? nearest : undefined;
+}
+
+export const KEEPS_PLACES = !PageConfig.getOption('contentsStorageDrivers').includes('memoryStorageDriver');
 
 // A map with this key is a tour, and starts as one.
 export const KEY = 'jupytourPlaces';
