@@ -237,10 +237,34 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  flex: none;
   height: 34px;
   border: 0;
   border-radius: 8px;
   box-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
+}
+
+.jp-3DTour-menus > .jp-3DTour-chip {
+  flex: 0 1 auto;
+}
+
+.jp-3DTour-chip b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jp-3DTour-jupyter {
+  margin-left: auto;
+}
+
+.jp-3DTour-jupyter svg {
+  width: 16px;
+  height: 16px;
+}
+
+:fullscreen .jp-3DTour-jupyter {
+  display: none !important;
 }
 
 .jp-3DTour-menus .jp-3DTour-menu {
