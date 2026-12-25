@@ -1,10 +1,10 @@
-<p align="center"><img src="docs/logo.svg" width="112" alt="Jupytour logo"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/arjxn-py/jupytour/main/docs/logo.svg" width="112" alt="Jupytour logo"></p>
 <h1 align="center">Jupytour</h1>
 <p align="center"><b>Stand anywhere on Earth and see what you would see.</b></p>
 <p align="center">A free, open source extension for <a href="https://jupyter.org">JupyterLab</a> and <a href="https://github.com/geojupyter/jupytergis">JupyterGIS</a>.</p>
 <p align="center"><b><a href="https://arjxn-py.github.io/jupytour/lab/index.html?path=agra.jGIS">Try it in your browser</a></b>, nothing to install.</p>
 
-<p align="center"><img src="docs/hero.webp" width="860" alt="A click on Stand here at Agra Fort opens the view from there, and it zooms in on the Taj Mahal, two kilometres away"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/arjxn-py/jupytour/main/docs/hero.webp" width="860" alt="A click on Stand here at Agra Fort opens the view from there, and it zooms in on the Taj Mahal, two kilometres away"></p>
 
 In 1658 the emperor who built the Taj Mahal was locked up in Agra Fort. What could he see from there? Pick the fort, press **Stand here**, and look: the Taj, 2 km away, across a bend in the river.
 
@@ -17,24 +17,22 @@ Jupytour turns a map into places you can stand in. It knows about 109,000 famous
 - **Make your own tour.** Star places or add any spot, write what visitors should know, and put the stops in order. The tour is saved inside the map file, so you can share it like any other file.
 - **Go together.** People on the same map see each other only when they really could, and can talk or leave notes.
 
-<p align="center"><img src="docs/tour.webp" width="860" alt="The tour of Agra, with a card about the Taj Mahal and photos of the three stops"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/arjxn-py/jupytour/main/docs/tour.webp" width="860" alt="The tour of Agra, with a card about the Taj Mahal and photos of the three stops"></p>
 
-<p align="center"><img src="docs/together.webp" width="860" alt="From the Arc de Triomphe, User 3 sees User 2 standing on top of the Eiffel Tower and saying hello"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/arjxn-py/jupytour/main/docs/together.webp" width="860" alt="From the Arc de Triomphe, User 3 sees User 2 standing on top of the Eiffel Tower and saying hello"></p>
 
 ## Why you can’t see Everest from Base Camp
 
-<p align="center"><img src="docs/how-it-works.svg" width="860" alt="From Base Camp the line to the summit of Everest hits a ridge. From Kala Patthar it is clear."></p>
+<p align="center"><img src="https://raw.githubusercontent.com/arjxn-py/jupytour/main/docs/how-it-works.svg" width="860" alt="From Base Camp the line to the summit of Everest hits a ridge. From Kala Patthar it is clear."></p>
 
 Jupytour draws a line from your eyes to every place nearby, and checks it against the land, the buildings and the curve of the Earth. This picture is made from the same data, so its heights can differ a little from the official ones. [Try both spots yourself](https://arjxn-py.github.io/jupytour/lab/index.html?path=everest.jGIS).
 
 ## Install
 
-Jupytour is not on PyPI yet, so install it from this repository. You need Python 3.12 or newer, [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io/installation).
+You need Python 3.12 or newer.
 
 ```bash
-git clone https://github.com/arjxn-py/jupytour.git
-cd jupytour
-pip install .
+pip install jupytour
 jupyter lab
 ```
 
@@ -50,7 +48,7 @@ This installs JupyterLab and JupyterGIS too.
 
 Already have a JupyterGIS map? Open it and press **Jupytour** in its toolbar. Your layers and Jupyter stay as they are.
 
-Three tours are ready to open in [`examples`](examples): [Agra](examples/agra.jGIS), [Everest](examples/everest.jGIS) and [Paris](examples/paris.jGIS).
+Three tours are ready to open in [`examples`](https://github.com/arjxn-py/jupytour/tree/main/examples): [Agra](https://github.com/arjxn-py/jupytour/blob/main/examples/agra.jGIS), [Everest](https://github.com/arjxn-py/jupytour/blob/main/examples/everest.jGIS) and [Paris](https://github.com/arjxn-py/jupytour/blob/main/examples/paris.jGIS).
 
 ## Good to know
 
@@ -81,9 +79,11 @@ If you share a map on a server, people on it can see where you stand when you ar
 
 ## Contributing
 
-Ideas, bugs and pull requests are welcome. To work on the code:
+Ideas, bugs and pull requests are welcome. To work on the code, you need [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io/installation):
 
 ```bash
+git clone https://github.com/arjxn-py/jupytour.git
+cd jupytour
 pnpm install
 pip install -e ".[test]"
 jupyter labextension develop . --overwrite
@@ -104,4 +104,4 @@ pnpm test
 
 ## License
 
-[BSD 3-Clause](LICENSE)
+[BSD 3-Clause](https://github.com/arjxn-py/jupytour/blob/main/LICENSE)
