@@ -8,10 +8,15 @@ dynamic = ["version", "description", "keywords"]
 readme = "README.md"
 license = "BSD-3-Clause"
 requires-python = ">=3.12"
-dependencies = ["jupytergis>=0.19.0", "jupyter_server>=2", "mapbox-vector-tile>=2", "numpy", "pillow"]
+dependencies = ["jupytergis>=0.19.0,<0.20", "jupyter_server>=2", "mapbox-vector-tile>=2", "numpy", "pillow"]
+classifiers = ["Framework :: Jupyter :: JupyterLab :: Extensions :: Prebuilt"]
 
 [project.optional-dependencies]
 test = ["pytest"]
+
+[project.urls]
+Demo = "https://arjxn-py.github.io/jupytour/"
+Source = "https://github.com/arjxn-py/jupytour"
 
 [tool.hatch.version]
 source = "nodejs"
