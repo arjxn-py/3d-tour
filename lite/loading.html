@@ -1,0 +1,50 @@
+<style>
+  #jupytour-loading {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 16px;
+    padding: 24px;
+    background: linear-gradient(#6ba3dc, #e6f0fa);
+    color: #10243c;
+    font: 16px system-ui, sans-serif;
+    text-align: center;
+    transition: opacity 0.5s;
+  }
+  #jupytour-loading h1 {
+    margin: 0;
+    font-size: clamp(24px, 4vw, 40px);
+    text-wrap: balance;
+  }
+  #jupytour-loading p {
+    margin: 0;
+  }
+</style>
+<div id="jupytour-loading" role="status">
+  <img src="../logo.svg" width="96" height="96" alt="" />
+  <h1>Stand anywhere on Earth and see what you would see.</h1>
+  <p>Getting the view ready…</p>
+</div>
+<script>
+  {
+    let giveUp = 20_000;
+    const cover = document.getElementById('jupytour-loading');
+    const isReady = () => document.querySelector('.jp-Jupytour-height')?.textContent;
+    if (!new URLSearchParams(location.search).has('path')) {
+      cover.remove();
+    }
+    const timer = setInterval(() => {
+      if (document.querySelector('.jp-Jupytour-looking')) {
+        giveUp = Math.min(giveUp, performance.now() + 3000);
+      }
+      if (isReady() || performance.now() > giveUp) {
+        clearInterval(timer);
+        cover.style.opacity = 0;
+        setTimeout(() => cover.remove(), 500);
+      }
+    }, 200);
+  }
+</script>

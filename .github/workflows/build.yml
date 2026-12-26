@@ -25,7 +25,8 @@ jobs:
           pip install jupyterlite-core jupyter_server "jupytergis-lite==0.19.*"
           pip install --no-deps ../dist/*.whl
           jupyter lite build --contents ../examples --output-dir dist
-          cp index.html dist/
+          cp index.html ../docs/logo.svg dist/
+          sed -i '/<body/r loading.html' dist/lab/index.html
           perl -pi -e 's/JupyterLite/Jupytour/g; s/WASM powered Jupyter running in the browser/Stand anywhere on Earth and see what you would see/' dist/lab/index.html
       - uses: actions/upload-pages-artifact@v5
         with:
