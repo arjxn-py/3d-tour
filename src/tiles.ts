@@ -5,11 +5,27 @@ import type { Map as MapLibre, RequestTransformFunction } from 'maplibre-gl';
 
 import { covers, type Ring } from './buildings';
 import { MONUMENTS, type Monument } from './monuments';
-import { metresPerPixel, project, WORLD } from './terrain';
+import { metresPerPixel, project, TILE_TIMEOUT, WORLD } from './terrain';
 
 const TILE_PATH = /\/planet\/latest\/(\d+)\/(\d+)\/(\d+)\.pbf$/;
 const BUILDINGS_FROM = 13;
 const LAYERS = 3;
+const TRIES = 5;
+const PAUSE = 2000;
+
+async function download(url: string): Promise<ArrayBuffer> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(TILE_TIMEOUT * attempt) });
+      return await response.arrayBuffer();
+    } catch (error) {
+      if (attempt === TRIES) {
+        throw error;
+      }
+      await new Promise(resolve => setTimeout(resolve, PAUSE));
+    }
+  }
+}
 
 function footprint(monument: Monument, z: number, x: number, y: number, extent: number): Ring {
   const centre = project(monument);
@@ -70,13 +86,13 @@ export function replaceMonuments(map: MapLibre): () => void {
       return Math.min(...xs) < 1 && Math.max(...xs) > 0 && Math.min(...ys) < 1 && Math.max(...ys) > 0;
     });
   const edit = async (url: string, z: number, x: number, y: number) => {
-    const response = await fetch(url);
-    const parts = withoutMonuments(await response.arrayBuffer(), z, x, y);
+    const data = await download(url);
+    const parts = hasMonument(z, x, y) ? withoutMonuments(data, z, x, y) : [data];
     return URL.createObjectURL(new Blob(parts));
   };
   const transform: RequestTransformFunction = (url, type) => {
     const [z, x, y] = TILE_PATH.exec(url)?.slice(1).map(Number) ?? [];
-    if (!(z >= BUILDINGS_FROM) || !hasMonument(z, x, y)) {
+    if (!(z >= BUILDINGS_FROM)) {
       return before?.(url, type);
     }
     let edited = urls.get(url);
