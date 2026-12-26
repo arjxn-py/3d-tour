@@ -168,6 +168,7 @@ export class Jupytour {
       },
       open: (place, name) => void this.openAt(place, name),
       drag: target => {
+        this.lookNext = false;
         this.light({ place: target, name: null, cell: MOVING });
       },
       turn: () => {
