@@ -37,6 +37,7 @@ import {
 import { View, type Spot } from './view';
 
 const WALKING_SPEED = 25;
+const RUNNING = 4;
 const CAMERA_LIFT = 4;
 const FLIGHT = 2400;
 const LONGEST_FLIGHT = 60_000;
@@ -96,6 +97,7 @@ export class Scene {
   private readonly notes = new Map<string, Pin>();
   private readonly events: SceneEvents;
   private readonly held = new Set<string>();
+  private running = false;
   private readonly maxPitch: number;
   private readonly fieldOfView: number;
   private readonly removeScenery: () => void;
@@ -666,7 +668,7 @@ export class Scene {
         return;
       }
       const seconds = Math.min(0.1, (now - last) / 1000);
-      const metres = (WALKING_SPEED + this.lift / 4) * seconds;
+      const metres = (WALKING_SPEED + this.lift / 4) * (this.running ? RUNNING : 1) * seconds;
       last = now;
       for (const key of this.held) {
         this.place = moved(this.place, this.heading.bearing + turns[key], metres);
@@ -691,6 +693,7 @@ export class Scene {
         this.leaveLook();
         return;
       }
+      this.running = event.shiftKey;
       if (!(event.code in turns)) {
         return;
       }
@@ -704,7 +707,11 @@ export class Scene {
       }
     };
     container.addEventListener('keydown', press, { signal });
-    window.addEventListener('keyup', event => this.held.delete(event.code), { signal });
+    const release = (event: KeyboardEvent) => {
+      this.held.delete(event.code);
+      this.running = event.shiftKey;
+    };
+    window.addEventListener('keyup', release, { signal });
     window.addEventListener('blur', () => this.held.clear(), { signal });
   }
 

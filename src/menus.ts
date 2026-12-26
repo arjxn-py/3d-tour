@@ -1,4 +1,4 @@
-import { caretDownEmptyIcon, jupyterFaviconIcon, searchIcon } from '@jupyterlab/ui-components';
+import { caretDownEmptyIcon, jupyterFaviconIcon, keyboardIcon, searchIcon } from '@jupyterlab/ui-components';
 
 import { COMPANY, Company, type CompanyEvents } from './company';
 import { element } from './pin';
@@ -35,6 +35,17 @@ const TEMPLATE = `
     <h3>Map style</h3>
     <label><input type="checkbox" class="jp-Jupytour-sight" /> Show only what I can see</label>
     <label><input type="checkbox" class="jp-Jupytour-satellite" /> Satellite photos</label>
+  </section>
+  <button type="button" class="jp-Jupytour-keys" title="Keyboard">${keyboardIcon.svgstr}</button>
+  <section class="jp-Jupytour-menu" popover autofocus tabindex="-1" data-lm-suppress-shortcuts aria-label="Keyboard">
+    <h3>When you stand somewhere</h3>
+    <p><b>W A S D</b> or <b>arrows</b>: walk</p>
+    <p><b>Shift</b>: run</p>
+    <p><b>Esc</b>: back to the map</p>
+    <h3>On the map</h3>
+    <p><b>Arrows</b>: move</p>
+    <p><b>Shift</b> and <b>arrows</b>: turn and tilt</p>
+    <p><b>+</b> and <b>-</b>: zoom</p>
   </section>
   <button type="button" class="jp-Jupytour-jupyter">${jupyterFaviconIcon.svgstr}<span>Hide Jupyter</span></button>
 `;
