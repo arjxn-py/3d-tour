@@ -38,6 +38,9 @@ import { View, type Spot } from './view';
 
 const WALKING_SPEED = 25;
 const RUNNING = 4;
+const EASING = 9;
+const STANDSTILL = 1;
+const SPIN = { fades: 220, slowest: 0.003, held: 60 };
 const CAMERA_LIFT = 4;
 const FLIGHT = 2400;
 const LONGEST_FLIGHT = 60_000;
@@ -98,6 +101,7 @@ export class Scene {
   private readonly events: SceneEvents;
   private readonly held = new Set<string>();
   private running = false;
+  private walking = false;
   private readonly maxPitch: number;
   private readonly fieldOfView: number;
   private readonly removeScenery: () => void;
@@ -200,6 +204,7 @@ export class Scene {
   dispose(): void {
     this.flight++;
     this.held.clear();
+    this.walking = false;
     this.disposed.abort();
     this.listeners.forEach(listener => listener.unsubscribe());
     this.inset?.dispose();
@@ -217,7 +222,7 @@ export class Scene {
   }
 
   stand({ place, bearing = this.bearing, height, roof }: Footing): void {
-    if (this.dragging || this.held.size) {
+    if (this.dragging || this.walking) {
       return;
     }
     const isHere = groundDistance(this.place, place) < 1 && this.roof === roof && this.bearing === bearing;
@@ -232,10 +237,10 @@ export class Scene {
   }
 
   light(result: Lit): void {
-    const moving = this.dragging || this.held.size > 0;
+    const moving = this.dragging || this.walking;
     const isNewRoof = this.roof !== result.roof;
     this.roofBelow = result.roof;
-    if (!this.held.size) {
+    if (!this.walking) {
       this.roof = result.roof;
     }
     if (this.dragging) {
@@ -455,6 +460,7 @@ export class Scene {
     this.looking = looking;
     this.shade();
     this.held.clear();
+    this.walking = false;
     const handlers = [
       this.map.dragPan, this.map.dragRotate, this.map.scrollZoom, this.map.doubleClickZoom,
       this.map.touchZoomRotate, this.map.touchPitch, this.map.keyboard, this.map.boxZoom
@@ -630,18 +636,46 @@ export class Scene {
 
   private lookWithPointer(): void {
     const canvas = this.map.getCanvasContainer();
+    let last = 0;
+    let across = 0;
+    let down = 0;
+    const turnBy = (bearing: number, pitch: number) => {
+      this.turn(this.heading.bearing + bearing, Math.min(130, Math.max(40, this.heading.pitch + pitch)));
+      this.aim();
+    };
     const look = (event: PointerEvent) => {
       if (!this.looking || event.buttons !== 1) {
         return;
       }
-      const { bearing, pitch } = this.heading;
       const speed = this.map.getVerticalFieldOfView() / this.fieldOfView;
-      this.turn(
-        bearing - event.movementX * 0.15 * speed,
-        Math.min(130, Math.max(40, pitch + event.movementY * 0.1 * speed))
-      );
-      this.aim();
+      const bearing = -event.movementX * 0.15 * speed;
+      const pitch = event.movementY * 0.1 * speed;
+      const time = Math.max(1, event.timeStamp - last);
+      last = event.timeStamp;
+      across += (bearing / time - across) / 3;
+      down += (pitch / time - down) / 3;
+      turnBy(bearing, pitch);
       this.events.lookAround();
+    };
+    const letGo = (event: PointerEvent) => {
+      if (!this.looking || isStill() || event.timeStamp - last > SPIN.held) {
+        return;
+      }
+      let before = performance.now();
+      let { flight } = this;
+      const coast = (now: number) => {
+        if (flight !== this.flight || Math.hypot(across, down) < SPIN.slowest) {
+          return;
+        }
+        const time = Math.min(50, now - before);
+        before = now;
+        turnBy(across * time, down * time);
+        ({ flight } = this);
+        across *= Math.exp(-time / SPIN.fades);
+        down *= Math.exp(-time / SPIN.fades);
+        requestAnimationFrame(coast);
+      };
+      requestAnimationFrame(coast);
     };
     const zoom = (event: WheelEvent) => {
       if (this.looking) {
@@ -651,7 +685,9 @@ export class Scene {
         this.aim();
       }
     };
+    canvas.addEventListener('pointerdown', () => (across = down = 0), { signal: this.disposed.signal });
     canvas.addEventListener('pointermove', look, { signal: this.disposed.signal });
+    canvas.addEventListener('pointerup', letGo, { signal: this.disposed.signal });
     canvas.addEventListener('wheel', zoom, { signal: this.disposed.signal, passive: false });
   }
 
@@ -660,19 +696,27 @@ export class Scene {
       ArrowUp: 0, KeyW: 0, ArrowRight: 90, KeyD: 90, ArrowDown: 180, KeyS: 180, ArrowLeft: 270, KeyA: 270
     };
     let last = 0;
-    let walking = false;
+    let stepping = false;
+    let east = 0;
+    let north = 0;
     const step = (now: number) => {
-      if (!this.held.size) {
-        walking = false;
+      if (!this.walking || (!this.held.size && Math.hypot(east, north) < STANDSTILL)) {
+        this.walking = stepping = false;
         this.events.stand({ ...this.place, lift: this.lift });
         return;
       }
       const seconds = Math.min(0.1, (now - last) / 1000);
-      const metres = (WALKING_SPEED + this.lift / 4) * (this.running ? RUNNING : 1) * seconds;
+      const speed = (WALKING_SPEED + this.lift / 4) * (this.running ? RUNNING : 1);
+      const change = isStill() ? 1 : 1 - Math.exp(-EASING * seconds);
       last = now;
+      east -= east * change;
+      north -= north * change;
       for (const key of this.held) {
-        this.place = moved(this.place, this.heading.bearing + turns[key], metres);
+        const side = ((this.heading.bearing + turns[key]) * Math.PI) / 180;
+        east += speed * Math.sin(side) * change;
+        north += speed * Math.cos(side) * change;
       }
+      this.place = moved(moved(this.place, 90, east * seconds), 0, north * seconds);
       this.height = this.map.queryTerrainElevation(this.place) ?? this.height;
       this.roof += (this.roofBelow - this.roof) * Math.min(1, CLIMB * seconds);
       this.moveMe();
@@ -700,8 +744,10 @@ export class Scene {
       event.preventDefault();
       event.stopPropagation();
       this.held.add(event.code);
-      if (!walking) {
-        walking = true;
+      this.walking = true;
+      if (!stepping) {
+        stepping = true;
+        east = north = 0;
         last = performance.now();
         requestAnimationFrame(step);
       }
