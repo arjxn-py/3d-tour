@@ -67,11 +67,16 @@ const SEE_THROUGH = 0.6;
 const OSM_ATTRIBUTION =
   '<a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const IMAGERY_TILE = 256;
-const STONE = '#aaa396';
+const WALLS = ['#e2dcd2', '#d4ccc0', '#ebe7df', '#cbc6be', '#d8cdbd', '#bfc0bf'];
 const COLOURFUL = 0.35;
 const EMPTY = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const NAME: ExpressionSpecification = [
   'coalesce', ['get', 'name_en'], ['get', 'name:latin'], ['get', 'name']
+];
+
+// The last digit of an id is the kind of OpenStreetMap object, so it is the same for most buildings.
+const WALL: ExpressionSpecification = [
+  'to-color', ['at', ['%', ['floor', ['/', ['coalesce', ['id'], 0], 10]], WALLS.length], ['literal', WALLS]]
 ];
 
 const dem = {
@@ -117,7 +122,7 @@ const LAYERS: LayerSpecification[] = [
     type: 'raster',
     source: SATELLITE,
     layout: { visibility: 'none' },
-    paint: { 'raster-fade-duration': 150 }
+    paint: { 'raster-fade-duration': 150, 'raster-brightness-min': 0.06, 'raster-saturation': 0.1 }
   },
   { id: FAR, type: 'raster', source: FAR, paint: INSTANT },
   { id: NEAR, type: 'raster', source: NEAR, paint: INSTANT },
@@ -141,7 +146,7 @@ const LAYERS: LayerSpecification[] = [
     filter: ['!', ['to-boolean', ['get', 'hide_3d']]],
     paint: {
       'fill-extrusion-color': [
-        'interpolate', ['linear'], COLOURFUL, 0, STONE, 1, ['to-color', ['get', 'colour'], STONE]
+        'interpolate', ['linear'], COLOURFUL, 0, WALL, 1, ['to-color', ['get', 'colour'], WALL]
       ],
       'fill-extrusion-opacity': SEE_THROUGH,
       'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 0],
@@ -248,7 +253,7 @@ export function addScenery(
   { imagery, canRaise, isGlobe }: SceneryOptions
 ): () => void {
   const restoreMonuments = replaceMonuments(map);
-  const before = { glyphs: map.getGlyphs(), sky: map.getSky(), terrain: map.getTerrain() };
+  const before = { glyphs: map.getGlyphs(), sky: map.getSky(), light: map.getLight(), terrain: map.getTerrain() };
   const tileZooms = new Map<Source, Source['calculateTileZoom']>();
   const [lowest] = map.getLayersOrder();
 
@@ -322,6 +327,7 @@ export function addScenery(
   };
   flatten();
   map.setTerrain({ source: GROUND, exaggeration: 1 });
+  map.setLight({ anchor: 'map', position: [1.5, 220, 44], color: '#fffaf2', intensity: 0.35 });
   map.setSky({
     'sky-color': '#6ea6dc',
     'horizon-color': '#dfeaf3',
@@ -350,6 +356,7 @@ export function addScenery(
     restoreMonuments();
     map.setGlyphs(before.glyphs);
     map.setSky(before.sky);
+    map.setLight(before.light);
     tileZooms.forEach((tileZoom, source) => (source.calculateTileZoom = tileZoom));
   };
 }
