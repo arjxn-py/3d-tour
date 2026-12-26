@@ -187,7 +187,7 @@ export class Jupytour {
           localStorage.setItem(LEARNED, 'yes');
           this.tray.hint = false;
           if (matchMedia('(hover: hover)').matches) {
-            this.message.show('Scroll to zoom in, and walk with the arrow keys.');
+            this.message.show('Scroll to zoom in, and walk with W A S D or the arrow keys. Hold Shift to run.');
           }
         }
       }

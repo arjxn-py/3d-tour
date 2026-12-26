@@ -19,6 +19,10 @@
   font-weight: 600;
 }
 
+.jp-Jupytour-keys + .jp-Jupytour-menu p + h3 {
+  margin-top: 12px;
+}
+
 .jp-Jupytour-height,
 .jp-Jupytour-hint,
 .jp-Jupytour-empty,
@@ -370,6 +374,10 @@
 }
 
 @media (pointer: coarse) {
+  .jp-Jupytour-menus > .jp-Jupytour-keys {
+    display: none;
+  }
+
   .jp-Jupytour-menus :is(.jp-Jupytour-search input, .jp-Jupytour-text) {
     font-size: 16px;
   }

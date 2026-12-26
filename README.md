@@ -13,7 +13,7 @@ Jupytour turns a map into places you can stand in. It knows about 109,000 famous
 ## What you can do
 
 - **Take a tour.** Go anywhere on the map and the famous places around you are listed, with photos and a short text. Press **Take the tour**.
-- **See the real view.** Stand on a peak, a roof or a street. Drag to look around, scroll to zoom in, walk with the arrow keys. The famous places in sight have a name and a distance.
+- **See the real view.** Stand on a peak, a roof or a street. Drag to look around, scroll to zoom in, walk with W A S D or the arrow keys, and hold Shift to run. The famous places in sight have a name and a distance.
 - **Make your own tour.** Star places or add any spot, write what visitors should know, and put the stops in order. The tour is saved inside the map file, so you can share it like any other file.
 - **Go together.** People on the same map see each other only when they really could, and can talk or leave notes.
 
