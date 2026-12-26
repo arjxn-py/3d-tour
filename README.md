@@ -79,7 +79,21 @@ If you share a map on a server, people on it can see where you stand when you ar
 
 ## Contributing
 
-Ideas, bugs and pull requests are welcome. To work on the code, you need [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io/installation):
+Ideas, bugs and pull requests are welcome.
+
+### Add a tour of a place you know
+
+A tour is one small file, and every tour here opens in the online demo. Paste this into Claude Code, Codex or any other coding agent:
+
+```text
+Help me make a tour for Jupytour, which shows what you can really see from a place.
+Fork and clone https://github.com/arjxn-py/jupytour, then read AGENTS.md and follow it.
+Ask me which place I know well, and show me the tour before you open a pull request.
+```
+
+### Work on the code
+
+You need [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io/installation):
 
 ```bash
 git clone https://github.com/arjxn-py/jupytour.git
