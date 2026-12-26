@@ -263,6 +263,10 @@ export class Jupytour {
     if (saved && (resume || zoom < CLOSE_ZOOM)) {
       return { zoom: RESUME_ZOOM, ...JSON.parse(saved) };
     }
+    const [first] = this.saved();
+    if (resume && first && groundDistance({ lng, lat }, first) > RANGE) {
+      return { ...first, zoom: RESUME_ZOOM, climb: climbFor(first) };
+    }
     return zoom < WORLD_ZOOM ? PARIS
       : zoom < CLOSE_ZOOM ? nearestDestination({ lng, lat })
       : {
